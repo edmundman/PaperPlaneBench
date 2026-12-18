@@ -1,15 +1,23 @@
 // PaperPlaneBench Barebones 3D Race Viewer
 import resultsData from "../bench/results.json" with { type: "json" };
-import { TRACKS, judgeSubmission } from "../bench/judge.js";
+import { TRACKS, ALL_TRACKS, judgeSubmission } from "../bench/judge.js";
+import { buildPrintableSvg } from "../bench/export-svg.js";
 import { paper, tips } from "../sim/paper.js";
 import { fly, sample } from "../sim/panelFlight.js";
 import { field } from "../sim/field.js";
 
 const $ = (id) => document.getElementById(id);
+if (resultsData.simHash && $("simBadge")) {
+  $("simBadge").textContent = `Realistic Flexible Paper · ${resultsData.simHash}`;
+}
 const PRESETS = {
   cruiser: { speed: 11, angle: 12, wind: 0 },
   wr_distance: { speed: 32, angle: 38, wind: 0 },
   hang_time: { speed: 15, angle: 73, wind: 0 },
+  ceiling_cap: { speed: 12, angle: 6, wind: 0 },
+  crosswind: { speed: 13, angle: 12, wind: 2.5 },
+  tail_payload: { speed: 12, angle: 12, wind: 0 },
+  humid_thin: { speed: 16, angle: 16, wind: 0 },
 };
 
 let customPlanes = [];
@@ -55,8 +63,14 @@ function simulate(preview = true) {
   const planes = allPlanes();
 
   runs = planes.map((r) => {
-    const sh = paper(r, tr.options);
-    const path = fly(sh.b, {
+    let sh = paper(r, tr.options);
+    if (tr.payload) {
+      const b = sh.b;
+      const m0 = b.mass, mp = tr.payload.massKg, mNew = m0 + mp;
+      const dx = (mp * tr.payload.xBodyM) / mNew;
+      sh = { ...sh, b: { ...b, mass: mNew, patches: (b.patches || []).map((p) => ({ ...p, r: [p.r[0] - dx, p.r[1], p.r[2]] })) } };
+    }
+    let path = fly(sh.b, {
       ...tr.flight,
       speed: launch.speed,
       angle: launch.angle,
@@ -64,6 +78,10 @@ function simulate(preview = true) {
       sheet: sh,
       dt: 0.001,
     });
+    if (tr.ceilingM) {
+      const hit = path.findIndex((st) => st.pos[2] >= tr.ceilingM);
+      if (hit >= 0) path = path.slice(0, hit + 1);
+    }
     return { ...r, b: sh.b, sheet: sh, path, end: path.at(-1) };
   });
 
@@ -179,11 +197,21 @@ $("copyPrompt").onclick = async () => {
   } catch {}
 };
 
+$("dlSvg").onclick = () => {
+  const r = runs[focus];
+  if (!r) return;
+  const a = document.createElement("a");
+  a.download = `${r.name.replace(/[^a-z0-9-_]+/gi, "-")}-A4.svg`;
+  a.href = URL.createObjectURL(new Blob([buildPrintableSvg(r)], { type: "image/svg+xml" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
 $("judgeBtn").onclick = () => {
   const raw = $("jsonInput").value.trim();
   if (!raw) return;
   const model = $("modelName").value.trim() || "Custom LLM";
-  const res = judgeSubmission(raw, { tracks: ["cruiser", "wr_distance", "hang_time"], meta: { model, color: "#9333ea" }, quick: true });
+  const res = judgeSubmission(raw, { tracks: ALL_TRACKS, meta: { model, color: "#9333ea" }, quick: true });
   $("judgeOut").style.display = "block";
   $("judgeOut").textContent = res.feedback;
   if (res.ok) {

@@ -1,6 +1,44 @@
 {
-  "version": "1.0",
-  "updatedAt": "2026-12-18T22:34:14.463Z",
+  "version": "paperplanebench-v2.0",
+  "simHash": "ae85d0393218",
+  "updatedAt": "2026-12-18T22:49:41.780Z",
+  "tracks": {
+    "cruiser": {
+      "label": "Everyday Cruiser (80 gsm)",
+      "group": "core",
+      "unit": "m"
+    },
+    "wr_distance": {
+      "label": "World-Record Distance (100 gsm)",
+      "group": "core",
+      "unit": "m"
+    },
+    "hang_time": {
+      "label": "Hang-Time Glider (80 gsm)",
+      "group": "core",
+      "unit": "s"
+    },
+    "ceiling_cap": {
+      "label": "Indoor Ceiling Cap (≤ 2.8m)",
+      "group": "challenge",
+      "unit": "m"
+    },
+    "crosswind": {
+      "label": "Crosswind Corridor (2.5 m/s)",
+      "group": "challenge",
+      "unit": "m"
+    },
+    "tail_payload": {
+      "label": "Tail Paperclip Payload (+0.5g)",
+      "group": "challenge",
+      "unit": "m"
+    },
+    "humid_thin": {
+      "label": "Humid Thin Paper (60g · 85% RH)",
+      "group": "challenge",
+      "unit": "m"
+    }
+  },
   "prompt": "# PaperPlaneBench — Paper Airplane Design Challenge\n\nDesign a hand-foldable paper airplane from a single flat sheet of A4 paper. Your design will be folded sequentially in an exact 3D origami engine and flown in a realistic flexible-paper aerodynamics simulator (with wing bending, buckling, skin friction, induced drag, ground effect, and crosswinds).\n\n## Coordinate System (millimetres)\n- **Portrait A4 (`\"landscape\": false`)**: `x ∈ [-105, +105] mm` (width 210 mm), `y ∈ [-148.5, +148.5] mm` (length 297 mm).\n- **Landscape A4 (`\"landscape\": true`)**: `x ∈ [-148.5, +148.5] mm` (width 297 mm), `y ∈ [-105, +105] mm` (length 210 mm).\n- **Nose** is at negative `y` (`-148.5` portrait, `-105` landscape). **Tail** is at positive `y`.\n- `+z` is **UP** (positive `angle_deg` folds upward; `180` folds flat onto the top surface; `-180` tucks flat underneath).\n\n## Hard Physical Rules (Pass / Fail)\n1. **Valid JSON** matching the schema below (return ONLY the JSON object).\n2. **Maximum 12 folds** (note: `\"mirror\": true` counts as 2 folds, left + right).\n3. **Mandatory pinchable center keel**: You MUST include one `\"type\": \"keel\"` fold with `height_mm` between `12` and `45` mm (so a human can grip and throw it). Put flat `180°` nose/corner folds *before* the keel, and 3D winglet/elevon bends *after* the keel.\n4. **Hand-foldable stack**: Maximum `10` overlapping paper layers (`ply`) at any crease, and every crease must intersect the current sheet cleanly without seam gaps.\n5. **Realistic hand shaping**: `camber ∈ [-3, +5]` deg, `reflex ∈ [-2, +6]` deg, `sealed` (`true` = center spine tape/lock, `false` = unsealed).\n\n## Physics Tips\n- **Center of Gravity (CG)** must sit forward of the aerodynamic center of lift (layer paper near the nose via `180°` nose folds or a horizontal nose tuck) or the plane will pitch up and stall.\n- **Excessive forward CG** causes nosedives unless balanced with slight positive `reflex` (`+1.5°` to `+4°`) or small upward trailing-edge elevons.\n- **High-speed throws (28–34 m/s)** generate huge aerodynamic loads: wide, thin wings will **buckle**. Compact swept delta wings with multi-layer leading edges and a tapered keel (`nose_height_mm < height_mm`) survive high launch speeds.\n- **Hang-time / Cruiser throws (10–16 m/s)** reward higher wingspan / aspect ratio (e.g. Landscape A4) and gentle dihedral (`+4°` to `+10°`) for roll stability.\n\n## Required JSON Schema\n```json\n{\n  \"name\": \"Your Plane Name\",\n  \"reasoning\": \"1-2 sentence aerodynamic rationale\",\n  \"landscape\": false,\n  \"shaping\": { \"camber\": 1.5, \"reflex\": 2.0, \"sealed\": false },\n  \"folds\": [\n    {\n      \"type\": \"crease\",\n      \"from_mm\": [0, -148.5],\n      \"to_mm\": [105, -43.5],\n      \"angle_deg\": 180,\n      \"mirror\": true,\n      \"side\": \"outer\"\n    },\n    {\n      \"type\": \"keel\",\n      \"height_mm\": 20,\n      \"nose_height_mm\": 6,\n      \"dihedral_deg\": 6\n    }\n  ]\n}\n```\n- `\"side\"` (optional, default `\"outer\"`): which side of the line `from_mm → to_mm` moves (`\"outer\"`, `\"inner\"`, `\"nose\"`, `\"tail\"`, `\"left\"`, `\"right\"`).\n- For a horizontal nose tuck across the front of the sheet, use `from_mm: [-105, -90]`, `to_mm: [105, -90]`, `angle_deg: 180`, `mirror: false`, `side: \"nose\"`.\n\nReturn **ONLY** valid JSON.\n",
   "entries": [
     {
@@ -9,7 +47,9 @@
       "model": "RL Baseline",
       "provider": "reference",
       "mode": "baseline",
-      "compositeScore": 56.8,
+      "validRate": 100,
+      "failureTaxonomy": {},
+      "compositeScore": 70.2,
       "entry": {
         "id": 7200,
         "name": "Apex-100 (RL WR)",
@@ -105,18 +145,24 @@
           "unit": "m",
           "meanDist": 15.12,
           "bestDist": 18.1,
+          "meanEffDist": 15.12,
           "meanDur": 2.65,
           "bestDur": 3.03,
           "meanPeak": 0,
-          "score": 49.8,
+          "meanDrift": 0.68,
+          "ceilingHits": 0,
+          "glideRatio": 30.25,
+          "staticMarginMm": 35.4,
+          "score": 38.8,
           "maxTipMm": 0.6,
           "buckled": false,
+          "failures": [],
           "wingspanMm": 86,
           "areaCm2": 181,
           "aspectRatio": 0.41,
           "massG": 4.99,
           "diagnostics": [
-            "Stable flight; refine wing aspect ratio, nose weight, and reflex trim for higher L/D."
+            "Stable flight (static margin 35.4 mm, L/D≈30.25); refine aspect ratio & reflex trim."
           ]
         },
         "wr_distance": {
@@ -126,18 +172,24 @@
           "unit": "m",
           "meanDist": 83.88,
           "bestDist": 106.67,
+          "meanEffDist": 83.88,
           "meanDur": 11.05,
           "bestDur": 13.06,
           "meanPeak": 0,
-          "score": 96,
+          "meanDrift": 18.21,
+          "ceilingHits": 0,
+          "glideRatio": 167.77,
+          "staticMarginMm": 35.4,
+          "score": 99.9,
           "maxTipMm": 1,
           "buckled": false,
+          "failures": [],
           "wingspanMm": 86,
           "areaCm2": 181,
           "aspectRatio": 0.41,
           "massG": 6.24,
           "diagnostics": [
-            "Excellent aerodynamic balance and structural rigidity."
+            "Strong aero balance (static margin 35.4 mm, L/D≈167.77)."
           ]
         },
         "hang_time": {
@@ -147,18 +199,134 @@
           "unit": "s",
           "meanDist": 0.53,
           "bestDist": 2.11,
+          "meanEffDist": 0.53,
           "meanDur": 3.1,
           "bestDur": 3.31,
           "meanPeak": 0,
-          "score": 24.5,
+          "meanDrift": 1.98,
+          "ceilingHits": 0,
+          "glideRatio": 1.07,
+          "staticMarginMm": 35.4,
+          "score": 29.3,
           "maxTipMm": 1.3,
           "buckled": false,
+          "failures": [],
           "wingspanMm": 86,
           "areaCm2": 181,
           "aspectRatio": 0.41,
           "massG": 4.99,
           "diagnostics": [
-            "Stable flight; refine wing aspect ratio, nose weight, and reflex trim for higher L/D."
+            "Stable flight (static margin 35.4 mm, L/D≈1.07); refine aspect ratio & reflex trim."
+          ]
+        },
+        "ceiling_cap": {
+          "trackId": "ceiling_cap",
+          "label": "Indoor Ceiling Cap (≤ 2.8m)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 17.37,
+          "bestDist": 19.81,
+          "meanEffDist": 17.37,
+          "meanDur": 2.8,
+          "bestDur": 3,
+          "meanPeak": 0,
+          "meanDrift": 0.7,
+          "ceilingHits": 0,
+          "glideRatio": 34.75,
+          "staticMarginMm": 35.4,
+          "score": 88.7,
+          "maxTipMm": 0.6,
+          "buckled": false,
+          "failures": [],
+          "wingspanMm": 86,
+          "areaCm2": 181,
+          "aspectRatio": 0.41,
+          "massG": 4.99,
+          "diagnostics": [
+            "Strong aero balance (static margin 35.4 mm, L/D≈34.75)."
+          ]
+        },
+        "crosswind": {
+          "trackId": "crosswind",
+          "label": "Crosswind Corridor (2.5 m/s)",
+          "metric": "effectiveDist",
+          "unit": "m",
+          "meanDist": 18.88,
+          "bestDist": 20.5,
+          "meanEffDist": 6.75,
+          "meanDur": 3.06,
+          "bestDur": 3.27,
+          "meanPeak": 0,
+          "meanDrift": 8.09,
+          "ceilingHits": 0,
+          "glideRatio": 37.76,
+          "staticMarginMm": 35.4,
+          "score": 15,
+          "maxTipMm": 0.8,
+          "buckled": false,
+          "failures": [
+            "HIGH_DRIFT"
+          ],
+          "wingspanMm": 86,
+          "areaCm2": 181,
+          "aspectRatio": 0.41,
+          "massG": 4.99,
+          "diagnostics": [
+            "Drifted 8.1m sideways in crosswind — increase keel height or reduce dihedral."
+          ]
+        },
+        "tail_payload": {
+          "trackId": "tail_payload",
+          "label": "Tail Paperclip Payload (+0.5g)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 17.5,
+          "bestDist": 20.25,
+          "meanEffDist": 17.5,
+          "meanDur": 2.85,
+          "bestDur": 3.2,
+          "meanPeak": 0,
+          "meanDrift": 0.94,
+          "ceilingHits": 0,
+          "glideRatio": 35.01,
+          "staticMarginMm": 28.1,
+          "score": 100,
+          "maxTipMm": 0.7,
+          "buckled": false,
+          "failures": [],
+          "wingspanMm": 86,
+          "areaCm2": 181,
+          "aspectRatio": 0.41,
+          "massG": 5.49,
+          "diagnostics": [
+            "Strong aero balance (static margin 28.1 mm, L/D≈35.01)."
+          ]
+        },
+        "humid_thin": {
+          "trackId": "humid_thin",
+          "label": "Humid Thin Paper (60g · 85% RH)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 25.98,
+          "bestDist": 30.21,
+          "meanEffDist": 25.98,
+          "meanDur": 4.1,
+          "bestDur": 4.83,
+          "meanPeak": 0,
+          "meanDrift": 1.17,
+          "ceilingHits": 0,
+          "glideRatio": 51.96,
+          "staticMarginMm": 35.4,
+          "score": 120,
+          "maxTipMm": 1.4,
+          "buckled": false,
+          "failures": [],
+          "wingspanMm": 86,
+          "areaCm2": 181,
+          "aspectRatio": 0.41,
+          "massG": 3.74,
+          "diagnostics": [
+            "Strong aero balance (static margin 35.4 mm, L/D≈51.96)."
           ]
         }
       }
@@ -169,7 +337,9 @@
       "model": "RL Baseline",
       "provider": "reference",
       "mode": "baseline",
-      "compositeScore": 40.8,
+      "validRate": 100,
+      "failureTaxonomy": {},
+      "compositeScore": 58,
       "entry": {
         "id": 7200,
         "name": "Horizon (RL Cruiser)",
@@ -273,18 +443,24 @@
           "unit": "m",
           "meanDist": 20.04,
           "bestDist": 23.25,
+          "meanEffDist": 20.04,
           "meanDur": 5.09,
           "bestDur": 5.54,
           "meanPeak": 0,
-          "score": 89.1,
+          "meanDrift": 5.91,
+          "ceilingHits": 0,
+          "glideRatio": 40.08,
+          "staticMarginMm": 18.3,
+          "score": 86.7,
           "maxTipMm": 7.4,
           "buckled": false,
+          "failures": [],
           "wingspanMm": 260,
           "areaCm2": 220,
           "aspectRatio": 3.08,
           "massG": 4.99,
           "diagnostics": [
-            "Excellent aerodynamic balance and structural rigidity."
+            "Strong aero balance (static margin 18.3 mm, L/D≈40.08)."
           ]
         },
         "wr_distance": {
@@ -294,18 +470,26 @@
           "unit": "m",
           "meanDist": 14.13,
           "bestDist": 33.9,
+          "meanEffDist": 14.13,
           "meanDur": 6.48,
           "bestDur": 9.81,
           "meanPeak": 0,
-          "score": 12.8,
+          "meanDrift": 11.61,
+          "ceilingHits": 0,
+          "glideRatio": 28.26,
+          "staticMarginMm": 18.3,
+          "score": 15.7,
           "maxTipMm": 126,
           "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
           "wingspanMm": 260,
           "areaCm2": 220,
           "aspectRatio": 3.08,
           "massG": 6.24,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 126 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 126 mm) — stiffen nose/leading edge or reduce span."
           ]
         },
         "hang_time": {
@@ -315,18 +499,375 @@
           "unit": "s",
           "meanDist": 5.5,
           "bestDist": 8.5,
+          "meanEffDist": 5.5,
           "meanDur": 2.83,
           "bestDur": 3.45,
           "meanPeak": 0,
-          "score": 20.4,
+          "meanDrift": 4.72,
+          "ceilingHits": 0,
+          "glideRatio": 10.99,
+          "staticMarginMm": 18.3,
+          "score": 25.1,
           "maxTipMm": 44.8,
           "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
           "wingspanMm": 260,
           "areaCm2": 220,
           "aspectRatio": 3.08,
           "massG": 4.99,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 45 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 45 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "ceiling_cap": {
+          "trackId": "ceiling_cap",
+          "label": "Indoor Ceiling Cap (≤ 2.8m)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 21.08,
+          "bestDist": 23.23,
+          "meanEffDist": 21.08,
+          "meanDur": 4.58,
+          "bestDur": 5.13,
+          "meanPeak": 0,
+          "meanDrift": 2.51,
+          "ceilingHits": 0,
+          "glideRatio": 42.16,
+          "staticMarginMm": 18.3,
+          "score": 120,
+          "maxTipMm": 15.5,
+          "buckled": false,
+          "failures": [],
+          "wingspanMm": 260,
+          "areaCm2": 220,
+          "aspectRatio": 3.08,
+          "massG": 4.99,
+          "diagnostics": [
+            "Strong aero balance (static margin 18.3 mm, L/D≈42.16)."
+          ]
+        },
+        "crosswind": {
+          "trackId": "crosswind",
+          "label": "Crosswind Corridor (2.5 m/s)",
+          "metric": "effectiveDist",
+          "unit": "m",
+          "meanDist": 21.95,
+          "bestDist": 23.89,
+          "meanEffDist": 8.49,
+          "meanDur": 5.08,
+          "bestDur": 5.51,
+          "meanPeak": 0,
+          "meanDrift": 9.73,
+          "ceilingHits": 0,
+          "glideRatio": 43.91,
+          "staticMarginMm": 18.3,
+          "score": 18.9,
+          "maxTipMm": 20.4,
+          "buckled": false,
+          "failures": [
+            "HIGH_DRIFT"
+          ],
+          "wingspanMm": 260,
+          "areaCm2": 220,
+          "aspectRatio": 3.08,
+          "massG": 4.99,
+          "diagnostics": [
+            "Drifted 9.7m sideways in crosswind — increase keel height or reduce dihedral."
+          ]
+        },
+        "tail_payload": {
+          "trackId": "tail_payload",
+          "label": "Tail Paperclip Payload (+0.5g)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 22.36,
+          "bestDist": 26.55,
+          "meanEffDist": 22.36,
+          "meanDur": 4.88,
+          "bestDur": 5.58,
+          "meanPeak": 0,
+          "meanDrift": 3.66,
+          "ceilingHits": 0,
+          "glideRatio": 44.73,
+          "staticMarginMm": 11,
+          "score": 120,
+          "maxTipMm": 15.7,
+          "buckled": false,
+          "failures": [],
+          "wingspanMm": 260,
+          "areaCm2": 220,
+          "aspectRatio": 3.08,
+          "massG": 5.49,
+          "diagnostics": [
+            "Strong aero balance (static margin 11 mm, L/D≈44.73)."
+          ]
+        },
+        "humid_thin": {
+          "trackId": "humid_thin",
+          "label": "Humid Thin Paper (60g · 85% RH)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 10.94,
+          "bestDist": 19.08,
+          "meanEffDist": 10.94,
+          "meanDur": 2.94,
+          "bestDur": 5.83,
+          "meanPeak": 0,
+          "meanDrift": 2.57,
+          "ceilingHits": 0,
+          "glideRatio": 21.88,
+          "staticMarginMm": 18.3,
+          "score": 19.9,
+          "maxTipMm": 126.8,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 260,
+          "areaCm2": 220,
+          "aspectRatio": 3.08,
+          "massG": 3.74,
+          "diagnostics": [
+            "Wings buckled (tip flex 127 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        }
+      }
+    },
+    {
+      "isReference": true,
+      "ok": true,
+      "model": "Human Baseline",
+      "provider": "reference",
+      "mode": "baseline",
+      "validRate": 100,
+      "failureTaxonomy": {},
+      "compositeScore": 29.1,
+      "entry": {
+        "name": "Classic Dart",
+        "model": "Human Baseline",
+        "color": "#64748b",
+        "landscape": false,
+        "d": [
+          22.5,
+          26,
+          6,
+          6
+        ],
+        "shaping": {
+          "camber": 0,
+          "reflex": 0,
+          "sealed": false
+        },
+        "maxLayers": 6,
+        "keelMm": 26,
+        "archetype": "dart"
+      },
+      "tracks": {
+        "cruiser": {
+          "trackId": "cruiser",
+          "label": "Everyday Cruiser (80 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 13.23,
+          "bestDist": 14.17,
+          "meanEffDist": 13.23,
+          "meanDur": 2.71,
+          "bestDur": 3.09,
+          "meanPeak": 0,
+          "meanDrift": 1.72,
+          "ceilingHits": 0,
+          "glideRatio": 26.47,
+          "staticMarginMm": 36.6,
+          "score": 20.3,
+          "maxTipMm": 28.6,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 29 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "wr_distance": {
+          "trackId": "wr_distance",
+          "label": "World-Record Distance (100 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 17.32,
+          "bestDist": 25.4,
+          "meanEffDist": 17.32,
+          "meanDur": 3.31,
+          "bestDur": 3.82,
+          "meanPeak": 0,
+          "meanDrift": 5.96,
+          "ceilingHits": 0,
+          "glideRatio": 34.63,
+          "staticMarginMm": 36.6,
+          "score": 19.2,
+          "maxTipMm": 105.5,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 6.24,
+          "diagnostics": [
+            "Wings buckled (tip flex 106 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "hang_time": {
+          "trackId": "hang_time",
+          "label": "Hang-Time Glider (80 gsm)",
+          "metric": "dur",
+          "unit": "s",
+          "meanDist": 1.79,
+          "bestDist": 6.54,
+          "meanEffDist": 1.79,
+          "meanDur": 2.48,
+          "bestDur": 2.88,
+          "meanPeak": 0,
+          "meanDrift": 1.45,
+          "ceilingHits": 0,
+          "glideRatio": 3.58,
+          "staticMarginMm": 36.6,
+          "score": 19.8,
+          "maxTipMm": 45.5,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 46 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "ceiling_cap": {
+          "trackId": "ceiling_cap",
+          "label": "Indoor Ceiling Cap (≤ 2.8m)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 13.83,
+          "bestDist": 14.56,
+          "meanEffDist": 13.83,
+          "meanDur": 2.82,
+          "bestDur": 3.06,
+          "meanPeak": 0,
+          "meanDrift": 0.99,
+          "ceilingHits": 0,
+          "glideRatio": 27.66,
+          "staticMarginMm": 36.6,
+          "score": 53.3,
+          "maxTipMm": 36.4,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 36 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "crosswind": {
+          "trackId": "crosswind",
+          "label": "Crosswind Corridor (2.5 m/s)",
+          "metric": "effectiveDist",
+          "unit": "m",
+          "meanDist": 13.51,
+          "bestDist": 14.6,
+          "meanEffDist": 1.92,
+          "meanDur": 2.97,
+          "bestDur": 3.42,
+          "meanPeak": 0,
+          "meanDrift": 9.02,
+          "ceilingHits": 0,
+          "glideRatio": 27.01,
+          "staticMarginMm": 36.6,
+          "score": 4.3,
+          "maxTipMm": 42.9,
+          "buckled": true,
+          "failures": [
+            "BUCKLED",
+            "HIGH_DRIFT"
+          ],
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 43 mm) — stiffen nose/leading edge or reduce span.",
+            "Drifted 9.0m sideways in crosswind — increase keel height or reduce dihedral."
+          ]
+        },
+        "tail_payload": {
+          "trackId": "tail_payload",
+          "label": "Tail Paperclip Payload (+0.5g)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 13.88,
+          "bestDist": 14.31,
+          "meanEffDist": 13.88,
+          "meanDur": 2.95,
+          "bestDur": 3.05,
+          "meanPeak": 0,
+          "meanDrift": 2.03,
+          "ceilingHits": 0,
+          "glideRatio": 27.77,
+          "staticMarginMm": 29.3,
+          "score": 67.9,
+          "maxTipMm": 36.8,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 5.49,
+          "diagnostics": [
+            "Wings buckled (tip flex 37 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "humid_thin": {
+          "trackId": "humid_thin",
+          "label": "Humid Thin Paper (60g · 85% RH)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 10.23,
+          "bestDist": 12.72,
+          "meanEffDist": 10.23,
+          "meanDur": 2.39,
+          "bestDur": 3.08,
+          "meanPeak": 0,
+          "meanDrift": 2.47,
+          "ceilingHits": 0,
+          "glideRatio": 20.46,
+          "staticMarginMm": 36.6,
+          "score": 18.6,
+          "maxTipMm": 91.5,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 3.74,
+          "diagnostics": [
+            "Wings buckled (tip flex 91 mm) — stiffen nose/leading edge or reduce span."
           ]
         }
       }
@@ -337,7 +878,9 @@
       "model": "RL Baseline",
       "provider": "reference",
       "mode": "baseline",
-      "compositeScore": 34.5,
+      "validRate": 100,
+      "failureTaxonomy": {},
+      "compositeScore": 20.1,
       "entry": {
         "id": 7200,
         "name": "Cloud-9 (RL Hang-Time)",
@@ -433,18 +976,26 @@
           "unit": "m",
           "meanDist": 4.43,
           "bestDist": 8.75,
+          "meanEffDist": 4.43,
           "meanDur": 3.61,
           "bestDur": 4.49,
           "meanPeak": 0,
-          "score": 7.8,
+          "meanDrift": 2.43,
+          "ceilingHits": 0,
+          "glideRatio": 8.85,
+          "staticMarginMm": 18.1,
+          "score": 6.7,
           "maxTipMm": 123,
           "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
           "wingspanMm": 157,
           "areaCm2": 443,
           "aspectRatio": 0.56,
           "massG": 4.99,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 123 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 123 mm) — stiffen nose/leading edge or reduce span."
           ]
         },
         "wr_distance": {
@@ -454,18 +1005,26 @@
           "unit": "m",
           "meanDist": 4.53,
           "bestDist": 19.22,
+          "meanEffDist": 4.53,
           "meanDur": 9.16,
           "bestDur": 12.48,
           "meanPeak": 0,
-          "score": 4.1,
+          "meanDrift": 7.42,
+          "ceilingHits": 0,
+          "glideRatio": 9.05,
+          "staticMarginMm": 18.1,
+          "score": 5,
           "maxTipMm": 193.8,
           "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
           "wingspanMm": 157,
           "areaCm2": 443,
           "aspectRatio": 0.56,
           "massG": 6.24,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 194 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 194 mm) — stiffen nose/leading edge or reduce span."
           ]
         },
         "hang_time": {
@@ -475,244 +1034,157 @@
           "unit": "s",
           "meanDist": 2.76,
           "bestDist": 12.59,
+          "meanEffDist": 2.76,
           "meanDur": 7.48,
           "bestDur": 8.42,
           "meanPeak": 0,
-          "score": 91.6,
+          "meanDrift": 5.13,
+          "ceilingHits": 0,
+          "glideRatio": 5.52,
+          "staticMarginMm": 18.1,
+          "score": 98.1,
           "maxTipMm": 133.9,
           "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
           "wingspanMm": 157,
           "areaCm2": 443,
           "aspectRatio": 0.56,
           "massG": 4.99,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 134 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 134 mm) — stiffen nose/leading edge or reduce span."
           ]
-        }
-      }
-    },
-    {
-      "isReference": true,
-      "ok": true,
-      "model": "Human Baseline",
-      "provider": "reference",
-      "mode": "baseline",
-      "compositeScore": 22.7,
-      "entry": {
-        "name": "Classic Dart",
-        "model": "Human Baseline",
-        "color": "#64748b",
-        "landscape": false,
-        "d": [
-          22.5,
-          26,
-          6,
-          6
-        ],
-        "shaping": {
-          "camber": 0,
-          "reflex": 0,
-          "sealed": false
         },
-        "maxLayers": 6,
-        "keelMm": 26,
-        "archetype": "dart"
-      },
-      "tracks": {
-        "cruiser": {
-          "trackId": "cruiser",
-          "label": "Everyday Cruiser (80 gsm)",
+        "ceiling_cap": {
+          "trackId": "ceiling_cap",
+          "label": "Indoor Ceiling Cap (≤ 2.8m)",
           "metric": "dist",
           "unit": "m",
-          "meanDist": 13.23,
-          "bestDist": 14.17,
-          "meanDur": 2.71,
-          "bestDur": 3.09,
+          "meanDist": 5.65,
+          "bestDist": 10.46,
+          "meanEffDist": 5.65,
+          "meanDur": 3.32,
+          "bestDur": 4.48,
           "meanPeak": 0,
-          "score": 34.7,
-          "maxTipMm": 28.6,
+          "meanDrift": 2.52,
+          "ceilingHits": 0,
+          "glideRatio": 11.29,
+          "staticMarginMm": 18.1,
+          "score": 10.8,
+          "maxTipMm": 122,
           "buckled": true,
-          "wingspanMm": 164,
-          "areaCm2": 319,
-          "aspectRatio": 0.84,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 157,
+          "areaCm2": 443,
+          "aspectRatio": 0.56,
           "massG": 4.99,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 29 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 122 mm) — stiffen nose/leading edge or reduce span."
           ]
         },
-        "wr_distance": {
-          "trackId": "wr_distance",
-          "label": "World-Record Distance (100 gsm)",
-          "metric": "dist",
+        "crosswind": {
+          "trackId": "crosswind",
+          "label": "Crosswind Corridor (2.5 m/s)",
+          "metric": "effectiveDist",
           "unit": "m",
-          "meanDist": 17.32,
-          "bestDist": 25.4,
-          "meanDur": 3.31,
-          "bestDur": 3.82,
-          "meanPeak": 0,
-          "score": 15.7,
-          "maxTipMm": 105.5,
-          "buckled": true,
-          "wingspanMm": 164,
-          "areaCm2": 319,
-          "aspectRatio": 0.84,
-          "massG": 6.24,
-          "diagnostics": [
-            "Wings buckled under load (max tip flex 106 mm) — stiffen nose/wings or reduce span."
-          ]
-        },
-        "hang_time": {
-          "trackId": "hang_time",
-          "label": "Hang-Time Glider (80 gsm)",
-          "metric": "dur",
-          "unit": "s",
-          "meanDist": 1.79,
-          "bestDist": 6.54,
-          "meanDur": 2.48,
-          "bestDur": 2.88,
-          "meanPeak": 0,
-          "score": 17.7,
-          "maxTipMm": 45.5,
-          "buckled": true,
-          "wingspanMm": 164,
-          "areaCm2": 319,
-          "aspectRatio": 0.84,
-          "massG": 4.99,
-          "diagnostics": [
-            "Wings buckled under load (max tip flex 46 mm) — stiffen nose/wings or reduce span."
-          ]
-        }
-      }
-    },
-    {
-      "isReference": false,
-      "model": "sample-wide-cruiser",
-      "provider": "submission",
-      "mode": "zero-shot",
-      "ok": true,
-      "compositeScore": 16.5,
-      "entry": {
-        "id": 700950,
-        "name": "Wide Cruiser (Sample)",
-        "model": "sample-wide-cruiser",
-        "color": "#ec4899",
-        "landscape": true,
-        "actions": [
-          {
-            "n": [
-              0,
-              -1
-            ],
-            "offset": 0.072,
-            "angle": 180
-          },
-          {
-            "n": [
-              0.3417430630867043,
-              -0.9397934234884371
-            ],
-            "offset": 0.06766512649116746,
-            "angle": 180
-          },
-          {
-            "n": [
-              -0.3417430630867043,
-              -0.9397934234884371
-            ],
-            "offset": 0.06766512649116746,
-            "angle": 180
-          },
-          {
-            "type": "keel",
-            "height": 0.02,
-            "noseHeight": 0.008,
-            "angle": 8
-          }
-        ],
-        "shaping": {
-          "camber": 2,
-          "reflex": 2.5,
-          "sealed": false
-        },
-        "maxLayers": 4,
-        "keelMm": 20,
-        "reasoning": "Landscape A4 high-aspect-ratio wing with a horizontal nose tuck for forward CG, 20mm pinchable keel, and gentle wingtips for glide ratio.",
-        "archetype": "llm-bench"
-      },
-      "tracks": {
-        "cruiser": {
-          "trackId": "cruiser",
-          "label": "Everyday Cruiser (80 gsm)",
-          "metric": "dist",
-          "unit": "m",
-          "meanDist": 1.81,
-          "bestDist": 5.49,
-          "meanDur": 3.85,
+          "meanDist": 5.3,
+          "bestDist": 9.83,
+          "meanEffDist": 0,
+          "meanDur": 3.62,
           "bestDur": 4.76,
           "meanPeak": 0,
-          "score": 3.2,
-          "maxTipMm": 100.1,
+          "meanDrift": 9.75,
+          "ceilingHits": 0,
+          "glideRatio": 10.61,
+          "staticMarginMm": 18.1,
+          "score": 0,
+          "maxTipMm": 127.9,
           "buckled": true,
-          "wingspanMm": 272,
-          "areaCm2": 445,
-          "aspectRatio": 1.66,
+          "failures": [
+            "BUCKLED",
+            "HIGH_DRIFT"
+          ],
+          "wingspanMm": 157,
+          "areaCm2": 443,
+          "aspectRatio": 0.56,
           "massG": 4.99,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 100 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 128 mm) — stiffen nose/leading edge or reduce span.",
+            "Drifted 9.7m sideways in crosswind — increase keel height or reduce dihedral."
           ]
         },
-        "wr_distance": {
-          "trackId": "wr_distance",
-          "label": "World-Record Distance (100 gsm)",
+        "tail_payload": {
+          "trackId": "tail_payload",
+          "label": "Tail Paperclip Payload (+0.5g)",
           "metric": "dist",
           "unit": "m",
-          "meanDist": 1.88,
-          "bestDist": 11.44,
-          "meanDur": 7.47,
-          "bestDur": 9.43,
+          "meanDist": 5.75,
+          "bestDist": 11.56,
+          "meanEffDist": 5.75,
+          "meanDur": 3.75,
+          "bestDur": 4.58,
           "meanPeak": 0,
-          "score": 1.7,
-          "maxTipMm": 138.5,
+          "meanDrift": 2.09,
+          "ceilingHits": 0,
+          "glideRatio": 11.5,
+          "staticMarginMm": 10.8,
+          "score": 13.5,
+          "maxTipMm": 124.6,
           "buckled": true,
-          "wingspanMm": 272,
-          "areaCm2": 445,
-          "aspectRatio": 1.66,
-          "massG": 6.24,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 157,
+          "areaCm2": 443,
+          "aspectRatio": 0.56,
+          "massG": 5.49,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 139 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 125 mm) — stiffen nose/leading edge or reduce span."
           ]
         },
-        "hang_time": {
-          "trackId": "hang_time",
-          "label": "Hang-Time Glider (80 gsm)",
-          "metric": "dur",
-          "unit": "s",
-          "meanDist": 0.61,
-          "bestDist": 6.75,
-          "meanDur": 4.41,
-          "bestDur": 6.26,
+        "humid_thin": {
+          "trackId": "humid_thin",
+          "label": "Humid Thin Paper (60g · 85% RH)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 3.74,
+          "bestDist": 9.07,
+          "meanEffDist": 3.74,
+          "meanDur": 3.67,
+          "bestDur": 5.78,
           "meanPeak": 0,
-          "score": 44.6,
-          "maxTipMm": 124.9,
+          "meanDrift": 2.75,
+          "ceilingHits": 0,
+          "glideRatio": 7.47,
+          "staticMarginMm": 18.1,
+          "score": 6.8,
+          "maxTipMm": 210.3,
           "buckled": true,
-          "wingspanMm": 272,
-          "areaCm2": 445,
-          "aspectRatio": 1.66,
-          "massG": 4.99,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 157,
+          "areaCm2": 443,
+          "aspectRatio": 0.56,
+          "massG": 3.74,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 125 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 210 mm) — stiffen nose/leading edge or reduce span."
           ]
         }
-      },
-      "feedback": "VALID PLANE: \"Wide Cruiser (Sample)\" (Landscape A4, 4 folds, 4 ply max, 20 mm keel)\nCOMPOSITE SCORE: 16.5 / 100\n- Everyday Cruiser (80 gsm): 1.81m mean (5.49m best) → 3.2/100 | Tip flex 100.1mm [BUCKLED] | Wings buckled under load (max tip flex 100 mm) — stiffen nose/wings or reduce span.\n- World-Record Distance (100 gsm): 1.88m mean (11.44m best) → 1.7/100 | Tip flex 138.5mm [BUCKLED] | Wings buckled under load (max tip flex 139 mm) — stiffen nose/wings or reduce span.\n- Hang-Time Glider (80 gsm): 4.41s mean (6.26s best) → 44.6/100 | Tip flex 124.9mm [BUCKLED] | Wings buckled under load (max tip flex 125 mm) — stiffen nose/wings or reduce span."
+      }
     },
     {
       "isReference": false,
       "model": "sample-swept-needle",
       "provider": "submission",
       "mode": "zero-shot",
+      "validRate": 100,
+      "failureTaxonomy": {},
       "ok": true,
-      "compositeScore": 15.6,
+      "compositeScore": 19,
       "entry": {
         "id": 883927,
         "name": "Swept Needle (Sample)",
@@ -777,18 +1249,26 @@
           "unit": "m",
           "meanDist": 10.98,
           "bestDist": 12.93,
+          "meanEffDist": 10.98,
           "meanDur": 2.59,
           "bestDur": 2.93,
           "meanPeak": 0,
-          "score": 19.3,
+          "meanDrift": 2.25,
+          "ceilingHits": 0,
+          "glideRatio": 21.96,
+          "staticMarginMm": 34.8,
+          "score": 16.6,
           "maxTipMm": 24.7,
           "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
           "wingspanMm": 181,
           "areaCm2": 384,
           "aspectRatio": 0.85,
           "massG": 4.99,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 25 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 25 mm) — stiffen nose/leading edge or reduce span."
           ]
         },
         "wr_distance": {
@@ -798,18 +1278,26 @@
           "unit": "m",
           "meanDist": 11.18,
           "bestDist": 22.78,
+          "meanEffDist": 11.18,
           "meanDur": 3.19,
           "bestDur": 4.23,
           "meanPeak": 0,
-          "score": 10.2,
+          "meanDrift": 5.37,
+          "ceilingHits": 0,
+          "glideRatio": 22.35,
+          "staticMarginMm": 34.8,
+          "score": 12.4,
           "maxTipMm": 64.3,
           "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
           "wingspanMm": 181,
           "areaCm2": 384,
           "aspectRatio": 0.85,
           "massG": 6.24,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 64 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 64 mm) — stiffen nose/leading edge or reduce span."
           ]
         },
         "hang_time": {
@@ -819,22 +1307,416 @@
           "unit": "s",
           "meanDist": 1.16,
           "bestDist": 5.51,
+          "meanEffDist": 1.16,
           "meanDur": 2.43,
           "bestDur": 2.77,
           "meanPeak": 0,
-          "score": 17.3,
+          "meanDrift": 1.23,
+          "ceilingHits": 0,
+          "glideRatio": 2.32,
+          "staticMarginMm": 34.8,
+          "score": 19.4,
           "maxTipMm": 33,
           "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
           "wingspanMm": 181,
           "areaCm2": 384,
           "aspectRatio": 0.85,
           "massG": 4.99,
           "diagnostics": [
-            "Wings buckled under load (max tip flex 33 mm) — stiffen nose/wings or reduce span."
+            "Wings buckled (tip flex 33 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "ceiling_cap": {
+          "trackId": "ceiling_cap",
+          "label": "Indoor Ceiling Cap (≤ 2.8m)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 11.06,
+          "bestDist": 11.87,
+          "meanEffDist": 11.06,
+          "meanDur": 2.65,
+          "bestDur": 2.8,
+          "meanPeak": 0,
+          "meanDrift": 0.86,
+          "ceilingHits": 0,
+          "glideRatio": 22.13,
+          "staticMarginMm": 34.8,
+          "score": 25.6,
+          "maxTipMm": 25.8,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 181,
+          "areaCm2": 384,
+          "aspectRatio": 0.85,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 26 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "crosswind": {
+          "trackId": "crosswind",
+          "label": "Crosswind Corridor (2.5 m/s)",
+          "metric": "effectiveDist",
+          "unit": "m",
+          "meanDist": 9.22,
+          "bestDist": 10.66,
+          "meanEffDist": 0.12,
+          "meanDur": 2.4,
+          "bestDur": 2.65,
+          "meanPeak": 0,
+          "meanDrift": 7.89,
+          "ceilingHits": 0,
+          "glideRatio": 18.44,
+          "staticMarginMm": 34.8,
+          "score": 0.3,
+          "maxTipMm": 40,
+          "buckled": true,
+          "failures": [
+            "BUCKLED",
+            "HIGH_DRIFT"
+          ],
+          "wingspanMm": 181,
+          "areaCm2": 384,
+          "aspectRatio": 0.85,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 40 mm) — stiffen nose/leading edge or reduce span.",
+            "Drifted 7.9m sideways in crosswind — increase keel height or reduce dihedral."
+          ]
+        },
+        "tail_payload": {
+          "trackId": "tail_payload",
+          "label": "Tail Paperclip Payload (+0.5g)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 11.1,
+          "bestDist": 12.65,
+          "meanEffDist": 11.1,
+          "meanDur": 2.62,
+          "bestDur": 2.89,
+          "meanPeak": 0,
+          "meanDrift": 1.32,
+          "ceilingHits": 0,
+          "glideRatio": 22.21,
+          "staticMarginMm": 27.5,
+          "score": 43.2,
+          "maxTipMm": 27.1,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 181,
+          "areaCm2": 384,
+          "aspectRatio": 0.85,
+          "massG": 5.49,
+          "diagnostics": [
+            "Wings buckled (tip flex 27 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "humid_thin": {
+          "trackId": "humid_thin",
+          "label": "Humid Thin Paper (60g · 85% RH)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 8.44,
+          "bestDist": 10.62,
+          "meanEffDist": 8.44,
+          "meanDur": 2.29,
+          "bestDur": 2.67,
+          "meanPeak": 0,
+          "meanDrift": 1.38,
+          "ceilingHits": 0,
+          "glideRatio": 16.88,
+          "staticMarginMm": 34.8,
+          "score": 15.3,
+          "maxTipMm": 65.8,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 181,
+          "areaCm2": 384,
+          "aspectRatio": 0.85,
+          "massG": 3.74,
+          "diagnostics": [
+            "Wings buckled (tip flex 66 mm) — stiffen nose/leading edge or reduce span."
           ]
         }
       },
-      "feedback": "VALID PLANE: \"Swept Needle (Sample)\" (Portrait A4, 5 folds, 4 ply max, 18 mm keel)\nCOMPOSITE SCORE: 15.6 / 100\n- Everyday Cruiser (80 gsm): 10.98m mean (12.93m best) → 19.3/100 | Tip flex 24.7mm [BUCKLED] | Wings buckled under load (max tip flex 25 mm) — stiffen nose/wings or reduce span.\n- World-Record Distance (100 gsm): 11.18m mean (22.78m best) → 10.2/100 | Tip flex 64.3mm [BUCKLED] | Wings buckled under load (max tip flex 64 mm) — stiffen nose/wings or reduce span.\n- Hang-Time Glider (80 gsm): 2.43s mean (2.77s best) → 17.3/100 | Tip flex 33mm [BUCKLED] | Wings buckled under load (max tip flex 33 mm) — stiffen nose/wings or reduce span."
+      "simVersion": "paperplanebench-v2.0",
+      "feedback": "VALID PLANE: \"Swept Needle (Sample)\" (Portrait A4, 5 folds, 4 ply max, 18 mm keel)\nCOMPOSITE SCORE: 19 / 100\n- Everyday Cruiser (80 gsm): 10.98m mean (12.93m best) → 16.6/100 | StaticMargin 34.8mm · L/D≈21.96 · Flex 24.7mm [BUCKLED] | Wings buckled (tip flex 25 mm) — stiffen nose/leading edge or reduce span.\n- World-Record Distance (100 gsm): 11.18m mean (22.78m best) → 12.4/100 | StaticMargin 34.8mm · L/D≈22.35 · Flex 64.3mm [BUCKLED] | Wings buckled (tip flex 64 mm) — stiffen nose/leading edge or reduce span.\n- Hang-Time Glider (80 gsm): 2.43s mean (2.77s best) → 19.4/100 | StaticMargin 34.8mm · L/D≈2.32 · Flex 33mm [BUCKLED] | Wings buckled (tip flex 33 mm) — stiffen nose/leading edge or reduce span.\n- Indoor Ceiling Cap (≤ 2.8m): 11.06m mean (11.87m best) → 25.6/100 | StaticMargin 34.8mm · L/D≈22.13 · Flex 25.8mm [BUCKLED] | Wings buckled (tip flex 26 mm) — stiffen nose/leading edge or reduce span.\n- Crosswind Corridor (2.5 m/s): 0.12m eff. (9.22m dist, 7.89m drift) → 0.3/100 | StaticMargin 34.8mm · L/D≈18.44 · Flex 40mm [BUCKLED,HIGH_DRIFT] | Wings buckled (tip flex 40 mm) — stiffen nose/leading edge or reduce span. Drifted 7.9m sideways in crosswind — increase keel height or reduce dihedral.\n- Tail Paperclip Payload (+0.5g): 11.1m mean (12.65m best) → 43.2/100 | StaticMargin 27.5mm · L/D≈22.21 · Flex 27.1mm [BUCKLED] | Wings buckled (tip flex 27 mm) — stiffen nose/leading edge or reduce span.\n- Humid Thin Paper (60g · 85% RH): 8.44m mean (10.62m best) → 15.3/100 | StaticMargin 34.8mm · L/D≈16.88 · Flex 65.8mm [BUCKLED] | Wings buckled (tip flex 66 mm) — stiffen nose/leading edge or reduce span."
+    },
+    {
+      "isReference": false,
+      "model": "sample-wide-cruiser",
+      "provider": "submission",
+      "mode": "zero-shot",
+      "validRate": 100,
+      "failureTaxonomy": {},
+      "ok": true,
+      "compositeScore": 9.6,
+      "entry": {
+        "id": 700950,
+        "name": "Wide Cruiser (Sample)",
+        "model": "sample-wide-cruiser",
+        "color": "#ec4899",
+        "landscape": true,
+        "actions": [
+          {
+            "n": [
+              0,
+              -1
+            ],
+            "offset": 0.072,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.3417430630867043,
+              -0.9397934234884371
+            ],
+            "offset": 0.06766512649116746,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.3417430630867043,
+              -0.9397934234884371
+            ],
+            "offset": 0.06766512649116746,
+            "angle": 180
+          },
+          {
+            "type": "keel",
+            "height": 0.02,
+            "noseHeight": 0.008,
+            "angle": 8
+          }
+        ],
+        "shaping": {
+          "camber": 2,
+          "reflex": 2.5,
+          "sealed": false
+        },
+        "maxLayers": 4,
+        "keelMm": 20,
+        "reasoning": "Landscape A4 high-aspect-ratio wing with a horizontal nose tuck for forward CG, 20mm pinchable keel, and gentle wingtips for glide ratio.",
+        "archetype": "llm-bench"
+      },
+      "tracks": {
+        "cruiser": {
+          "trackId": "cruiser",
+          "label": "Everyday Cruiser (80 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 1.81,
+          "bestDist": 5.49,
+          "meanEffDist": 1.81,
+          "meanDur": 3.85,
+          "bestDur": 4.76,
+          "meanPeak": 0,
+          "meanDrift": 2.29,
+          "ceilingHits": 0,
+          "glideRatio": 3.61,
+          "staticMarginMm": 15.9,
+          "score": 2.7,
+          "maxTipMm": 100.1,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 100 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "wr_distance": {
+          "trackId": "wr_distance",
+          "label": "World-Record Distance (100 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 1.88,
+          "bestDist": 11.44,
+          "meanEffDist": 1.88,
+          "meanDur": 7.47,
+          "bestDur": 9.43,
+          "meanPeak": 0,
+          "meanDrift": 6.42,
+          "ceilingHits": 0,
+          "glideRatio": 3.76,
+          "staticMarginMm": 15.9,
+          "score": 2.1,
+          "maxTipMm": 138.5,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 6.24,
+          "diagnostics": [
+            "Wings buckled (tip flex 139 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "hang_time": {
+          "trackId": "hang_time",
+          "label": "Hang-Time Glider (80 gsm)",
+          "metric": "dur",
+          "unit": "s",
+          "meanDist": 0.61,
+          "bestDist": 6.75,
+          "meanEffDist": 0.61,
+          "meanDur": 4.41,
+          "bestDur": 6.26,
+          "meanPeak": 0,
+          "meanDrift": 3.19,
+          "ceilingHits": 0,
+          "glideRatio": 1.23,
+          "staticMarginMm": 15.9,
+          "score": 50,
+          "maxTipMm": 124.9,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 125 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "ceiling_cap": {
+          "trackId": "ceiling_cap",
+          "label": "Indoor Ceiling Cap (≤ 2.8m)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 1.68,
+          "bestDist": 7.17,
+          "meanEffDist": 1.68,
+          "meanDur": 3.6,
+          "bestDur": 5.06,
+          "meanPeak": 0,
+          "meanDrift": 1.61,
+          "ceilingHits": 0,
+          "glideRatio": 3.37,
+          "staticMarginMm": 15.9,
+          "score": 3.2,
+          "maxTipMm": 111.4,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 111 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "crosswind": {
+          "trackId": "crosswind",
+          "label": "Crosswind Corridor (2.5 m/s)",
+          "metric": "effectiveDist",
+          "unit": "m",
+          "meanDist": 1.12,
+          "bestDist": 4.81,
+          "meanEffDist": 0,
+          "meanDur": 3.48,
+          "bestDur": 4.9,
+          "meanPeak": 0,
+          "meanDrift": 8.65,
+          "ceilingHits": 0,
+          "glideRatio": 2.24,
+          "staticMarginMm": 15.9,
+          "score": 0,
+          "maxTipMm": 119.6,
+          "buckled": true,
+          "failures": [
+            "BUCKLED",
+            "HIGH_DRIFT"
+          ],
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled (tip flex 120 mm) — stiffen nose/leading edge or reduce span.",
+            "Drifted 8.7m sideways in crosswind — increase keel height or reduce dihedral."
+          ]
+        },
+        "tail_payload": {
+          "trackId": "tail_payload",
+          "label": "Tail Paperclip Payload (+0.5g)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 2.01,
+          "bestDist": 6.3,
+          "meanEffDist": 2.01,
+          "meanDur": 4.23,
+          "bestDur": 5.04,
+          "meanPeak": 0,
+          "meanDrift": 2.95,
+          "ceilingHits": 0,
+          "glideRatio": 4.01,
+          "staticMarginMm": 8.7,
+          "score": 4.7,
+          "maxTipMm": 116.8,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 5.49,
+          "diagnostics": [
+            "Wings buckled (tip flex 117 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        },
+        "humid_thin": {
+          "trackId": "humid_thin",
+          "label": "Humid Thin Paper (60g · 85% RH)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 2.59,
+          "bestDist": 9.1,
+          "meanEffDist": 2.59,
+          "meanDur": 4.17,
+          "bestDur": 6.16,
+          "meanPeak": 0,
+          "meanDrift": 3.28,
+          "ceilingHits": 0,
+          "glideRatio": 5.17,
+          "staticMarginMm": 15.9,
+          "score": 4.7,
+          "maxTipMm": 136.9,
+          "buckled": true,
+          "failures": [
+            "BUCKLED"
+          ],
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 3.74,
+          "diagnostics": [
+            "Wings buckled (tip flex 137 mm) — stiffen nose/leading edge or reduce span."
+          ]
+        }
+      },
+      "simVersion": "paperplanebench-v2.0",
+      "feedback": "VALID PLANE: \"Wide Cruiser (Sample)\" (Landscape A4, 4 folds, 4 ply max, 20 mm keel)\nCOMPOSITE SCORE: 9.6 / 100\n- Everyday Cruiser (80 gsm): 1.81m mean (5.49m best) → 2.7/100 | StaticMargin 15.9mm · L/D≈3.61 · Flex 100.1mm [BUCKLED] | Wings buckled (tip flex 100 mm) — stiffen nose/leading edge or reduce span.\n- World-Record Distance (100 gsm): 1.88m mean (11.44m best) → 2.1/100 | StaticMargin 15.9mm · L/D≈3.76 · Flex 138.5mm [BUCKLED] | Wings buckled (tip flex 139 mm) — stiffen nose/leading edge or reduce span.\n- Hang-Time Glider (80 gsm): 4.41s mean (6.26s best) → 50/100 | StaticMargin 15.9mm · L/D≈1.23 · Flex 124.9mm [BUCKLED] | Wings buckled (tip flex 125 mm) — stiffen nose/leading edge or reduce span.\n- Indoor Ceiling Cap (≤ 2.8m): 1.68m mean (7.17m best) → 3.2/100 | StaticMargin 15.9mm · L/D≈3.37 · Flex 111.4mm [BUCKLED] | Wings buckled (tip flex 111 mm) — stiffen nose/leading edge or reduce span.\n- Crosswind Corridor (2.5 m/s): 0m eff. (1.12m dist, 8.65m drift) → 0/100 | StaticMargin 15.9mm · L/D≈2.24 · Flex 119.6mm [BUCKLED,HIGH_DRIFT] | Wings buckled (tip flex 120 mm) — stiffen nose/leading edge or reduce span. Drifted 8.7m sideways in crosswind — increase keel height or reduce dihedral.\n- Tail Paperclip Payload (+0.5g): 2.01m mean (6.3m best) → 4.7/100 | StaticMargin 8.7mm · L/D≈4.01 · Flex 116.8mm [BUCKLED] | Wings buckled (tip flex 117 mm) — stiffen nose/leading edge or reduce span.\n- Humid Thin Paper (60g · 85% RH): 2.59m mean (9.1m best) → 4.7/100 | StaticMargin 15.9mm · L/D≈5.17 · Flex 136.9mm [BUCKLED] | Wings buckled (tip flex 137 mm) — stiffen nose/leading edge or reduce span."
     }
   ]
 }

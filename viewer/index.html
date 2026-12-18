@@ -60,7 +60,7 @@
 <body>
 <header>
   <div class="brand">PaperPlane<span>Bench</span></div>
-  <div class="badge">Realistic Flexible-Paper 3D Arena</div>
+  <div class="badge" id="simBadge">Realistic Flexible-Paper 3D Arena</div>
 </header>
 <main>
   <section>
@@ -75,6 +75,7 @@
         </select>
         <button id="size" title="Aircraft scale">4.2×</button>
         <button id="amplify" title="Visual flex multiplier">Flex 1×</button>
+        <button id="dlSvg" title="Download 1:1 printable A4 SVG for focused plane">A4 SVG</button>
       </div>
       <div id="flexMeter"></div>
     </div>
@@ -98,9 +99,17 @@
       <button id="reset" class="ghost">Reset</button>
     </div>
     <select id="track">
-      <option value="cruiser">Everyday Cruiser (80g · 11 m/s @ 12°)</option>
-      <option value="wr_distance">World-Record Distance (100g · 32 m/s @ 38°)</option>
-      <option value="hang_time">Hang-Time Glider (80g · 15 m/s @ 73°)</option>
+      <optgroup label="Core Tracks">
+        <option value="cruiser">Everyday Cruiser (80g · 11 m/s @ 12°)</option>
+        <option value="wr_distance">World-Record Distance (100g · 32 m/s @ 38°)</option>
+        <option value="hang_time">Hang-Time Glider (80g · 15 m/s @ 73°)</option>
+      </optgroup>
+      <optgroup label="Anti-Memorization Challenges">
+        <option value="ceiling_cap">Indoor Ceiling Cap (≤ 2.8m · 12 m/s @ 6°)</option>
+        <option value="crosswind">Crosswind Corridor (2.5 m/s wind · 13 m/s)</option>
+        <option value="tail_payload">Tail Paperclip Payload (+0.5g @ +80mm)</option>
+        <option value="humid_thin">Humid Thin Paper (60g · 85% RH · 16 m/s)</option>
+      </optgroup>
     </select>
     <div id="runners"></div>
     <div class="sliders">

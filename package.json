@@ -7,6 +7,7 @@
     "test": "node --test",
     "bench": "node bench/runner.js --dir bench/submissions",
     "judge": "node bench/cli-judge.js",
+    "export-svg": "node bench/cli-svg.js",
     "build": "node build.js",
     "record-video": "node bench/record-race.mjs"
   },

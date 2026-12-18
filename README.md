@@ -2,45 +2,52 @@
 
 A lightweight, barebones **LLM spatial & aerodynamic reasoning benchmark** backed by an exact 3D sequential A4 origami engine and a realistic flexible-paper flight simulator (wing bending, buckling, Blasius skin friction, camber/reflex hand-shaping, ground effect, and crosswinds).
 
-## Layout
-- `sim/` — Self-contained realistic flexible-paper flight simulator, origami folder, ply auditor, and Three.js 3D flight arena (~96 KB total).
-- `bench/` — JSON schema validator, 3-track realistic physics judge, standardized LLM prompt, multi-provider API runner (Zero-Shot & N-Turn Iterative), and 3D race video recorder.
-- `viewer/` — Minimal single-page 3D race visualizer (watch benchmark planes fly head-to-head + paste JSON to test live).
+## 7 Benchmark Tracks
+- **Core Tracks (3):**
+  1. `cruiser` — Everyday Cruiser (`80 gsm`, 10–12 m/s, 10–14°)
+  2. `wr_distance` — World-Record Distance (`100 gsm`, 28–34 m/s, 34–42°)
+  3. `hang_time` — Hang-Time Glider (`80 gsm`, 14–16 m/s, 68–76°)
+- **Anti-Memorization Challenge Tracks (4):**
+  4. `ceiling_cap` — Indoor Ceiling Cap (`≤ 2.8 m` ceiling ends flight early)
+  5. `crosswind` — Heavy `2.5 m/s` Crosswind Corridor (lateral drift penalty)
+  6. `tail_payload` — `+0.5 g` Tail Paperclip Payload (`+80 mm` aft, forces CG redesign)
+  7. `humid_thin` — Floppy `60 gsm` Thin Paper at `85% RH` (punishes wing buckling)
 
 ## Quickstart
 
 ```bash
 npm install
-npm test          # Verify origami validator & realistic physics judge
+npm test          # Verify origami validator, 7-track physics judge & SVG exporters
 npm run bench     # Score baselines + bench/submissions/*.json -> bench/results.json
-npm run build     # Build standalone 3D race viewer -> dist/race.html (~600 KB)
+npm run build     # Build standalone 3D race viewer -> dist/race.html (~625 KB)
 ```
 
-## 1. Judge a Single JSON Submission
+## 1. Evaluate LLMs (Zero-Shot, Iterative, Specialist, or Multimodal Vision)
 ```bash
-node bench/cli-judge.js bench/submissions/sample-swept-needle.json
+# Generalist 5-turn iterative loop with 3-view visual feedback PNGs (--vision):
+OPENAI_API_KEY=... node bench/runner.js --provider openai --model gpt-4o --turns 5 --vision
+
+# Specialist mode (1 dedicated plane per track across all 7 tracks):
+ANTHROPIC_API_KEY=... node bench/runner.js --provider anthropic --model claude-3-7-sonnet-latest --turns 5 --mode specialist --tracks all
+
+# Google Gemini (or any OpenAI-compatible API via --base-url):
+GEMINI_API_KEY=... node bench/runner.js --provider gemini --model gemini-2.5-pro --turns 5 --vision
 ```
 
-## 2. Evaluate LLMs (Zero-Shot or Multi-Turn Iterative Loop)
+`bench/results.json` records per-track scores, **static margin & L/D telemetry**, **failure taxonomy** (`NO_KEEL`, `SEAM_GAP`, `BUCKLED`, `STALLED`, `CEILING_HIT`, etc.), **turn-by-turn sample efficiency**, and a deterministic **`simHash`**.
+
+## 2. Sim-to-Real Validation (Print & Throw the Winning LLM Plane!)
 ```bash
-# OpenAI (or any OpenAI-compatible API via --base-url: OpenRouter, DeepSeek, Ollama)
-OPENAI_API_KEY=... node bench/runner.js --provider openai --model gpt-4o --turns 5
-
-# Anthropic
-ANTHROPIC_API_KEY=... node bench/runner.js --provider anthropic --model claude-3-7-sonnet-latest --turns 5
-
-# Google Gemini
-GEMINI_API_KEY=... node bench/runner.js --provider gemini --model gemini-2.5-pro --turns 5
+node bench/cli-svg.js bench/submissions/sample-swept-needle.json
 ```
-
-Or paste outputs manually into `bench/submissions/<model>.json` and run `npm run bench`.
+Or click **A4 SVG** in the 3D viewer (`dist/race.html`) to download a 1:1 printable crease pattern with a 50 mm scale bar.
 
 ## 3. Watch the 3D Race & Record a Comparison Video (MP4)
 ```bash
 npm run build
-# Open dist/race.html in any browser to watch the planes fly in 3D
+# Open dist/race.html in any browser to watch all 7 tracks in 3D
 
 # Record a 1440x900 30fps comparison MP4 (requires Chromium + ffmpeg):
 npm run record-video
-node bench/record-race.mjs --track wr_distance --out bench/wr-race.mp4
+node bench/record-race.mjs --track ceiling_cap --out bench/ceiling-race.mp4
 ```
