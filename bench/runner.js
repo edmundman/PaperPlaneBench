@@ -32,14 +32,31 @@ export function computeSimHash() {
 }
 
 async function callOpenAI({ model, messages, baseUrl = "https://api.openai.com/v1", apiKey }) {
-  const res = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, messages, temperature: 0.4 }),
-  });
+  const send = async (withTemp) => {
+    const body = { model, messages, ...(withTemp ? { temperature: 0.4 } : {}) };
+    return fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify(body),
+    });
+  };
+  let res = await send(true);
+  if (res.status === 400) {
+    const txt = await res.text();
+    if (/temperature/i.test(txt)) res = await send(false);
+    else throw new Error(`OpenAI API 400: ${txt}`);
+  }
   if (!res.ok) throw new Error(`OpenAI API ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  return data.choices?.[0]?.message?.content || "";
+  const u = data.usage || {};
+  return {
+    text: data.choices?.[0]?.message?.content || "",
+    usage: {
+      inputTokens: u.prompt_tokens || 0,
+      outputTokens: u.completion_tokens || 0,
+      reasoningTokens: u.completion_tokens_details?.reasoning_tokens || 0,
+    },
+  };
 }
 
 async function callAnthropic({ model, system, messages, apiKey }) {
@@ -53,14 +70,24 @@ async function callAnthropic({ model, system, messages, apiKey }) {
       ],
     };
   });
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model, system, messages: formatted, max_tokens: 1500, temperature: 0.4 }),
-  });
+  const send = (withTemp) =>
+    fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model, system, messages: formatted, max_tokens: 2048, ...(withTemp ? { temperature: 0.4 } : {}) }),
+    });
+  let res = await send(false);
   if (!res.ok) throw new Error(`Anthropic API ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  return data.content?.map((c) => c.text || "").join("\n") || "";
+  const u = data.usage || {};
+  return {
+    text: data.content?.map((c) => c.text || "").join("\n") || "",
+    usage: {
+      inputTokens: u.input_tokens || 0,
+      outputTokens: u.output_tokens || 0,
+      reasoningTokens: 0,
+    },
+  };
 }
 
 async function callGemini({ model, system, messages, apiKey }) {
@@ -82,7 +109,15 @@ async function callGemini({ model, system, messages, apiKey }) {
   });
   if (!res.ok) throw new Error(`Gemini API ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  return data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") || "";
+  const u = data.usageMetadata || {};
+  return {
+    text: data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") || "",
+    usage: {
+      inputTokens: u.promptTokenCount || 0,
+      outputTokens: u.candidatesTokenCount || 0,
+      reasoningTokens: u.thoughtsTokenCount || 0,
+    },
+  };
 }
 
 async function sendTurn({ provider, model, system, messages, baseUrl, apiKey }) {
@@ -134,11 +169,32 @@ export async function runIterativeEval({
   const history = [];
   const failureCounts = {};
   let validTurns = 0;
+  const totals = { inputTokens: 0, outputTokens: 0, reasoningTokens: 0, apiTimeSec: 0, simTimeSec: 0 };
 
   for (let turn = 1; turn <= turns; turn++) {
     console.log(`[${model}] Turn ${turn}/${turns}${vision ? " (vision)" : ""}...`);
-    const reply = await sendTurn({ provider, model, system, messages, baseUrl, apiKey });
+    const t0 = performance.now();
+    let reply = "", usage = { inputTokens: 0, outputTokens: 0, reasoningTokens: 0 };
+    try {
+      const resp = await sendTurn({ provider, model, system, messages, baseUrl, apiKey });
+      reply = resp.text;
+      usage = resp.usage;
+    } catch (err) {
+      console.error(`  → API_ERROR on Turn ${turn}: ${err.message}`);
+      failureCounts.API_ERROR = (failureCounts.API_ERROR || 0) + 1;
+      history.push({ turn, ok: false, code: "API_ERROR", error: err.message, compositeScore: 0 });
+      break;
+    }
+    const apiSec = +((performance.now() - t0) / 1000).toFixed(2);
+    const tSim = performance.now();
     const res = judgeSubmission(reply, { tracks, meta: { model }, keepSamplePath: vision });
+    const simSec = +((performance.now() - tSim) / 1000).toFixed(2);
+
+    totals.inputTokens += usage.inputTokens;
+    totals.outputTokens += usage.outputTokens;
+    totals.reasoningTokens += usage.reasoningTokens;
+    totals.apiTimeSec = +(totals.apiTimeSec + apiSec).toFixed(2);
+    totals.simTimeSec = +(totals.simTimeSec + simSec).toFixed(2);
 
     if (res.ok) validTurns++;
     else failureCounts[res.code] = (failureCounts[res.code] || 0) + 1;
@@ -152,8 +208,13 @@ export async function runIterativeEval({
       code: res.code || null,
       compositeScore: res.compositeScore,
       name: res.entry?.name || null,
+      apiTimeSec: apiSec,
+      simTimeSec: simSec,
+      usage,
     });
-    console.log(`  → ${res.ok ? `OK ${res.compositeScore}/100 (${res.entry.name})` : `FAIL ${res.code}`}`);
+    console.log(
+      `  → ${res.ok ? `OK ${res.compositeScore}/100 (${res.entry.name})` : `FAIL ${res.code}`} [${apiSec}s · in:${usage.inputTokens} out:${usage.outputTokens}${usage.reasoningTokens ? ` think:${usage.reasoningTokens}` : ""}]`,
+    );
 
     if (!best || res.compositeScore > best.compositeScore || (!best.ok && res.ok)) best = res;
 
@@ -178,6 +239,7 @@ export async function runIterativeEval({
     mode: `${turns > 1 ? `iterative-${turns}` : "zero-shot"}${vision ? "+vision" : ""}`,
     turns,
     validRate: +((validTurns / turns) * 100).toFixed(1),
+    usage: totals,
     failureTaxonomy: failureCounts,
     history,
     ...best,
