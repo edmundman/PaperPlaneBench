@@ -1,0 +1,840 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-12-18T22:34:14.463Z",
+  "prompt": "# PaperPlaneBench — Paper Airplane Design Challenge\n\nDesign a hand-foldable paper airplane from a single flat sheet of A4 paper. Your design will be folded sequentially in an exact 3D origami engine and flown in a realistic flexible-paper aerodynamics simulator (with wing bending, buckling, skin friction, induced drag, ground effect, and crosswinds).\n\n## Coordinate System (millimetres)\n- **Portrait A4 (`\"landscape\": false`)**: `x ∈ [-105, +105] mm` (width 210 mm), `y ∈ [-148.5, +148.5] mm` (length 297 mm).\n- **Landscape A4 (`\"landscape\": true`)**: `x ∈ [-148.5, +148.5] mm` (width 297 mm), `y ∈ [-105, +105] mm` (length 210 mm).\n- **Nose** is at negative `y` (`-148.5` portrait, `-105` landscape). **Tail** is at positive `y`.\n- `+z` is **UP** (positive `angle_deg` folds upward; `180` folds flat onto the top surface; `-180` tucks flat underneath).\n\n## Hard Physical Rules (Pass / Fail)\n1. **Valid JSON** matching the schema below (return ONLY the JSON object).\n2. **Maximum 12 folds** (note: `\"mirror\": true` counts as 2 folds, left + right).\n3. **Mandatory pinchable center keel**: You MUST include one `\"type\": \"keel\"` fold with `height_mm` between `12` and `45` mm (so a human can grip and throw it). Put flat `180°` nose/corner folds *before* the keel, and 3D winglet/elevon bends *after* the keel.\n4. **Hand-foldable stack**: Maximum `10` overlapping paper layers (`ply`) at any crease, and every crease must intersect the current sheet cleanly without seam gaps.\n5. **Realistic hand shaping**: `camber ∈ [-3, +5]` deg, `reflex ∈ [-2, +6]` deg, `sealed` (`true` = center spine tape/lock, `false` = unsealed).\n\n## Physics Tips\n- **Center of Gravity (CG)** must sit forward of the aerodynamic center of lift (layer paper near the nose via `180°` nose folds or a horizontal nose tuck) or the plane will pitch up and stall.\n- **Excessive forward CG** causes nosedives unless balanced with slight positive `reflex` (`+1.5°` to `+4°`) or small upward trailing-edge elevons.\n- **High-speed throws (28–34 m/s)** generate huge aerodynamic loads: wide, thin wings will **buckle**. Compact swept delta wings with multi-layer leading edges and a tapered keel (`nose_height_mm < height_mm`) survive high launch speeds.\n- **Hang-time / Cruiser throws (10–16 m/s)** reward higher wingspan / aspect ratio (e.g. Landscape A4) and gentle dihedral (`+4°` to `+10°`) for roll stability.\n\n## Required JSON Schema\n```json\n{\n  \"name\": \"Your Plane Name\",\n  \"reasoning\": \"1-2 sentence aerodynamic rationale\",\n  \"landscape\": false,\n  \"shaping\": { \"camber\": 1.5, \"reflex\": 2.0, \"sealed\": false },\n  \"folds\": [\n    {\n      \"type\": \"crease\",\n      \"from_mm\": [0, -148.5],\n      \"to_mm\": [105, -43.5],\n      \"angle_deg\": 180,\n      \"mirror\": true,\n      \"side\": \"outer\"\n    },\n    {\n      \"type\": \"keel\",\n      \"height_mm\": 20,\n      \"nose_height_mm\": 6,\n      \"dihedral_deg\": 6\n    }\n  ]\n}\n```\n- `\"side\"` (optional, default `\"outer\"`): which side of the line `from_mm → to_mm` moves (`\"outer\"`, `\"inner\"`, `\"nose\"`, `\"tail\"`, `\"left\"`, `\"right\"`).\n- For a horizontal nose tuck across the front of the sheet, use `from_mm: [-105, -90]`, `to_mm: [105, -90]`, `angle_deg: 180`, `mirror: false`, `side: \"nose\"`.\n\nReturn **ONLY** valid JSON.\n",
+  "entries": [
+    {
+      "isReference": true,
+      "ok": true,
+      "model": "RL Baseline",
+      "provider": "reference",
+      "mode": "baseline",
+      "compositeScore": 56.8,
+      "entry": {
+        "id": 7200,
+        "name": "Apex-100 (RL WR)",
+        "model": "RL Baseline",
+        "color": "#dc2626",
+        "landscape": false,
+        "actions": [
+          {
+            "n": [
+              0,
+              -1
+            ],
+            "offset": 0.09729794403538108,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.7166534784526624,
+              -0.6974294170894281
+            ],
+            "offset": 0.07494673405715944,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.7166534784526623,
+              -0.6974294170894282
+            ],
+            "offset": 0.07494673405715944,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.959173943373497,
+              -0.28281680705597295
+            ],
+            "offset": 0.04319312112964689,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.959173943373497,
+              -0.2828168070559731
+            ],
+            "offset": 0.04319312112964689,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.9781476007338057,
+              -0.20791169081775934
+            ],
+            "offset": 0.030063780679367484,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.9781476007338057,
+              -0.20791169081775934
+            ],
+            "offset": 0.030063780679367484,
+            "angle": 180
+          },
+          {
+            "n": [
+              0,
+              -1
+            ],
+            "offset": 0.0898946715402417,
+            "angle": 180
+          },
+          {
+            "type": "keel",
+            "height": 0.021491345792543144,
+            "noseHeight": 0.002,
+            "angle": 2
+          }
+        ],
+        "shaping": {
+          "camber": 0.03,
+          "reflex": 0.49,
+          "sealed": true
+        },
+        "maxLayers": 8,
+        "keelMm": 16,
+        "archetype": "rl-wr"
+      },
+      "tracks": {
+        "cruiser": {
+          "trackId": "cruiser",
+          "label": "Everyday Cruiser (80 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 15.12,
+          "bestDist": 18.1,
+          "meanDur": 2.65,
+          "bestDur": 3.03,
+          "meanPeak": 0,
+          "score": 49.8,
+          "maxTipMm": 0.6,
+          "buckled": false,
+          "wingspanMm": 86,
+          "areaCm2": 181,
+          "aspectRatio": 0.41,
+          "massG": 4.99,
+          "diagnostics": [
+            "Stable flight; refine wing aspect ratio, nose weight, and reflex trim for higher L/D."
+          ]
+        },
+        "wr_distance": {
+          "trackId": "wr_distance",
+          "label": "World-Record Distance (100 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 83.88,
+          "bestDist": 106.67,
+          "meanDur": 11.05,
+          "bestDur": 13.06,
+          "meanPeak": 0,
+          "score": 96,
+          "maxTipMm": 1,
+          "buckled": false,
+          "wingspanMm": 86,
+          "areaCm2": 181,
+          "aspectRatio": 0.41,
+          "massG": 6.24,
+          "diagnostics": [
+            "Excellent aerodynamic balance and structural rigidity."
+          ]
+        },
+        "hang_time": {
+          "trackId": "hang_time",
+          "label": "Hang-Time Glider (80 gsm)",
+          "metric": "dur",
+          "unit": "s",
+          "meanDist": 0.53,
+          "bestDist": 2.11,
+          "meanDur": 3.1,
+          "bestDur": 3.31,
+          "meanPeak": 0,
+          "score": 24.5,
+          "maxTipMm": 1.3,
+          "buckled": false,
+          "wingspanMm": 86,
+          "areaCm2": 181,
+          "aspectRatio": 0.41,
+          "massG": 4.99,
+          "diagnostics": [
+            "Stable flight; refine wing aspect ratio, nose weight, and reflex trim for higher L/D."
+          ]
+        }
+      }
+    },
+    {
+      "isReference": true,
+      "ok": true,
+      "model": "RL Baseline",
+      "provider": "reference",
+      "mode": "baseline",
+      "compositeScore": 40.8,
+      "entry": {
+        "id": 7200,
+        "name": "Horizon (RL Cruiser)",
+        "model": "RL Baseline",
+        "color": "#0284c7",
+        "landscape": true,
+        "actions": [
+          {
+            "n": [
+              0.7219617121720681,
+              -0.6919330069866416
+            ],
+            "offset": 0.07997788908072578,
+            "angle": -180
+          },
+          {
+            "n": [
+              -0.7219617121720683,
+              -0.6919330069866415
+            ],
+            "offset": 0.07997788908072578,
+            "angle": -180
+          },
+          {
+            "n": [
+              6.123233995736766e-17,
+              -1
+            ],
+            "offset": 0.024126895887171373,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.9320455243909115,
+              -0.36234119343909926
+            ],
+            "offset": 0.09402544834385351,
+            "angle": -180
+          },
+          {
+            "n": [
+              -0.9320455243909116,
+              -0.3623411934390992
+            ],
+            "offset": 0.09402544834385351,
+            "angle": -180
+          },
+          {
+            "n": [
+              0.7389946010133854,
+              -0.6737113474427066
+            ],
+            "offset": 0.03564547672634945,
+            "angle": -180
+          },
+          {
+            "n": [
+              -0.7389946010133853,
+              -0.6737113474427067
+            ],
+            "offset": 0.03564547672634945,
+            "angle": -180
+          },
+          {
+            "type": "keel",
+            "height": 0.012,
+            "noseHeight": 0.001582105919027349,
+            "angle": 3
+          },
+          {
+            "n": [
+              0.3547408246087761,
+              0.9349646770631955
+            ],
+            "offset": 0.14859513508155942,
+            "angle": 26.2
+          },
+          {
+            "n": [
+              -0.3547408246087761,
+              0.9349646770631955
+            ],
+            "offset": 0.14859513508155942,
+            "angle": 26.2
+          }
+        ],
+        "shaping": {
+          "camber": 0.23,
+          "reflex": 0.19,
+          "sealed": false
+        },
+        "maxLayers": 4,
+        "keelMm": 18,
+        "archetype": "rl-cruiser"
+      },
+      "tracks": {
+        "cruiser": {
+          "trackId": "cruiser",
+          "label": "Everyday Cruiser (80 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 20.04,
+          "bestDist": 23.25,
+          "meanDur": 5.09,
+          "bestDur": 5.54,
+          "meanPeak": 0,
+          "score": 89.1,
+          "maxTipMm": 7.4,
+          "buckled": false,
+          "wingspanMm": 260,
+          "areaCm2": 220,
+          "aspectRatio": 3.08,
+          "massG": 4.99,
+          "diagnostics": [
+            "Excellent aerodynamic balance and structural rigidity."
+          ]
+        },
+        "wr_distance": {
+          "trackId": "wr_distance",
+          "label": "World-Record Distance (100 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 14.13,
+          "bestDist": 33.9,
+          "meanDur": 6.48,
+          "bestDur": 9.81,
+          "meanPeak": 0,
+          "score": 12.8,
+          "maxTipMm": 126,
+          "buckled": true,
+          "wingspanMm": 260,
+          "areaCm2": 220,
+          "aspectRatio": 3.08,
+          "massG": 6.24,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 126 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "hang_time": {
+          "trackId": "hang_time",
+          "label": "Hang-Time Glider (80 gsm)",
+          "metric": "dur",
+          "unit": "s",
+          "meanDist": 5.5,
+          "bestDist": 8.5,
+          "meanDur": 2.83,
+          "bestDur": 3.45,
+          "meanPeak": 0,
+          "score": 20.4,
+          "maxTipMm": 44.8,
+          "buckled": true,
+          "wingspanMm": 260,
+          "areaCm2": 220,
+          "aspectRatio": 3.08,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 45 mm) — stiffen nose/wings or reduce span."
+          ]
+        }
+      }
+    },
+    {
+      "isReference": true,
+      "ok": true,
+      "model": "RL Baseline",
+      "provider": "reference",
+      "mode": "baseline",
+      "compositeScore": 34.5,
+      "entry": {
+        "id": 7200,
+        "name": "Cloud-9 (RL Hang-Time)",
+        "model": "RL Baseline",
+        "color": "#059669",
+        "landscape": false,
+        "actions": [
+          {
+            "n": [
+              0.9308785440398571,
+              -0.36532880566174314
+            ],
+            "offset": 0.10706195662007585,
+            "angle": -180
+          },
+          {
+            "n": [
+              -0.9308785440398573,
+              -0.365328805661743
+            ],
+            "offset": 0.10706195662007585,
+            "angle": -180
+          },
+          {
+            "n": [
+              0.978579831908348,
+              -0.20586770650645855
+            ],
+            "offset": 0.07297123188645398,
+            "angle": -180
+          },
+          {
+            "n": [
+              -0.978579831908348,
+              -0.20586770650645855
+            ],
+            "offset": 0.07297123188645398,
+            "angle": -180
+          },
+          {
+            "type": "keel",
+            "height": 0.025685294583922214,
+            "noseHeight": 0.0038631566720999867,
+            "angle": 7
+          },
+          {
+            "n": [
+              1,
+              0
+            ],
+            "offset": 0.03650622427929193,
+            "angle": 17.3
+          },
+          {
+            "n": [
+              -1,
+              0
+            ],
+            "offset": 0.03650622427929193,
+            "angle": 17.3
+          },
+          {
+            "n": [
+              1,
+              0
+            ],
+            "offset": 0.06119812303804792,
+            "angle": -18.2
+          },
+          {
+            "n": [
+              -1,
+              0
+            ],
+            "offset": 0.06119812303804792,
+            "angle": -18.2
+          }
+        ],
+        "shaping": {
+          "camber": 0.29,
+          "reflex": 4.5,
+          "sealed": true
+        },
+        "maxLayers": 4,
+        "keelMm": 18,
+        "archetype": "rl-hang"
+      },
+      "tracks": {
+        "cruiser": {
+          "trackId": "cruiser",
+          "label": "Everyday Cruiser (80 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 4.43,
+          "bestDist": 8.75,
+          "meanDur": 3.61,
+          "bestDur": 4.49,
+          "meanPeak": 0,
+          "score": 7.8,
+          "maxTipMm": 123,
+          "buckled": true,
+          "wingspanMm": 157,
+          "areaCm2": 443,
+          "aspectRatio": 0.56,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 123 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "wr_distance": {
+          "trackId": "wr_distance",
+          "label": "World-Record Distance (100 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 4.53,
+          "bestDist": 19.22,
+          "meanDur": 9.16,
+          "bestDur": 12.48,
+          "meanPeak": 0,
+          "score": 4.1,
+          "maxTipMm": 193.8,
+          "buckled": true,
+          "wingspanMm": 157,
+          "areaCm2": 443,
+          "aspectRatio": 0.56,
+          "massG": 6.24,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 194 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "hang_time": {
+          "trackId": "hang_time",
+          "label": "Hang-Time Glider (80 gsm)",
+          "metric": "dur",
+          "unit": "s",
+          "meanDist": 2.76,
+          "bestDist": 12.59,
+          "meanDur": 7.48,
+          "bestDur": 8.42,
+          "meanPeak": 0,
+          "score": 91.6,
+          "maxTipMm": 133.9,
+          "buckled": true,
+          "wingspanMm": 157,
+          "areaCm2": 443,
+          "aspectRatio": 0.56,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 134 mm) — stiffen nose/wings or reduce span."
+          ]
+        }
+      }
+    },
+    {
+      "isReference": true,
+      "ok": true,
+      "model": "Human Baseline",
+      "provider": "reference",
+      "mode": "baseline",
+      "compositeScore": 22.7,
+      "entry": {
+        "name": "Classic Dart",
+        "model": "Human Baseline",
+        "color": "#64748b",
+        "landscape": false,
+        "d": [
+          22.5,
+          26,
+          6,
+          6
+        ],
+        "shaping": {
+          "camber": 0,
+          "reflex": 0,
+          "sealed": false
+        },
+        "maxLayers": 6,
+        "keelMm": 26,
+        "archetype": "dart"
+      },
+      "tracks": {
+        "cruiser": {
+          "trackId": "cruiser",
+          "label": "Everyday Cruiser (80 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 13.23,
+          "bestDist": 14.17,
+          "meanDur": 2.71,
+          "bestDur": 3.09,
+          "meanPeak": 0,
+          "score": 34.7,
+          "maxTipMm": 28.6,
+          "buckled": true,
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 29 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "wr_distance": {
+          "trackId": "wr_distance",
+          "label": "World-Record Distance (100 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 17.32,
+          "bestDist": 25.4,
+          "meanDur": 3.31,
+          "bestDur": 3.82,
+          "meanPeak": 0,
+          "score": 15.7,
+          "maxTipMm": 105.5,
+          "buckled": true,
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 6.24,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 106 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "hang_time": {
+          "trackId": "hang_time",
+          "label": "Hang-Time Glider (80 gsm)",
+          "metric": "dur",
+          "unit": "s",
+          "meanDist": 1.79,
+          "bestDist": 6.54,
+          "meanDur": 2.48,
+          "bestDur": 2.88,
+          "meanPeak": 0,
+          "score": 17.7,
+          "maxTipMm": 45.5,
+          "buckled": true,
+          "wingspanMm": 164,
+          "areaCm2": 319,
+          "aspectRatio": 0.84,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 46 mm) — stiffen nose/wings or reduce span."
+          ]
+        }
+      }
+    },
+    {
+      "isReference": false,
+      "model": "sample-wide-cruiser",
+      "provider": "submission",
+      "mode": "zero-shot",
+      "ok": true,
+      "compositeScore": 16.5,
+      "entry": {
+        "id": 700950,
+        "name": "Wide Cruiser (Sample)",
+        "model": "sample-wide-cruiser",
+        "color": "#ec4899",
+        "landscape": true,
+        "actions": [
+          {
+            "n": [
+              0,
+              -1
+            ],
+            "offset": 0.072,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.3417430630867043,
+              -0.9397934234884371
+            ],
+            "offset": 0.06766512649116746,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.3417430630867043,
+              -0.9397934234884371
+            ],
+            "offset": 0.06766512649116746,
+            "angle": 180
+          },
+          {
+            "type": "keel",
+            "height": 0.02,
+            "noseHeight": 0.008,
+            "angle": 8
+          }
+        ],
+        "shaping": {
+          "camber": 2,
+          "reflex": 2.5,
+          "sealed": false
+        },
+        "maxLayers": 4,
+        "keelMm": 20,
+        "reasoning": "Landscape A4 high-aspect-ratio wing with a horizontal nose tuck for forward CG, 20mm pinchable keel, and gentle wingtips for glide ratio.",
+        "archetype": "llm-bench"
+      },
+      "tracks": {
+        "cruiser": {
+          "trackId": "cruiser",
+          "label": "Everyday Cruiser (80 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 1.81,
+          "bestDist": 5.49,
+          "meanDur": 3.85,
+          "bestDur": 4.76,
+          "meanPeak": 0,
+          "score": 3.2,
+          "maxTipMm": 100.1,
+          "buckled": true,
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 100 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "wr_distance": {
+          "trackId": "wr_distance",
+          "label": "World-Record Distance (100 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 1.88,
+          "bestDist": 11.44,
+          "meanDur": 7.47,
+          "bestDur": 9.43,
+          "meanPeak": 0,
+          "score": 1.7,
+          "maxTipMm": 138.5,
+          "buckled": true,
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 6.24,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 139 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "hang_time": {
+          "trackId": "hang_time",
+          "label": "Hang-Time Glider (80 gsm)",
+          "metric": "dur",
+          "unit": "s",
+          "meanDist": 0.61,
+          "bestDist": 6.75,
+          "meanDur": 4.41,
+          "bestDur": 6.26,
+          "meanPeak": 0,
+          "score": 44.6,
+          "maxTipMm": 124.9,
+          "buckled": true,
+          "wingspanMm": 272,
+          "areaCm2": 445,
+          "aspectRatio": 1.66,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 125 mm) — stiffen nose/wings or reduce span."
+          ]
+        }
+      },
+      "feedback": "VALID PLANE: \"Wide Cruiser (Sample)\" (Landscape A4, 4 folds, 4 ply max, 20 mm keel)\nCOMPOSITE SCORE: 16.5 / 100\n- Everyday Cruiser (80 gsm): 1.81m mean (5.49m best) → 3.2/100 | Tip flex 100.1mm [BUCKLED] | Wings buckled under load (max tip flex 100 mm) — stiffen nose/wings or reduce span.\n- World-Record Distance (100 gsm): 1.88m mean (11.44m best) → 1.7/100 | Tip flex 138.5mm [BUCKLED] | Wings buckled under load (max tip flex 139 mm) — stiffen nose/wings or reduce span.\n- Hang-Time Glider (80 gsm): 4.41s mean (6.26s best) → 44.6/100 | Tip flex 124.9mm [BUCKLED] | Wings buckled under load (max tip flex 125 mm) — stiffen nose/wings or reduce span."
+    },
+    {
+      "isReference": false,
+      "model": "sample-swept-needle",
+      "provider": "submission",
+      "mode": "zero-shot",
+      "ok": true,
+      "compositeScore": 15.6,
+      "entry": {
+        "id": 883927,
+        "name": "Swept Needle (Sample)",
+        "model": "sample-swept-needle",
+        "color": "#6366f1",
+        "landscape": false,
+        "actions": [
+          {
+            "n": [
+              0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "offset": 0.1050053570062023,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "offset": 0.1050053570062023,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.9086564561339935,
+              -0.4175445422059927
+            ],
+            "offset": 0.06200536451758991,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.9086564561339935,
+              -0.4175445422059927
+            ],
+            "offset": 0.06200536451758991,
+            "angle": 180
+          },
+          {
+            "type": "keel",
+            "height": 0.018,
+            "noseHeight": 0.005,
+            "angle": 6
+          }
+        ],
+        "shaping": {
+          "camber": 1,
+          "reflex": 2,
+          "sealed": true
+        },
+        "maxLayers": 4,
+        "keelMm": 18,
+        "reasoning": "Double-folded swept nose concentrates mass forward for high-speed stability, paired with a tapered center keel and subtle +2 deg reflex.",
+        "archetype": "llm-bench"
+      },
+      "tracks": {
+        "cruiser": {
+          "trackId": "cruiser",
+          "label": "Everyday Cruiser (80 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 10.98,
+          "bestDist": 12.93,
+          "meanDur": 2.59,
+          "bestDur": 2.93,
+          "meanPeak": 0,
+          "score": 19.3,
+          "maxTipMm": 24.7,
+          "buckled": true,
+          "wingspanMm": 181,
+          "areaCm2": 384,
+          "aspectRatio": 0.85,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 25 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "wr_distance": {
+          "trackId": "wr_distance",
+          "label": "World-Record Distance (100 gsm)",
+          "metric": "dist",
+          "unit": "m",
+          "meanDist": 11.18,
+          "bestDist": 22.78,
+          "meanDur": 3.19,
+          "bestDur": 4.23,
+          "meanPeak": 0,
+          "score": 10.2,
+          "maxTipMm": 64.3,
+          "buckled": true,
+          "wingspanMm": 181,
+          "areaCm2": 384,
+          "aspectRatio": 0.85,
+          "massG": 6.24,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 64 mm) — stiffen nose/wings or reduce span."
+          ]
+        },
+        "hang_time": {
+          "trackId": "hang_time",
+          "label": "Hang-Time Glider (80 gsm)",
+          "metric": "dur",
+          "unit": "s",
+          "meanDist": 1.16,
+          "bestDist": 5.51,
+          "meanDur": 2.43,
+          "bestDur": 2.77,
+          "meanPeak": 0,
+          "score": 17.3,
+          "maxTipMm": 33,
+          "buckled": true,
+          "wingspanMm": 181,
+          "areaCm2": 384,
+          "aspectRatio": 0.85,
+          "massG": 4.99,
+          "diagnostics": [
+            "Wings buckled under load (max tip flex 33 mm) — stiffen nose/wings or reduce span."
+          ]
+        }
+      },
+      "feedback": "VALID PLANE: \"Swept Needle (Sample)\" (Portrait A4, 5 folds, 4 ply max, 18 mm keel)\nCOMPOSITE SCORE: 15.6 / 100\n- Everyday Cruiser (80 gsm): 10.98m mean (12.93m best) → 19.3/100 | Tip flex 24.7mm [BUCKLED] | Wings buckled under load (max tip flex 25 mm) — stiffen nose/wings or reduce span.\n- World-Record Distance (100 gsm): 11.18m mean (22.78m best) → 10.2/100 | Tip flex 64.3mm [BUCKLED] | Wings buckled under load (max tip flex 64 mm) — stiffen nose/wings or reduce span.\n- Hang-Time Glider (80 gsm): 2.43s mean (2.77s best) → 17.3/100 | Tip flex 33mm [BUCKLED] | Wings buckled under load (max tip flex 33 mm) — stiffen nose/wings or reduce span."
+    }
+  ]
+}

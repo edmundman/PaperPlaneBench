@@ -1,0 +1,30 @@
+{
+  "name": "Swept Needle (Sample)",
+  "reasoning": "Double-folded swept nose concentrates mass forward for high-speed stability, paired with a tapered center keel and subtle +2 deg reflex.",
+  "landscape": false,
+  "shaping": { "camber": 1.0, "reflex": 2.0, "sealed": true },
+  "folds": [
+    {
+      "type": "crease",
+      "from_mm": [0, -148.5],
+      "to_mm": [105, -43.5],
+      "angle_deg": 180,
+      "mirror": true,
+      "side": "outer"
+    },
+    {
+      "type": "crease",
+      "from_mm": [0, -148.5],
+      "to_mm": [105, 80],
+      "angle_deg": 180,
+      "mirror": true,
+      "side": "outer"
+    },
+    {
+      "type": "keel",
+      "height_mm": 18,
+      "nose_height_mm": 5,
+      "dihedral_deg": 6
+    }
+  ]
+}

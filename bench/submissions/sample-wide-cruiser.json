@@ -1,0 +1,30 @@
+{
+  "name": "Wide Cruiser (Sample)",
+  "reasoning": "Landscape A4 high-aspect-ratio wing with a horizontal nose tuck for forward CG, 20mm pinchable keel, and gentle wingtips for glide ratio.",
+  "landscape": true,
+  "shaping": { "camber": 2.0, "reflex": 2.5, "sealed": false },
+  "folds": [
+    {
+      "type": "crease",
+      "from_mm": [-148.5, -72],
+      "to_mm": [148.5, -72],
+      "angle_deg": 180,
+      "mirror": false,
+      "side": "nose"
+    },
+    {
+      "type": "crease",
+      "from_mm": [0, -72],
+      "to_mm": [148.5, -18],
+      "angle_deg": 180,
+      "mirror": true,
+      "side": "outer"
+    },
+    {
+      "type": "keel",
+      "height_mm": 20,
+      "nose_height_mm": 8,
+      "dihedral_deg": 8
+    }
+  ]
+}

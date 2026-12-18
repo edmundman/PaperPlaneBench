@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperPlaneBench · 3D Realistic Flight Arena</title>
+<style>
+  :root { --orange: #ff6029; --bg: #f6f7f9; --line: #e4e6eb; --muted: #64748b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 13px/1.4 system-ui, -apple-system, sans-serif; color: #111827; background: var(--bg); overflow: hidden; }
+  body { display: grid; grid-template-rows: 48px 1fr; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: #fff; border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: var(--orange); }
+  .badge { font: 11px ui-monospace, SFMono-Regular, monospace; color: var(--muted); background: #f1f5f9; padding: 3px 8px; border-radius: 6px; }
+  main { display: grid; grid-template-columns: 1fr 350px; min-height: 0; }
+  section { display: grid; grid-template-rows: 1fr auto; min-height: 0; }
+  #stage { position: relative; background: #e8eef5; overflow: hidden; min-height: 0; }
+  #stage canvas { width: 100%; height: 100%; display: block; }
+  .hud { position: absolute; top: 12px; left: 14px; pointer-events: none; }
+  .hud small { font: 10.5px ui-monospace, monospace; letter-spacing: 0.08em; color: #475569; text-transform: uppercase; display: block; }
+  .hud h1 { margin: 2px 0 0; font-size: 20px; letter-spacing: -0.02em; }
+  .cam { position: absolute; top: 12px; right: 14px; display: flex; gap: 6px; }
+  .cam select, .cam button { background: #fff; border: 1px solid #d1d5db; border-radius: 7px; padding: 5px 9px; font: 12px inherit; cursor: pointer; }
+  #flexMeter { position: absolute; left: 14px; bottom: 12px; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; font: 11.5px ui-monospace, monospace; color: #334155; }
+  .pin { position: absolute; top: 0; left: 0; pointer-events: none; background: rgba(255,255,255,0.92); border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 7px; font: 600 11px system-ui, sans-serif; white-space: nowrap; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px #0001; }
+  .pin i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  #bottom { background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; display: grid; gap: 6px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .bar { display: flex; align-items: center; gap: 6px; }
+  aside { background: #fff; border-left: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
+  h2 { margin: 0; font-size: 14px; font-weight: 700; }
+  select, input[type="text"], textarea { width: 100%; padding: 6px 9px; border: 1px solid #d1d5db; border-radius: 7px; font: 12.5px inherit; background: #fff; }
+  input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; margin: 2px 0; }
+  button { font: 600 12px inherit; border-radius: 7px; padding: 6px 10px; cursor: pointer; border: 1px solid #d1d5db; background: #fff; color: #111827; }
+  button.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+  button.ghost { border: none; background: transparent; color: var(--muted); padding: 4px 6px; }
+  #runners { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+  .runner { display: grid; grid-template-columns: 20px 1fr auto auto; align-items: center; gap: 7px; padding: 5px 8px; text-align: left; border-radius: 7px; border: 1px solid #eceff3; background: #fafbfc; }
+  .runner.follow { border-color: var(--orange); background: #fff5f0; }
+  .runner.leader strong { color: #059669; }
+  .runner b { width: 18px; height: 18px; border-radius: 5px; color: #fff; font: 700 11px ui-monospace, monospace; display: grid; place-items: center; }
+  .runner span { font-weight: 600; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .runner small { font: 11px ui-monospace, monospace; color: var(--muted); }
+  .runner strong { font: 700 12px ui-monospace, monospace; min-width: 44px; text-align: right; }
+  .sliders { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .sliders label { display: grid; gap: 2px; font-size: 12px; color: #334155; }
+  .sliders output { font: 600 11.5px ui-monospace, monospace; color: #111827; }
+  .pasteBox { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+  #judgeOut { display: none; font: 11px/1.4 ui-monospace, monospace; background: #f8fafc; border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px; white-space: pre-wrap; max-height: 110px; overflow: auto; }
+  #resultText { margin: 0; font-size: 12.5px; color: #334155; }
+  @media (max-width: 860px) {
+    html, body { overflow: auto; height: auto; }
+    main { grid-template-columns: 1fr; }
+    #stage { height: 55vh; }
+    aside { border-left: none; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PaperPlane<span>Bench</span></div>
+  <div class="badge">Realistic Flexible-Paper 3D Arena</div>
+</header>
+<main>
+  <section>
+    <div id="stage">
+      <div class="hud">
+        <small id="tag">REALISTIC FLEXIBLE PAPER</small>
+        <h1 id="title">LLM Benchmark Race</h1>
+      </div>
+      <div class="cam">
+        <select id="cam" aria-label="Camera">
+          <option>Pack</option><option>Chase</option><option>Aerial</option><option>Trackside</option>
+        </select>
+        <button id="size" title="Aircraft scale">4.2×</button>
+        <button id="amplify" title="Visual flex multiplier">Flex 1×</button>
+      </div>
+      <div id="flexMeter"></div>
+    </div>
+    <div id="bottom">
+      <div class="row">
+        <div class="bar">
+          <button id="rewind">↺</button>
+          <button id="play" class="primary">Play</button>
+          <span id="time" class="badge">0.00 / 0.00 s</span>
+          <button id="rate">0.5×</button>
+        </div>
+        <button id="launch" class="primary">Launch race</button>
+      </div>
+      <input type="range" id="seek" min="0" max="10000" value="0" aria-label="Race timeline">
+      <p id="resultText">Drag to orbit · Scroll to zoom · Click any plane on the right to chase it.</p>
+    </div>
+  </section>
+  <aside>
+    <div class="row">
+      <h2>Track &amp; Standings</h2>
+      <button id="reset" class="ghost">Reset</button>
+    </div>
+    <select id="track">
+      <option value="cruiser">Everyday Cruiser (80g · 11 m/s @ 12°)</option>
+      <option value="wr_distance">World-Record Distance (100g · 32 m/s @ 38°)</option>
+      <option value="hang_time">Hang-Time Glider (80g · 15 m/s @ 73°)</option>
+    </select>
+    <div id="runners"></div>
+    <div class="sliders">
+      <label><div class="row">Launch speed <output id="valSpeed">11 m/s</output></div><input id="speed" type="range" min="5" max="35" step="0.5" value="11"></label>
+      <label><div class="row">Launch angle <output id="valAngle">12°</output></div><input id="angle" type="range" min="-2" max="78" step="1" value="12"></label>
+      <label><div class="row">Crosswind <output id="valWind">0 m/s</output></div><input id="wind" type="range" min="-1" max="1" step="0.25" value="0"></label>
+    </div>
+    <div class="pasteBox">
+      <div class="row"><h2>Test LLM JSON Live</h2><button id="copyPrompt" class="ghost">Copy prompt</button></div>
+      <input id="modelName" type="text" placeholder="Model name (e.g. Claude / GPT / Gemini)">
+      <textarea id="jsonInput" rows="4" placeholder="Paste plane JSON here..."></textarea>
+      <button id="judgeBtn" class="primary">Judge &amp; Add to Race</button>
+      <div id="judgeOut"></div>
+    </div>
+  </aside>
+</main>
+<script>JS_HERE</script>
+</body>
+</html>
