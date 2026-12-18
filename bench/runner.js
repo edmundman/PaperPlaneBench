@@ -2,9 +2,9 @@
 // Supports:
 //   - Folder mode (zero API keys): node bench/runner.js --dir bench/submissions
 //   - Live API mode (Zero-Shot or N-Turn Iterative, Generalist or Specialist, Text or --vision Multimodal):
-//       node bench/runner.js --provider openai --model gpt-4o --turns 5 --mode specialist --vision
-//       node bench/runner.js --provider anthropic --model claude-3-7-sonnet-latest --turns 5 --tracks all
-//       node bench/runner.js --provider gemini --model gemini-2.5-pro --turns 5 --tracks core
+//       node bench/runner.js --provider openai --model gpt-6.3-astra --turns 5 --mode specialist --vision
+//       node bench/runner.js --provider anthropic --model claude-opus-5-5 --turns 5 --tracks all
+//       node bench/runner.js --provider gemini --model gemini-4-carbon --turns 5 --tracks core
 
 import fs from "node:fs";
 import path from "node:path";
