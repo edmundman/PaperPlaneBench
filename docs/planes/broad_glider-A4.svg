@@ -1,27 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
-  <rect x="0" y="0" width="297" height="210" fill="#ffffff" stroke="#94a3b8" stroke-width="0.4"/>
-  <line x1="148.5" y1="4" x2="148.5" y2="206" stroke="#cbd5e1" stroke-width="0.3" stroke-dasharray="2 2"/>
-  <polygon points="148.5,210 134.5,210 146.5,71.4 148.5,71.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="134.5,210 0,210 0,85 23.76,71.4 146.5,71.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="162.5,210 148.5,210 148.5,71.4 150.5,71.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="273.24,71.4 297,85 297,210 162.5,210 150.5,71.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="231.3,0 297,0 297,85 273.24,71.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="0,0 65.7,0 23.76,71.4 0,85" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="134.42,0 148.5,0 140.7,4.46" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="65.7,0 134.42,0 140.7,4.46 23.76,71.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,0 162.58,0 156.3,4.46" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="162.58,0 231.3,0 273.24,71.4 156.3,4.46" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,0 148.5,71.4 146.5,71.4 140.7,4.46" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="146.5,71.4 23.76,71.4 140.7,4.46" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,0 156.3,4.46 150.5,71.4 148.5,71.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="156.3,4.46 273.24,71.4 150.5,71.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <text x="148.5" y="9" text-anchor="middle" font-family="sans-serif" font-size="4.2" font-weight="700" fill="#0f172a">↑ NOSE · Broad Glider — Deep Tuck</text>
-  <text x="148.5" y="14" text-anchor="middle" font-family="monospace" font-size="2.8" fill="#475569">PaperPlaneBench 1:1 A4 (297×210 mm) · 4 folds · 3 ply · Camber 3° · Reflex 3° · Sealed spine</text>
-  <g transform="translate(12, 198)">
-    <line x1="0" y1="0" x2="50" y2="0" stroke="#0f172a" stroke-width="0.8"/>
-    <line x1="0" y1="-2" x2="0" y2="2" stroke="#0f172a" stroke-width="0.8"/>
-    <line x1="50" y1="-2" x2="50" y2="2" stroke="#0f172a" stroke-width="0.8"/>
-    <text x="25" y="-2.5" text-anchor="middle" font-family="monospace" font-size="2.8" fill="#0f172a">50 mm scale check (print at 100%)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Arial,sans-serif" font-weight="bold">
+  <rect x="0.2" y="0.2" width="296.6" height="209.6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.3"/>
+  <g fill="none"><path stroke="#1368a9" stroke-width="0.38" stroke-dasharray="none" d="M148.5 0L297 85"/>
+  <path stroke="#d04523" stroke-width="0.38" stroke-dasharray="none" d="M148.5 0L0 85"/>
+  <path stroke="#087e68" stroke-width="0.38" stroke-dasharray="none" d="M273.24 71.4L23.76 71.4 M231.3 0L273.24 71.4 M65.7 0L23.76 71.4"/>
+  <path stroke="#7936aa" stroke-width="0.38" stroke-dasharray="none" d="M148.5 210L148.5 71.4 M148.5 0L148.5 71.4 M162.5 210L150.5 71.4 M162.58 0L156.3 4.46 M156.3 4.46L150.5 71.4 M134.5 210L146.5 71.4 M134.42 0L140.7 4.46 M146.5 71.4L140.7 4.46"/></g>
+  <g transform="translate(222.8,42.5)"><circle r="2.5" fill="#ffffff" stroke="#1368a9" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#1368a9">1</text></g>
+  <g transform="translate(74.3,42.5)"><circle r="2.5" fill="#ffffff" stroke="#d04523" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#d04523">2</text></g>
+  <g transform="translate(148.5,71.4)"><circle r="2.5" fill="#ffffff" stroke="#087e68" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#087e68">3</text></g>
+  <g transform="translate(156.5,140.7)"><circle r="2.5" fill="#ffffff" stroke="#7936aa" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#7936aa">4</text></g><g stroke="#c026d3" fill="none" stroke-width="0.38"><circle cx="148.5" cy="129.2" r="2.8"/><path d="M144.1 129.2h8.8M148.5 124.8v8.8"/></g><text x="153.3" y="130.2" font-size="2.6" fill="#c026d3" stroke="#ffffff" stroke-width="0.9" paint-order="stroke">CG / GRIP</text><g fill="#1e293b" font-size="3.1">
+    <text x="7" y="8.5">↑ NOSE  /  Broad Glider — Deep Tuck (Landscape)</text>
+    <text x="290" y="8.5" text-anchor="end" font-size="2.6" stroke="#ffffff" stroke-width="1.1" paint-order="stroke">Bends: 4 / 8°</text>
+    <path d="M8 201h50m-50 -1.3v2.6m50 -2.6v2.6" stroke="#1e293b" stroke-width="0.35" fill="none"/>
+    <text x="61" y="202" font-size="2.7">50 mm scale check  /  A4 100%  ·  Shape: +3° cam, +3° ref, 30mm tape</text>
+    <text x="290" y="202" text-anchor="end" font-size="2.7">Solid = fold UP  ·  Dashed = fold DOWN</text>
   </g>
 </svg>

@@ -1,55 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
-  <rect x="0" y="0" width="297" height="210" fill="#ffffff" stroke="#94a3b8" stroke-width="0.4"/>
-  <line x1="148.5" y1="4" x2="148.5" y2="206" stroke="#cbd5e1" stroke-width="0.3" stroke-dasharray="2 2"/>
-  <polygon points="148.5,210 133.5,210 138.5,102.48 148.5,102.48" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="133.5,210 16.23,210 20.88,102.48 138.5,102.48" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="163.5,210 148.5,210 148.5,102.48 158.5,102.48" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="280.77,210 163.5,210 158.5,102.48 276.12,102.48" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,42 138.19,42 138.5,35.28 148.5,35.28" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="138.19,42 20.59,42 20.88,35.28 138.5,35.28" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="158.81,42 148.5,42 148.5,35.28 158.5,35.28" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="276.41,42 158.81,42 158.5,35.28 276.12,35.28" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,48.72 138.5,48.72 138.19,42 148.5,42" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="138.5,48.72 20.88,48.72 20.59,42 138.19,42" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="158.5,48.72 148.5,48.72 148.5,42 158.81,42" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="276.12,48.72 158.5,48.72 158.81,42 276.41,42" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,75.6 137.25,75.6 138.5,48.72 148.5,48.72" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="137.25,75.6 19.72,75.6 20.88,48.72 138.5,48.72" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="159.75,75.6 148.5,75.6 148.5,48.72 158.5,48.72" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="277.28,75.6 159.75,75.6 158.5,48.72 276.12,48.72" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,35.28 138.5,35.28 137.25,8.4 148.5,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="138.5,35.28 20.88,35.28 19.72,8.4 137.25,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="158.5,35.28 148.5,35.28 148.5,8.4 159.75,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="276.12,35.28 158.5,35.28 159.75,8.4 277.28,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="137.64,0 148.5,0 148.5,8.4 137.25,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="20.08,0 137.64,0 137.25,8.4 19.72,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,0 159.36,0 159.75,8.4 148.5,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="159.36,0 276.92,0 277.28,8.4 159.75,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,102.48 138.5,102.48 137.25,75.6 148.5,75.6" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="138.5,102.48 20.88,102.48 19.72,75.6 137.25,75.6" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="158.5,102.48 148.5,102.48 148.5,75.6 159.75,75.6" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="276.12,102.48 158.5,102.48 159.75,75.6 277.28,75.6" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,102.48 297,210 280.77,210 276.12,102.48" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,35.28 297,42 276.41,42 276.12,35.28" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,42 297,48.72 276.12,48.72 276.41,42" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,48.72 297,75.6 277.28,75.6 276.12,48.72" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,8.4 297,35.28 276.12,35.28 277.28,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="276.92,0 297,0 297,8.4 277.28,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,75.6 297,102.48 276.12,102.48 277.28,75.6" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="16.23,210 0,210 0,102.48 20.88,102.48" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="20.59,42 0,42 0,35.28 20.88,35.28" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="20.88,48.72 0,48.72 0,42 20.59,42" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="19.72,75.6 0,75.6 0,48.72 20.88,48.72" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="20.88,35.28 0,35.28 0,8.4 19.72,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="0,0 20.08,0 19.72,8.4 0,8.4" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="20.88,102.48 0,102.48 0,75.6 19.72,75.6" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <text x="148.5" y="9" text-anchor="middle" font-family="sans-serif" font-size="4.2" font-weight="700" fill="#0f172a">↑ NOSE · Triple-Tuck Landscape Floater</text>
-  <text x="148.5" y="14" text-anchor="middle" font-family="monospace" font-size="2.8" fill="#475569">PaperPlaneBench 1:1 A4 (297×210 mm) · 6 folds · 6 ply · Camber 1.5° · Reflex 2° · Sealed spine</text>
-  <g transform="translate(12, 198)">
-    <line x1="0" y1="0" x2="50" y2="0" stroke="#0f172a" stroke-width="0.8"/>
-    <line x1="0" y1="-2" x2="0" y2="2" stroke="#0f172a" stroke-width="0.8"/>
-    <line x1="50" y1="-2" x2="50" y2="2" stroke="#0f172a" stroke-width="0.8"/>
-    <text x="25" y="-2.5" text-anchor="middle" font-family="monospace" font-size="2.8" fill="#0f172a">50 mm scale check (print at 100%)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Arial,sans-serif" font-weight="bold">
+  <rect x="0.2" y="0.2" width="296.6" height="209.6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.3"/>
+  <g fill="none"><path stroke="#1368a9" stroke-width="0.38" stroke-dasharray="none" d="M297 42L0 42"/>
+  <path stroke="#d04523" stroke-width="0.38" stroke-dasharray="none" d="M297 75.6L0 75.6 M297 8.4L0 8.4"/>
+  <path stroke="#087e68" stroke-width="0.38" stroke-dasharray="none" d="M297 102.48L0 102.48 M297 35.28L0 35.28 M297 48.72L0 48.72"/>
+  <path stroke="#7936aa" stroke-width="0.38" stroke-dasharray="none" d="M148.5 210L148.5 102.48 M148.5 42L148.5 35.28 M148.5 48.72L148.5 42 M148.5 75.6L148.5 48.72 M148.5 35.28L148.5 8.4 M148.5 0L148.5 8.4 M148.5 102.48L148.5 75.6 M163.5 210L158.5 102.48 M158.81 42L158.5 35.28 M158.5 48.72L158.81 42 M159.75 75.6L158.5 48.72 M158.5 35.28L159.75 8.4 M159.36 0L159.75 8.4 M158.5 102.48L159.75 75.6 M133.5 210L138.5 102.48 M138.19 42L138.5 35.28 M138.5 48.72L138.19 42 M137.25 75.6L138.5 48.72 M138.5 35.28L137.25 8.4 M137.64 0L137.25 8.4 M138.5 102.48L137.25 75.6"/>
+  <path stroke="#a1630a" stroke-width="0.38" stroke-dasharray="none" d="M280.77 210L276.12 102.48 M276.41 42L276.12 35.28 M276.12 48.72L276.41 42 M277.28 75.6L276.12 48.72 M276.12 35.28L277.28 8.4 M276.92 0L277.28 8.4 M276.12 102.48L277.28 75.6"/>
+  <path stroke="#373760" stroke-width="0.38" stroke-dasharray="none" d="M16.23 210L20.88 102.48 M20.59 42L20.88 35.28 M20.88 48.72L20.59 42 M19.72 75.6L20.88 48.72 M20.88 35.28L19.72 8.4 M20.08 0L19.72 8.4 M20.88 102.48L19.72 75.6"/></g>
+  <g transform="translate(148.5,42.0)"><circle r="2.5" fill="#ffffff" stroke="#1368a9" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#1368a9">1</text></g>
+  <g transform="translate(148.5,75.6)"><circle r="2.5" fill="#ffffff" stroke="#d04523" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#d04523">2</text></g>
+  <g transform="translate(148.5,102.5)"><circle r="2.5" fill="#ffffff" stroke="#087e68" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#087e68">3</text></g>
+  <g transform="translate(161.0,156.2)"><circle r="2.5" fill="#ffffff" stroke="#7936aa" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#7936aa">4</text></g>
+  <g transform="translate(278.4,156.2)"><circle r="2.5" fill="#ffffff" stroke="#a1630a" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#a1630a">5</text></g>
+  <g transform="translate(18.6,156.2)"><circle r="2.5" fill="#ffffff" stroke="#373760" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#373760">6</text></g><g stroke="#c026d3" fill="none" stroke-width="0.38"><circle cx="148.5" cy="138.6" r="2.8"/><path d="M144.1 138.6h8.8M148.5 134.2v8.8"/></g><text x="153.3" y="139.6" font-size="2.6" fill="#c026d3" stroke="#ffffff" stroke-width="0.9" paint-order="stroke">CG / GRIP</text><g fill="#1e293b" font-size="3.1">
+    <text x="7" y="8.5">↑ NOSE  /  Triple-Tuck Landscape Floater (Landscape)</text>
+    <text x="290" y="8.5" text-anchor="end" font-size="2.6" stroke="#ffffff" stroke-width="1.1" paint-order="stroke">Bends: 4 / 8°  ·  5 / 70°  ·  6 / 70°</text>
+    <path d="M8 201h50m-50 -1.3v2.6m50 -2.6v2.6" stroke="#1e293b" stroke-width="0.35" fill="none"/>
+    <text x="61" y="202" font-size="2.7">50 mm scale check  /  A4 100%  ·  Shape: +1.5° cam, +2° ref, 30mm tape</text>
+    <text x="290" y="202" text-anchor="end" font-size="2.7">Solid = fold UP  ·  Dashed = fold DOWN</text>
   </g>
 </svg>

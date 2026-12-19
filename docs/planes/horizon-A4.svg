@@ -1,47 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
-  <rect x="0" y="0" width="297" height="210" fill="#ffffff" stroke="#94a3b8" stroke-width="0.4"/>
-  <line x1="148.5" y1="4" x2="148.5" y2="206" stroke="#cbd5e1" stroke-width="0.3" stroke-dasharray="2 2"/>
-  <polygon points="92.32,48.03 60.84,80.87 58.24,19.51" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="122.26,80.87 60.84,80.87 92.32,48.03" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="8.48,205.68 54.37,87.62 60.84,80.87 122.26,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="58.24,19.51 60.84,80.87 54.37,87.62 0,111.47 0,77.32" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="54.37,87.62 8.64,135.34 0,135.73 0,111.47" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="8.64,135.34 54.37,87.62 8.48,205.68" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="238.76,19.51 236.16,80.87 204.68,48.03" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="204.68,48.03 236.16,80.87 174.74,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="236.16,80.87 242.63,87.62 288.52,205.68 174.74,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,77.32 297,111.47 242.63,87.62 236.16,80.87 238.76,19.51" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,111.47 297,135.73 288.36,135.34 242.63,87.62" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="242.63,87.62 288.36,135.34 288.52,205.68" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="0,203.52 0,144.36 8.64,135.34 8.48,205.68 8.29,206.17" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="8.64,135.34 0,144.36 0,135.73" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="288.36,135.34 297,144.36 297,203.52 288.71,206.17 288.52,205.68" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,135.73 297,144.36 288.36,135.34" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="0,0 14.79,0 0,1.79" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="14.79,0 57.41,0 58.24,19.51 0,77.32 0,1.79" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="282.21,0 297,0 297,1.79" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="239.59,0 282.21,0 297,1.79 297,77.32 238.76,19.51" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,210 136.86,210 146.92,80.87 148.5,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="136.86,210 16.6,210 8.29,206.17 8.48,205.68 122.26,80.87 146.92,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="160.14,210 148.5,210 148.5,80.87 150.08,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="288.52,205.68 288.71,206.17 280.4,210 160.14,210 150.08,80.87 174.74,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="140.62,0 148.5,0 148.5,80.87 146.92,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="138.35,0 140.62,0 146.92,80.87 122.26,80.87 92.32,48.03" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="148.5,0 156.38,0 150.08,80.87 148.5,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="156.38,0 158.65,0 204.68,48.03 174.74,80.87 150.08,80.87" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="158.65,0 239.59,0 238.76,19.51 204.68,48.03" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="57.41,0 138.35,0 92.32,48.03 58.24,19.51" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="297,203.52 297,210 290.2,210 288.71,206.17" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="288.71,206.17 290.2,210 280.4,210" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="6.8,210 0,210 0,203.52 8.29,206.17" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <polygon points="16.6,210 6.8,210 8.29,206.17" fill="none" stroke="#1d4ed8" stroke-width="0.45"/>
-  <text x="148.5" y="9" text-anchor="middle" font-family="sans-serif" font-size="4.2" font-weight="700" fill="#0f172a">↑ NOSE · Horizon (RL Cruiser)</text>
-  <text x="148.5" y="14" text-anchor="middle" font-family="monospace" font-size="2.8" fill="#475569">PaperPlaneBench 1:1 A4 (297×210 mm) · 10 folds · 4 ply · Camber 0.23° · Reflex 0.19°</text>
-  <g transform="translate(12, 198)">
-    <line x1="0" y1="0" x2="50" y2="0" stroke="#0f172a" stroke-width="0.8"/>
-    <line x1="0" y1="-2" x2="0" y2="2" stroke="#0f172a" stroke-width="0.8"/>
-    <line x1="50" y1="-2" x2="50" y2="2" stroke="#0f172a" stroke-width="0.8"/>
-    <text x="25" y="-2.5" text-anchor="middle" font-family="monospace" font-size="2.8" fill="#0f172a">50 mm scale check (print at 100%)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Arial,sans-serif" font-weight="bold">
+  <rect x="0.2" y="0.2" width="296.6" height="209.6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.3"/>
+  <g fill="none"><path stroke="#1368a9" stroke-width="0.38" stroke-dasharray="2.4 1.2" d="M158.65 0L297 144.36"/>
+  <path stroke="#d04523" stroke-width="0.38" stroke-dasharray="2.4 1.2" d="M138.35 0L0 144.36"/>
+  <path stroke="#087e68" stroke-width="0.38" stroke-dasharray="none" d="M57.41 0L60.84 80.87 M239.59 0L236.16 80.87 M236.16 80.87L60.84 80.87"/>
+  <path stroke="#7936aa" stroke-width="0.38" stroke-dasharray="2.4 1.2" d="M297 111.47L242.63 87.62 M242.63 87.62L290.2 210"/>
+  <path stroke="#a1630a" stroke-width="0.38" stroke-dasharray="2.4 1.2" d="M54.37 87.62L0 111.47 M6.8 210L54.37 87.62"/>
+  <path stroke="#373760" stroke-width="0.38" stroke-dasharray="2.4 1.2" d="M288.36 135.34L288.52 205.68 M297 135.73L288.36 135.34 M297 77.32L238.76 19.51 M288.52 205.68L174.74 80.87 M204.68 48.03L174.74 80.87 M238.76 19.51L204.68 48.03"/>
+  <path stroke="#1368a9" stroke-width="0.38" stroke-dasharray="2.4 1.2" d="M8.64 135.34L8.48 205.68 M8.64 135.34L0 135.73 M58.24 19.51L0 77.32 M8.48 205.68L122.26 80.87 M122.26 80.87L92.32 48.03 M92.32 48.03L58.24 19.51"/>
+  <path stroke="#d04523" stroke-width="0.38" stroke-dasharray="none" d="M148.5 210L148.5 80.87 M148.5 0L148.5 80.87 M282.21 0L297 1.79 M160.14 210L150.08 80.87 M156.38 0L150.08 80.87 M14.79 0L0 1.79 M136.86 210L146.92 80.87 M140.62 0L146.92 80.87"/>
+  <path stroke="#087e68" stroke-width="0.38" stroke-dasharray="none" d="M297 203.52L288.71 206.17 M288.71 206.17L280.4 210"/>
+  <path stroke="#7936aa" stroke-width="0.38" stroke-dasharray="none" d="M0 203.52L8.29 206.17 M16.6 210L8.29 206.17"/></g>
+  <g transform="translate(227.8,72.2)"><circle r="2.5" fill="#ffffff" stroke="#1368a9" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#1368a9">1</text></g>
+  <g transform="translate(69.2,72.2)"><circle r="2.5" fill="#ffffff" stroke="#d04523" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#d04523">2</text></g>
+  <g transform="translate(148.5,80.9)"><circle r="2.5" fill="#ffffff" stroke="#087e68" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#087e68">3</text></g>
+  <g transform="translate(266.4,148.8)"><circle r="2.5" fill="#ffffff" stroke="#7936aa" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#7936aa">4</text></g>
+  <g transform="translate(30.6,148.8)"><circle r="2.5" fill="#ffffff" stroke="#a1630a" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#a1630a">5</text></g>
+  <g transform="translate(231.6,143.3)"><circle r="2.5" fill="#ffffff" stroke="#373760" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#373760">6</text></g>
+  <g transform="translate(65.4,143.3)"><circle r="2.5" fill="#ffffff" stroke="#1368a9" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#1368a9">7</text></g>
+  <g transform="translate(155.1,145.4)"><circle r="2.5" fill="#ffffff" stroke="#d04523" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#d04523">8</text></g><g stroke="#c026d3" fill="none" stroke-width="0.38"><circle cx="148.5" cy="144.9" r="2.8"/><path d="M144.1 144.9h8.8M148.5 140.5v8.8"/></g><text x="153.3" y="145.9" font-size="2.6" fill="#c026d3" stroke="#ffffff" stroke-width="0.9" paint-order="stroke">CG / GRIP</text><g fill="#1e293b" font-size="3.1">
+    <text x="7" y="8.5">↑ NOSE  /  Horizon (RL Cruiser) (Landscape)</text>
+    <text x="290" y="8.5" text-anchor="end" font-size="2.6" stroke="#ffffff" stroke-width="1.1" paint-order="stroke">Bends: 8 / 3°  ·  9 / 26.2°  ·  10 / 26.2°</text>
+    <path d="M8 201h50m-50 -1.3v2.6m50 -2.6v2.6" stroke="#1e293b" stroke-width="0.35" fill="none"/>
+    <text x="61" y="202" font-size="2.7">50 mm scale check  /  A4 100%  ·  Shape: +0.23° cam, +0.19° ref</text>
+    <text x="290" y="202" text-anchor="end" font-size="2.7">Solid = fold UP  ·  Dashed = fold DOWN</text>
   </g>
 </svg>
