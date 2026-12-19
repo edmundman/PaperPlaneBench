@@ -40,11 +40,11 @@ function world(scene) {
   const random = rng(891),
     deco = [];
   scene.background = new T.Color(0xd4eafb);
-  scene.fog = new T.FogExp2(0xddebf8, 0.021);
-  const sky = new T.SphereGeometry(185, 48, 24);
+  scene.fog = new T.FogExp2(0xddebf8, 0.0075);
+  const sky = new T.SphereGeometry(480, 48, 24);
   const colors = [];
   for (let i = 0; i < sky.attributes.position.count; i++) {
-    const t = sky.attributes.position.getY(i) / 185;
+    const t = sky.attributes.position.getY(i) / 480;
     colors.push(
       ...new T.Color(0xfff9e7)
         .lerp(new T.Color(0x65b9f9), Math.min(1, Math.max(0, t * 2.95)))
@@ -66,82 +66,94 @@ function world(scene) {
   scene.add(sun, new T.HemisphereLight(0xf3f8ff, 0xc2d9c7, 1.8));
   const base = mesh(
     scene,
-    new T.PlaneGeometry(350, 350),
+    new T.PlaneGeometry(900, 900),
     new T.MeshLambertMaterial({ color: 0x7eaf78 }),
-    0,
+    55,
     -0.04,
     0,
   );
   base.rotation.x = -Math.PI / 2;
+  // 130m x 24m World-Record Runway (-10m to +120m, centered at x = 55m)
   const mat = new T.MeshBasicMaterial({
-    map: texture(3072, 1536, (c, w, h) => {
-      c.scale(64, 64);
+    map: texture(4096, 768, (c, w, h) => {
+      const sx = w / 130,
+        sy = h / 24;
+      c.scale(sx, sy);
       c.fillStyle = "#6bad89";
-      c.fillRect(0, 0, 48, 24);
-      for (let i = 0; i < 24; i++) {
+      c.fillRect(0, 0, 130, 24);
+      for (let i = 0; i < 65; i++) {
         c.fillStyle = i % 2 ? "#72b08e" : "#77b693";
         c.fillRect(i * 2, 0, 2, 24);
       }
-      for (let i = 0; i < 47000; i++) {
+      for (let i = 0; i < 55000; i++) {
         c.fillStyle = i % 2 ? "#fff1" : "#0521";
-        c.fillRect(random() * 48, random() * 24, 0.012, 0.03);
+        c.fillRect(random() * 130, random() * 24, 0.025, 0.04);
       }
-      c.translate(6, 12);
+      c.translate(10, 12);
       c.fillStyle = "#ffffff73";
       for (let i = -5; i <= 5; i++)
-        for (let x = -6; x < 42; x += 0.9) c.fillRect(x, i * 1.5, 0.44, 0.024);
-      for (let x = 0; x <= 40; x++) {
-        c.fillStyle = x % 5 === 0 ? "#f4fff8b0" : "#ffffff45";
-        c.fillRect(x, -7.5, x % 5 === 0 ? 0.048 : 0.018, 15);
-        if (x % 5 === 0) {
+        for (let x = -10; x < 120; x += 1.4) c.fillRect(x, i * 1.5, 0.65, 0.028);
+      for (let x = 0; x <= 115; x += 1) {
+        c.fillStyle = x % 10 === 0 ? "#f4fff8c0" : x % 5 === 0 ? "#f4fff880" : "#ffffff33";
+        c.fillRect(x, -7.5, x % 10 === 0 ? 0.08 : x % 5 === 0 ? 0.045 : 0.02, 15);
+        if (x % 10 === 0) {
           for (const side of [-1, 1]) {
             c.fillStyle = "#f4fff8";
-            c.font = "bold .76px Arial";
+            c.font = "bold 1.05px Arial";
             c.textAlign = "center";
-            c.fillText(x + "m", x, side * 8.15 + 0.23);
+            c.fillText(x + "m", x, side * 8.35 + 0.35);
           }
         }
       }
+      // Gold Guinness World Record reference line at 98.43m!
+      c.fillStyle = "#facc15";
+      c.fillRect(98.43, -7.5, 0.14, 15);
+      for (const side of [-1, 1]) {
+        c.fillStyle = "#fef08a";
+        c.font = "bold .85px Arial";
+        c.textAlign = "center";
+        c.fillText("98.4m WR", 98.43, side * 9.5 + 0.3);
+      }
       c.fillStyle = "#f8ffff";
-      c.fillRect(0, -7.5, 0.11, 15);
-      c.fillRect(-6, -7.5, 48, 0.05);
-      c.fillRect(-6, 7.5, 48, 0.05);
+      c.fillRect(0, -7.5, 0.14, 15);
+      c.fillRect(-10, -7.5, 130, 0.06);
+      c.fillRect(-10, 7.5, 130, 0.06);
     }),
   });
-  const runway = mesh(scene, new T.PlaneGeometry(48, 24), mat, 18, 0, 0);
+  const runway = mesh(scene, new T.PlaneGeometry(130, 24), mat, 55, 0, 0);
   runway.rotation.x = -Math.PI / 2;
-  for (let x = 0; x <= 35; x += 5)
+  for (let x = 0; x <= 110; x += 10)
     for (const side of [-1, 1]) {
-      const z = side * 8.95;
+      const z = side * 9.6;
       deco.push([
-        new T.CylinderGeometry(0.028, 0.033, 1.34, 6).translate(x, 0.67, z),
+        new T.CylinderGeometry(0.032, 0.038, 1.5, 6).translate(x, 0.75, z),
         0x334761,
       ]);
       deco.push([
-        new T.BoxGeometry(0.58, 0.35, 0.04).translate(x + 0.29, 1.15, z),
-        x === 0 ? 0xf75820 : 0xf7f2de,
+        new T.BoxGeometry(0.68, 0.4, 0.04).translate(x + 0.34, 1.28, z),
+        x === 0 ? 0xf75820 : x === 100 ? 0xfacc15 : 0xf7f2de,
       ]);
     }
-  for (let i = 0; i < 125; i++) {
+  for (let i = 0; i < 140; i++) {
     const a = i * 2.4,
-      dist = 49 + random() * 35,
-      h = 4 + random() * 12;
-    const x = 10 + dist * Math.cos(a),
+      dist = 145 + random() * 95,
+      h = 10 + random() * 26;
+    const x = 55 + dist * Math.cos(a),
       z = dist * Math.sin(a);
     deco.push([
-      new T.ConeGeometry(7 + random() * 10, h, 6)
+      new T.ConeGeometry(14 + random() * 18, h, 6)
         .rotateY(a)
         .translate(x, h / 2 - 0.5, z),
       [0x607f99, 0x7999a3, 0x427983][i % 3],
     ]);
   }
-  for (let i = 0; i < 480; i++) {
-    const x = i < 100 ? 44 + random() * 6 : -30 + random() * 85,
+  for (let i = 0; i < 560; i++) {
+    const x = i < 110 ? 123 + random() * 14 : -35 + random() * 175,
       z =
-        i < 100
-          ? random() * 32 - 16
-          : (random() < 0.5 ? -1 : 1) * (12 + random() * 24);
-    const h = 0.6 + random() ** 2 * 4.8;
+        i < 110
+          ? random() * 44 - 22
+          : (random() < 0.5 ? -1 : 1) * (13.5 + random() * 34);
+    const h = 0.8 + random() ** 2 * 5.2;
     deco.push([
       new T.CylinderGeometry(0.075, 0.09, h * 0.46, 6).translate(
         x,
@@ -160,16 +172,16 @@ function world(scene) {
         [0x246658, 0x417e5e, 0x315d55, 0x60946a][i % 4],
       ]);
   }
-  for (let i = 0; i < 33; i++) {
+  for (let i = 0; i < 40; i++) {
     const a = i * 2.4,
-      x = 10 + Math.cos(a) * 55,
-      z = Math.sin(a) * 55,
-      y = 10 + random() * 14;
+      x = 55 + Math.cos(a) * 135,
+      z = Math.sin(a) * 135,
+      y = 18 + random() * 24;
     for (let j = 0; j < 4; j++)
       deco.push([
         new T.SphereGeometry(1, 8, 6)
-          .scale(4, 1 + random() * 1.6, 3)
-          .translate(x + j * 2, y + random(), z),
+          .scale(7, 1.8 + random() * 2.4, 5)
+          .translate(x + j * 3.5, y + random(), z),
         0xfffdf9,
       ]);
   }
@@ -291,7 +303,7 @@ export function field(host) {
   canvas.className = "airspace";
   host.append(canvas);
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(45, 1, 0.025, 240);
+    camera = new T.PerspectiveCamera(45, 1, 0.025, 1200);
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
