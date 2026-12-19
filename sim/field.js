@@ -313,6 +313,39 @@ export function field(host) {
   world(scene);
   const aircraft = new T.Group();
   scene.add(aircraft);
+  const ceilingGroup = new T.Group();
+  ceilingGroup.visible = false;
+  {
+    const canopy = new T.Mesh(
+      new T.PlaneGeometry(130, 20),
+      new T.MeshBasicMaterial({
+        color: 0xef4444,
+        transparent: true,
+        opacity: 0.13,
+        side: T.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    canopy.rotation.x = Math.PI / 2;
+    canopy.position.set(55, 0, 0);
+    ceilingGroup.add(canopy);
+    const beamMat = new T.MeshBasicMaterial({
+      color: 0xdc2626,
+      transparent: true,
+      opacity: 0.45,
+    });
+    for (let x = 0; x <= 60; x += 5) {
+      const beam = new T.Mesh(new T.BoxGeometry(0.08, 0.06, 20), beamMat);
+      beam.position.set(x, 0, 0);
+      ceilingGroup.add(beam);
+    }
+    for (const side of [-1, 1]) {
+      const rail = new T.Mesh(new T.BoxGeometry(130, 0.07, 0.08), beamMat);
+      rail.position.set(55, 0, side * 10);
+      ceilingGroup.add(rail);
+    }
+  }
+  scene.add(ceilingGroup);
   const labels = document.createElement("div");
   labels.className = "airlabels";
   host.append(labels);
@@ -557,6 +590,11 @@ export function field(host) {
     },
     scale(v) {
       scale = v;
+      render(last);
+    },
+    setCeiling(h) {
+      ceilingGroup.visible = h > 0;
+      if (h > 0) ceilingGroup.position.y = h;
       render(last);
     },
     close() {

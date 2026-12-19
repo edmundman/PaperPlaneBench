@@ -376,6 +376,7 @@ function simulate(preview = true) {
   });
 
   scene.load(runs);
+  scene.setCeiling(tr.ceilingM || 0);
   scene.amplify(gain);
   focus = 0;
   $("cam").value = "Pack";
