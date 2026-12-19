@@ -396,6 +396,7 @@ export function judgeSubmission(
       code: compiled.code,
       error: compiled.error,
       compositeScore: 0,
+      ...(compiled.entry ? { entry: compiled.entry } : {}),
       tracks: {},
       simVersion: SIM_VERSION,
       feedback: `VALIDATION FAILED [${compiled.code}]: ${compiled.error}. Fix this issue and return valid JSON.`,

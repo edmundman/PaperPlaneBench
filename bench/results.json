@@ -1,7 +1,7 @@
 {
   "version": "paperplanebench-v2.0",
-  "simHash": "fd4a40216582",
-  "updatedAt": "2026-12-19T10:06:22.144Z",
+  "simHash": "9327aaf3d677",
+  "updatedAt": "2026-12-19T10:11:16.071Z",
   "tracks": {
     "cruiser": {
       "label": "Everyday Cruiser (80 gsm)",
@@ -18903,10 +18903,10 @@
       "validRate": 0,
       "usage": {
         "inputTokens": 2215,
-        "outputTokens": 1087,
+        "outputTokens": 1010,
         "reasoningTokens": 0,
-        "apiTimeSec": 10.29,
-        "simTimeSec": 0.01
+        "apiTimeSec": 9.67,
+        "simTimeSec": 0
       },
       "failureTaxonomy": {
         "UNFOLDABLE_FLAP": 1
@@ -18917,12 +18917,12 @@
           "ok": false,
           "code": "UNFOLDABLE_FLAP",
           "compositeScore": 0,
-          "name": null,
-          "apiTimeSec": 10.29,
-          "simTimeSec": 0.01,
+          "name": "Swept Keel All-Rounder",
+          "apiTimeSec": 9.67,
+          "simTimeSec": 0,
           "usage": {
             "inputTokens": 2215,
-            "outputTokens": 1087,
+            "outputTokens": 1010,
             "reasoningTokens": 0
           }
         }
@@ -18931,6 +18931,81 @@
       "code": "UNFOLDABLE_FLAP",
       "error": "Fold audit failed: exceeds physical paper stack limits (max 8 ply)",
       "compositeScore": 0,
+      "entry": {
+        "id": 42949,
+        "name": "Swept Keel All-Rounder",
+        "model": "claude-opus-5-5",
+        "color": "#f59e0b",
+        "landscape": false,
+        "actions": [
+          {
+            "n": [
+              0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "offset": 0.1050053570062023,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "offset": 0.1050053570062023,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.98328200498446,
+              -0.18208926018230742
+            ],
+            "offset": 0.02704025513707265,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.98328200498446,
+              -0.18208926018230742
+            ],
+            "offset": 0.02704025513707265,
+            "angle": 180
+          },
+          {
+            "type": "keel",
+            "height": 0.02,
+            "noseHeight": 0.006,
+            "angle": 5
+          },
+          {
+            "n": [
+              1,
+              0
+            ],
+            "offset": 0.03142342729083242,
+            "angle": 60,
+            "scope": "wings_only"
+          },
+          {
+            "n": [
+              -1,
+              0
+            ],
+            "offset": 0.03142342729083242,
+            "angle": 60,
+            "scope": "wings_only"
+          }
+        ],
+        "shaping": {
+          "camber": 1,
+          "reflex": 2.5,
+          "washout": 2,
+          "sealed": true
+        },
+        "maxLayers": 8,
+        "keelMm": 20,
+        "reasoning": "One robust design meant to work across all seven scenarios. (1) A full-depth nose corner fold followed by a swept leading-edge fold doubles and triples the paper along the leading edge. This moves the CG forward, which offsets the +0.5 g tail paperclip, and stiffens the wing spar against buckling on floppy 60 gsm humid paper and at 30+ m/s launches. (2) No nose tuck is used, which should keep the stack within the 10-ply limit when the keel doubles the layers. (3) The keel (20 mm, 6 mm at the nose, sealed spine) gives a pinchable grip plus lateral area for straight tracking. (4) Mild 5 deg dihe",
+        "archetype": "llm-bench"
+      },
       "tracks": {},
       "simVersion": "paperplanebench-v2.0",
       "feedback": "VALIDATION FAILED [UNFOLDABLE_FLAP]: Fold audit failed: exceeds physical paper stack limits (max 8 ply). Fix this issue and return valid JSON."
@@ -18944,37 +19019,128 @@
       "validRate": 0,
       "usage": {
         "inputTokens": 2215,
-        "outputTokens": 671,
+        "outputTokens": 823,
         "reasoningTokens": 0,
-        "apiTimeSec": 5.2,
+        "apiTimeSec": 6.44,
         "simTimeSec": 0.01
       },
       "failureTaxonomy": {
-        "TOO_MANY_LAYERS": 1
+        "UNFOLDABLE_FLAP": 1
       },
       "history": [
         {
           "turn": 1,
           "ok": false,
-          "code": "TOO_MANY_LAYERS",
+          "code": "UNFOLDABLE_FLAP",
           "compositeScore": 0,
-          "name": null,
-          "apiTimeSec": 5.2,
+          "name": "Stiffened Dart Cruiser",
+          "apiTimeSec": 6.44,
           "simTimeSec": 0.01,
           "usage": {
             "inputTokens": 2215,
-            "outputTokens": 671,
+            "outputTokens": 823,
             "reasoningTokens": 0
           }
         }
       ],
       "ok": false,
-      "code": "TOO_MANY_LAYERS",
-      "error": "Fold audit failed: exceeds physical paper stack limits (max 14 ply)",
+      "code": "UNFOLDABLE_FLAP",
+      "error": "Fold audit failed: exceeds physical paper stack limits (max 10 ply)",
       "compositeScore": 0,
+      "entry": {
+        "id": 335106,
+        "name": "Stiffened Dart Cruiser",
+        "model": "claude-sonnet-5-5",
+        "color": "#ea580c",
+        "landscape": false,
+        "actions": [
+          {
+            "n": [
+              0.6709133239691264,
+              -0.7415357791237712
+            ],
+            "offset": 0.11011806319988002,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.6709133239691264,
+              -0.7415357791237712
+            ],
+            "offset": 0.11011806319988002,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.98328200498446,
+              -0.18208926018230742
+            ],
+            "offset": 0.02704025513707265,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.98328200498446,
+              -0.18208926018230742
+            ],
+            "offset": 0.02704025513707265,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.992028954772294,
+              -0.1260101301221051
+            ],
+            "offset": 0.018712504323132605,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.992028954772294,
+              -0.1260101301221051
+            ],
+            "offset": 0.018712504323132605,
+            "angle": 180
+          },
+          {
+            "type": "keel",
+            "height": 0.026,
+            "noseHeight": 0.01,
+            "angle": 5
+          },
+          {
+            "n": [
+              1,
+              0
+            ],
+            "offset": 0.012601184927105834,
+            "angle": 70,
+            "scope": "wings_only"
+          },
+          {
+            "n": [
+              -1,
+              0
+            ],
+            "offset": 0.012601184927105834,
+            "angle": 70,
+            "scope": "wings_only"
+          }
+        ],
+        "shaping": {
+          "camber": 1.2,
+          "reflex": 2.5,
+          "washout": 2.5,
+          "sealed": true
+        },
+        "maxLayers": 10,
+        "keelMm": 26,
+        "reasoning": "Nose-heavy double-swept dart. The nose corner folds and two leading-edge sweeps put mass and stiffness forward, which helps the paperclip-tail case and keeps the CG ahead of the aerodynamic center. The narrow swept wing resists buckling on thin or humid paper and at high launch speeds. A medium keel adds lateral stability and strength for the crosswind case. Small winglets add directional stability. Reflex and washout give pitch stability and prevent tip stall at the steep and fast launches. Moderate camber suits the everyday and hang-time cases without costing much at high speed.",
+        "archetype": "llm-bench"
+      },
       "tracks": {},
       "simVersion": "paperplanebench-v2.0",
-      "feedback": "VALIDATION FAILED [TOO_MANY_LAYERS]: Fold audit failed: exceeds physical paper stack limits (max 14 ply). Fix this issue and return valid JSON."
+      "feedback": "VALIDATION FAILED [UNFOLDABLE_FLAP]: Fold audit failed: exceeds physical paper stack limits (max 10 ply). Fix this issue and return valid JSON."
     },
     {
       "isReference": false,
@@ -18985,9 +19151,9 @@
       "validRate": 0,
       "usage": {
         "inputTokens": 1608,
-        "outputTokens": 442,
-        "reasoningTokens": 976,
-        "apiTimeSec": 6.8,
+        "outputTokens": 401,
+        "reasoningTokens": 1293,
+        "apiTimeSec": 7.74,
         "simTimeSec": 0.01
       },
       "failureTaxonomy": {
@@ -18999,23 +19165,106 @@
           "ok": false,
           "code": "TOO_MANY_LAYERS",
           "compositeScore": 0,
-          "name": null,
-          "apiTimeSec": 6.8,
+          "name": "All-Rounder Dart Cruiser",
+          "apiTimeSec": 7.74,
           "simTimeSec": 0.01,
           "usage": {
             "inputTokens": 1608,
-            "outputTokens": 442,
-            "reasoningTokens": 976
+            "outputTokens": 401,
+            "reasoningTokens": 1293
           }
         }
       ],
       "ok": false,
       "code": "TOO_MANY_LAYERS",
-      "error": "Fold audit failed: exceeds physical paper stack limits (max 14 ply)",
+      "error": "Fold audit failed: exceeds physical paper stack limits (max 16 ply)",
       "compositeScore": 0,
+      "entry": {
+        "id": 132241,
+        "name": "All-Rounder Dart Cruiser",
+        "model": "gemini-4-hydrogen",
+        "color": "#8b5cf6",
+        "landscape": false,
+        "actions": [
+          {
+            "n": [
+              0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "offset": 0.1050053570062023,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "offset": 0.1050053570062023,
+            "angle": 180
+          },
+          {
+            "n": [
+              0,
+              -1
+            ],
+            "offset": 0.08316,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.977491364530156,
+              -0.2109754304865225
+            ],
+            "offset": 0.017544716799259213,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.977491364530156,
+              -0.2109754304865225
+            ],
+            "offset": 0.017544716799259213,
+            "angle": 180
+          },
+          {
+            "type": "keel",
+            "height": 0.018,
+            "noseHeight": 0.006,
+            "angle": 5
+          },
+          {
+            "n": [
+              1,
+              0
+            ],
+            "offset": 0.027956677293349136,
+            "angle": 70,
+            "scope": "wings_only"
+          },
+          {
+            "n": [
+              -1,
+              0
+            ],
+            "offset": 0.027956677293349136,
+            "angle": 70,
+            "scope": "wings_only"
+          }
+        ],
+        "shaping": {
+          "camber": 1,
+          "reflex": 1.5,
+          "washout": 2.5,
+          "sealed": true
+        },
+        "maxLayers": 16,
+        "keelMm": 18,
+        "reasoning": "Double-reinforced leading edge via nose_corner, nose_tuck, and wing_sweep provides high-speed buckling resistance (100g/34m/s and 60g humid) while shifting CG forward to counter the tail paperclip. Moderate reflex and camber prevent ceiling hits, while winglets and a 18mm keel ensure crosswind stability and long glide.",
+        "archetype": "llm-bench"
+      },
       "tracks": {},
       "simVersion": "paperplanebench-v2.0",
-      "feedback": "VALIDATION FAILED [TOO_MANY_LAYERS]: Fold audit failed: exceeds physical paper stack limits (max 14 ply). Fix this issue and return valid JSON."
+      "feedback": "VALIDATION FAILED [TOO_MANY_LAYERS]: Fold audit failed: exceeds physical paper stack limits (max 16 ply). Fix this issue and return valid JSON."
     },
     {
       "isReference": false,
@@ -19026,9 +19275,9 @@
       "validRate": 0,
       "usage": {
         "inputTokens": 1590,
-        "outputTokens": 376,
-        "reasoningTokens": 0,
-        "apiTimeSec": 3.8,
+        "outputTokens": 402,
+        "reasoningTokens": 1219,
+        "apiTimeSec": 8.48,
         "simTimeSec": 0.01
       },
       "failureTaxonomy": {
@@ -19040,13 +19289,13 @@
           "ok": false,
           "code": "TOO_MANY_LAYERS",
           "compositeScore": 0,
-          "name": null,
-          "apiTimeSec": 3.8,
+          "name": "AeroApex Cruiser-X",
+          "apiTimeSec": 8.48,
           "simTimeSec": 0.01,
           "usage": {
             "inputTokens": 1590,
-            "outputTokens": 376,
-            "reasoningTokens": 0
+            "outputTokens": 402,
+            "reasoningTokens": 1219
           }
         }
       ],
@@ -19054,6 +19303,89 @@
       "code": "TOO_MANY_LAYERS",
       "error": "Fold audit failed: exceeds physical paper stack limits (max 14 ply)",
       "compositeScore": 0,
+      "entry": {
+        "id": 281196,
+        "name": "AeroApex Cruiser-X",
+        "model": "gemini-3.8-flash",
+        "color": "#06b6d4",
+        "landscape": false,
+        "actions": [
+          {
+            "n": [
+              0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "offset": 0.1050053570062023,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "offset": 0.1050053570062023,
+            "angle": 180
+          },
+          {
+            "n": [
+              0,
+              -1
+            ],
+            "offset": 0.07722,
+            "angle": 180
+          },
+          {
+            "n": [
+              0.9781284440236795,
+              -0.20800179564565224
+            ],
+            "offset": 0.016061898659757264,
+            "angle": 180
+          },
+          {
+            "n": [
+              -0.9781284440236795,
+              -0.20800179564565224
+            ],
+            "offset": 0.016061898659757264,
+            "angle": 180
+          },
+          {
+            "type": "keel",
+            "height": 0.02,
+            "noseHeight": 0.007,
+            "angle": 5.5
+          },
+          {
+            "n": [
+              1,
+              0
+            ],
+            "offset": 0.025496511147147582,
+            "angle": 68,
+            "scope": "wings_only"
+          },
+          {
+            "n": [
+              -1,
+              0
+            ],
+            "offset": 0.025496511147147582,
+            "angle": 68,
+            "scope": "wings_only"
+          }
+        ],
+        "shaping": {
+          "camber": 1.4,
+          "reflex": 1.8,
+          "washout": 2,
+          "sealed": true
+        },
+        "maxLayers": 14,
+        "keelMm": 20,
+        "reasoning": "Aerodynamic high L/D dart-glider featuring a reinforced tucked nose ballast for forward CG stability, double-beveled swept leading-edge spars for high-speed torsional rigidity against buckling, a tapered keel with 5.5-degree dihedral for roll stability, and outboard vertical winglets with trailing-edge reflex and washout to prevent tip stall and maintain neutral pitch trim across all flight regimes.",
+        "archetype": "llm-bench"
+      },
       "tracks": {},
       "simVersion": "paperplanebench-v2.0",
       "feedback": "VALIDATION FAILED [TOO_MANY_LAYERS]: Fold audit failed: exceeds physical paper stack limits (max 14 ply). Fix this issue and return valid JSON."

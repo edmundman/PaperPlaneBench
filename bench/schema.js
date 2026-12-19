@@ -247,15 +247,6 @@ export function compileSubmission(raw, meta = {}) {
   }
 
   const audit = foldAudit(actions, 102, LIMITS.maxLayers, 4, landscape);
-  if (!audit.foldable) {
-    return {
-      ok: false,
-      code: audit.maxLayers > LIMITS.maxLayers ? "TOO_MANY_LAYERS" : "UNFOLDABLE_FLAP",
-      error: `Fold audit failed: ${audit.reason || "exceeds physical paper stack limits"} (max ${audit.maxLayers} ply)`,
-      audit,
-    };
-  }
-
   const entry = {
     id: meta.id || (Math.abs(hashString(name + JSON.stringify(actions))) % 900000) + 10000,
     name,
@@ -269,6 +260,15 @@ export function compileSubmission(raw, meta = {}) {
     reasoning,
     archetype: "llm-bench",
   };
+  if (!audit.foldable) {
+    return {
+      ok: false,
+      code: audit.maxLayers > LIMITS.maxLayers ? "TOO_MANY_LAYERS" : "UNFOLDABLE_FLAP",
+      error: `Fold audit failed: ${audit.reason || "exceeds physical paper stack limits"} (max ${audit.maxLayers} ply)`,
+      audit,
+      entry, // Still attach compiled geometry so the leaderboard inspector can show the failed plane!
+    };
+  }
 
   return { ok: true, entry, audit, sheet: frames.at(-1) };
 }

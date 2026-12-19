@@ -19,11 +19,16 @@ Comparing **Zero-Shot** (1 turn), **Iterative + Vision** (5 turns, generalist ac
 | **4** | **`gemini-4-hydrogen`** | **`agentic-specialist`** | **NoseTuck Tuned v5a** | **28.3** | 5.4m | 15.2m | 5.03s | 108s · 115k |
 | **5** | **`gemini-3.8-flash`** | **`iterative-5+vision`** | **AeroApex Record Dart** | **23.5** | 12.6m | 15.3m | 2.63s | 471s · 94k |
 | **6** | **`claude-opus-5-5`** | **`iterative-5+vision`** | **Triple-Layer Narrow Dart Mk2** | **21.6** | 8.6m | 26.0m | 2.71s | — |
-| **7** | **`gpt-6.3-astra`** | **`zero-shot`** | **Kestrel A4 — All-Condition** | **20.9** | 11.0m | 13.3m | 2.47s | 29s · 3k |
+| **7** | **`gpt-6.3-astra`** | **`zero-shot`** | **A4 Endurance Dart** | **26.3** | 13.0m | 15.8m | 2.50s | 22s · 3k |
 | *Ref* | *RL Baseline* | *baseline* | *Cloud-9 (RL Hang-Time)* | **20.1** | 4.4m | 4.5m | 7.48s | — |
 | **8** | **`gpt-6.3-astra`** | **`iterative-5+vision`** | **Kestrel X7 — Box-Spar** | **19.3** | 7.5m | 8.6m | 5.60s | — |
 | **9** | **`gpt-6.2-sol`** | **`iterative-5+vision`** | **Tucked Tapered-Hem Cruiser** | **17.6** | 6.5m | 4.9m | 5.22s | — |
 | **10** | **`claude-sonnet-5-5`** | **`iterative-5+vision`** | **Stiff Dart Delta** | **17.2** | 5.8m | 7.2m | 5.33s | — |
+| *DQ* | **`claude-opus-5-5`** | **`zero-shot`** | *FAIL: `UNFOLDABLE_FLAP` (flap too narrow for stack)* | **0.0** | — | — | — | 10s · 3k |
+| *DQ* | **`claude-sonnet-5-5`** | **`zero-shot`** | *FAIL: `TOO_MANY_LAYERS` (>10 ply stack)* | **0.0** | — | — | — | 5s · 3k |
+| *DQ* | **`gemini-4-hydrogen`** | **`zero-shot`** | *FAIL: `TOO_MANY_LAYERS` (>10 ply stack)* | **0.0** | — | — | — | 7s · 3k |
+| *DQ* | **`gemini-3.8-flash`** | **`zero-shot`** | *FAIL: `TOO_MANY_LAYERS` (>10 ply stack)* | **0.0** | — | — | — | 4s · 2k |
+| *DQ* | **`gpt-6.2-sol`** | **`zero-shot`** | *FAIL: `EMPTY_FOLDS` (invalid fold array)* | **0.0** | — | — | — | 70s · 9k |
 
 Watch the 3D race clips at [`bench/wr-shootout.mp4`](bench/wr-shootout.mp4) (`Bolt 6` vs `Apex-100`), [`bench/ceiling-shootout.mp4`](bench/ceiling-shootout.mp4) (2.8m indoor ceiling collision), and [`bench/frontier-shootout.mp4`](bench/frontier-shootout.mp4), or build `dist/race.html` (`npm run build`) to open the interactive **Multi-Mode Leaderboard & 3D Plane Inspector**.
 

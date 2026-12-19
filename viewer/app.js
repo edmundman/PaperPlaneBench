@@ -144,34 +144,37 @@ function renderInspector(rec) {
   selectedRec = rec;
   if (!rec) return;
   const ok = Boolean(rec.ok && rec.entry);
+  const hasGeom = Boolean(rec.entry && Array.isArray(rec.entry.actions) && rec.entry.actions.length);
   const e = rec.entry || { name: `FAILED: ${rec.code || "INVALID"}`, color: "#ef4444" };
   $("insModel").textContent = `${rec.model} · ${rec.mode || "baseline"}`;
-  $("insName").textContent = e.name;
+  $("insName").textContent = ok ? e.name : `${e.name} (DISQUALIFIED)`;
   $("insScore").textContent = `${(rec.compositeScore || 0).toFixed(1)}/100`;
 
-  // Crease pattern SVG preview
-  if (ok && Array.isArray(e.actions) && e.actions.length) {
+  // Crease pattern SVG preview (even for failed fold-audit planes!)
+  if (hasGeom) {
     $("pvCrease").innerHTML = buildPrintableSvg(e);
   } else if (!ok) {
     $("pvCrease").innerHTML = `<small style="color:#dc2626;font-family:monospace;text-align:center;padding:8px">Validation Failed<br>${rec.code || "ERROR"}</small>`;
   } else {
     $("pvCrease").innerHTML = '<small style="color:#94a3b8;font-family:monospace">Classic Dart Template</small>';
   }
-  if (ok) renderPreview3D();
+  if (ok || hasGeom) renderPreview3D();
   else {
     const cv = $("pv3d");
     if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
   }
 
   // Badges
-  const pills = ok
-    ? [
-        `<span class="pill">${e.landscape ? "Landscape A4" : "Portrait A4"}</span>`,
-        `<span class="pill">${e.actions ? e.actions.length : 5} folds</span>`,
-        `<span class="pill">${e.maxLayers || 6} ply max</span>`,
-        `<span class="pill">${e.keelMm || 20}mm keel</span>`,
-      ]
-    : [`<span class="pill" style="background:#fef2f2;color:#dc2626">FAIL: ${rec.code || "INVALID"}</span>`];
+  const pills = [];
+  if (!ok) pills.push(`<span class="pill" style="background:#fef2f2;color:#dc2626">FAIL: ${rec.code || "INVALID"}</span>`);
+  if (ok || hasGeom) {
+    pills.push(
+      `<span class="pill">${e.landscape ? "Landscape A4" : "Portrait A4"}</span>`,
+      `<span class="pill">${e.actions ? e.actions.length : 5} folds</span>`,
+      `<span class="pill">${e.maxLayers || 6} ply max</span>`,
+      `<span class="pill">${e.keelMm || 20}mm keel</span>`,
+    );
+  }
   if (rec.validRate != null && !rec.isReference) {
     pills.push(`<span class="pill ${rec.validRate > 0 ? "win" : ""}">${rec.validRate}% valid</span>`);
   }
@@ -182,7 +185,7 @@ function renderInspector(rec) {
   $("insMeta").innerHTML = pills.join("");
   $("insReason").textContent = ok
     ? e.reasoning || (rec.isReference ? "Reference benchmark baseline plane." : "No reasoning notes provided.")
-    : rec.error || rec.feedback || "Model failed physical origami validation on this run.";
+    : `DISQUALIFIED [${rec.code}]: ${rec.error || rec.feedback || "Failed physical validation."}` + (e.reasoning ? `\n\nModel notes: ${e.reasoning}` : "");
 
   // Iterative Turn Chart
   if (Array.isArray(rec.history) && rec.history.length > 1) {
@@ -243,7 +246,7 @@ function renderBoardTable() {
       const dotCol = r.ok && r.entry ? r.entry.color || "#6366f1" : "#ef4444";
       const planeCell = r.ok && r.entry
         ? r.entry.name
-        : `<span class="pill" style="background:#fef2f2;color:#dc2626">FAIL: ${r.code || "INVALID"}</span>`;
+        : `${r.entry?.name ? r.entry.name + " " : ""}<span class="pill" style="background:#fef2f2;color:#dc2626">FAIL: ${r.code || "INVALID"}</span>`;
       return (
         `<tr data-idx="${i}" class="${sel} ${ref}">` +
         `<td class="num">${i + 1}</td>` +
