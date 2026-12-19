@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperPlaneBench — Evaluating LLMs on 3D Sequential Origami &amp; Flexible-Paper Aerodynamics</title>
+<style>
+  :root { --orange: #ff6029; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --bg: #ffffff; --soft: #f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--orange); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  header { padding: 54px 0 34px; text-align: center; background: linear-gradient(180deg, #fff7f3 0%, #ffffff 100%); border-bottom: 1px solid var(--line); }
+  .eyebrow { display: inline-block; font: 700 11.5px ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); background: #fff0ea; border: 1px solid #ffd4c2; padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { margin: 0 auto; max-width: 840px; font-size: clamp(28px, 4.2vw, 44px); line-height: 1.15; letter-spacing: -0.03em; }
+  .sub { margin: 14px auto 24px; max-width: 740px; font-size: 16.5px; color: var(--muted); }
+  .btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 9px; font: 600 14px inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); transition: transform 0.1s, border-color 0.15s; }
+  .btn:hover { text-decoration: none; border-color: #94a3b8; transform: translateY(-1px); }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn.primary:hover { background: #e8501c; }
+  section { padding: 44px 0; border-bottom: 1px solid var(--line); }
+  h2 { margin: 0 0 12px; font-size: 24px; letter-spacing: -0.02em; }
+  .lead { margin: 0 0 22px; color: var(--muted); max-width: 780px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 28px; text-align: left; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .kpi small { display: block; font: 700 11px ui-monospace, monospace; color: var(--muted); text-transform: uppercase; }
+  .kpi strong { display: block; font: 800 26px ui-monospace, monospace; color: var(--ink); margin: 4px 0 2px; }
+  .kpi span { font-size: 12.5px; color: var(--muted); }
+  .appFrameWrap { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px #0f172a12; background: #fff; }
+  .appBar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--soft); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  iframe.appFrame { width: 100%; height: 760px; border: 0; display: block; }
+  .vidGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .card video { width: 100%; display: block; background: #0f172a; }
+  .card .cap { padding: 12px 14px; }
+  .card h3 { margin: 0 0 4px; font-size: 15px; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+  .figGrid { display: grid; grid-template-columns: 1fr; gap: 22px; }
+  .figCard { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .figCard img { width: 100%; height: auto; display: block; }
+  .figCard p { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
+  pre { background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 10px; overflow-x: auto; font: 12.5px/1.55 ui-monospace, SFMono-Regular, monospace; }
+  footer { padding: 32px 0; text-align: center; font-size: 13px; color: var(--muted); }
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .vidGrid { grid-template-columns: 1fr; }
+    iframe.appFrame { height: 640px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Benchmark &amp; Realistic Physics Sandbox · simHash 9327aaf3d677</div>
+    <h1>PaperPlaneBench: Evaluating LLMs on 3D Sequential Origami &amp; Flexible-Paper Aerodynamics</h1>
+    <p class="sub">
+      Can frontier language models fold a single flat sheet of A4 paper into a physically flyable, high-performance aircraft?
+      PaperPlaneBench couples an exact 3D sequential origami verifier to a 6-DOF flexible-paper flight simulator — and every winning plane can be printed at 1:1 scale and thrown in real life.
+    </p>
+    <div class="btns">
+      <a class="btn primary" href="#arena">Explore Interactive 3D Leaderboard</a>
+      <a class="btn" href="app.html" target="_blank">Open Full-Screen App ↗</a>
+      <a class="btn" href="https://github.com/edmundman/PaperPlaneBench">GitHub Repository</a>
+      <a class="btn" href="#inspect">UK AISI inspect_ai</a>
+      <a class="btn" href="#bibtex">Cite (BibTeX)</a>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>Top LLM (Agentic)</small><strong>46.5 / 100</strong><span>gpt-6.3-astra · 64.4m WR flight</span></div>
+      <div class="kpi"><small>Top LLM Hang-Time</small><strong>6.24 s</strong><span>claude-opus-5-5 · 78.7/100</span></div>
+      <div class="kpi"><small>Visual Feedback Boost</small><strong>+96%</strong><span>gemini-4-hydrogen (16.7 → 32.8)</span></div>
+      <div class="kpi"><small>Zero-Shot Pass Rate</small><strong>1 / 6</strong><span>Strict 10-ply &amp; keel physics</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="arena">
+  <div class="wrap">
+    <h2>Interactive Leaderboard, 3D Plane Inspector &amp; Flight Arena</h2>
+    <p class="lead">Filter across <strong>Agentic Specialist</strong>, <strong>Iterative + Vision</strong>, <strong>Iterative (Text)</strong>, <strong>Zero-Shot</strong>, and <strong>RL/Human Baselines</strong>. Click any row to rotate its 3D folded shape, inspect its 1:1 A4 crease pattern, or switch to the <strong>3D Flight Arena</strong> tab to race all models across all 7 tracks.</p>
+    <div class="appFrameWrap">
+      <div class="appBar">
+        <span>Live Browser Physics · Realistic Flexible Paper (Zero Server Required)</span>
+        <a href="app.html" target="_blank">Open full-screen ↗</a>
+      </div>
+      <iframe class="appFrame" src="app.html" title="PaperPlaneBench Interactive Leaderboard and 3D Flight Arena"></iframe>
+    </div>
+  </div>
+</section>
+
+<section id="videos">
+  <div class="wrap">
+    <h2>3D Race Comparison Videos</h2>
+    <p class="lead">Head-to-head 6-DOF flexible-paper flights showing wing bending, buckling, ceiling collisions, and ground effect.</p>
+    <div class="vidGrid">
+      <div class="card">
+        <video controls playsinline preload="metadata" src="wr-shootout.mp4"></video>
+        <div class="cap">
+          <h3>World-Record Distance (100 gsm · 130m Field)</h3>
+          <p><code>gpt-6.3-astra</code>'s <strong>Bolt 6</strong> flies <strong>64.4m</strong> head-to-head against GPU-evolved <strong>Apex-100</strong> (83.9m) and Classic Dart (17.3m).</p>
+        </div>
+      </div>
+      <div class="card">
+        <video controls playsinline preload="metadata" src="ceiling-shootout.mp4"></video>
+        <div class="cap">
+          <h3>Indoor Ceiling Cap (≤ 2.8m Collision)</h3>
+          <p>High-loft floaters bonk the translucent 2.8m ceiling and tumble to the floor while flat cruisers skim underneath.</p>
+        </div>
+      </div>
+      <div class="card">
+        <video controls playsinline preload="metadata" src="frontier-shootout.mp4"></video>
+        <div class="cap">
+          <h3>Everyday Cruiser (80 gsm · 11 m/s)</h3>
+          <p>6 frontier LLMs vs. RL &amp; Classic Dart on standard 80 gsm office paper at everyday hand-throw speeds.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="figures">
+  <div class="wrap">
+    <h2>Key Findings &amp; Benchmark Figures</h2>
+    <div class="figGrid">
+      <div class="figCard">
+        <img src="figures/fig1_modes.svg" alt="Core 3-Track Scores Across Evaluation Modes">
+        <p><strong>Figure 1:</strong> Core 3-track scores across Zero-Shot, Iterative (Text-Only), Iterative + 3-View Vision, and Agentic Specialist tool-use modes. Closed-loop tool use and visual feedback dramatically unlock 3D physical design performance.</p>
+      </div>
+      <div class="figCard">
+        <img src="figures/fig4_gallery.svg" alt="Qualitative 3D Folded Plane Gallery">
+        <p><strong>Figure 2:</strong> Qualitative gallery of top autonomous LLM designs (<em>Bolt 6</em>, <em>Triple-Tuck Landscape Floater</em>, <em>Apex-Delta All-Rounder</em>) alongside GPU-evolved <em>Apex-100</em>.</p>
+      </div>
+      <div class="figCard">
+        <img src="figures/fig2_cost.svg" alt="Cost Efficiency Scatter">
+        <p><strong>Figure 3:</strong> Cost efficiency (Core 3-track score vs. estimated API spend per run).</p>
+      </div>
+      <div class="figCard">
+        <img src="figures/fig3_taxonomy.svg" alt="Failure Taxonomy">
+        <p><strong>Figure 4:</strong> Physical and geometric failure taxonomy across all LLM runs (<code>TOO_MANY_LAYERS</code>, <code>UNFOLDABLE_FLAP</code>, <code>BUCKLED</code>, <code>CEILING_HIT</code>, <code>STALLED</code>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inspect">
+  <div class="wrap">
+    <h2>Run with UK AISI <code>inspect_ai</code> or Node CLI</h2>
+    <p class="lead">PaperPlaneBench ships with native <a href="https://github.com/UKGovernmentBEIS/inspect_ai">inspect_ai</a> tasks, deterministic Node scoring, and 1:1 printable A4 SVG export for real-world throw verification.</p>
+<pre>git clone https://github.com/edmundman/PaperPlaneBench.git
+cd PaperPlaneBench &amp;&amp; npm install &amp;&amp; pip install inspect-ai
+
+# Run Agentic Specialist evaluation via UK AISI inspect_ai
+inspect eval inspect_eval/paperplanebench.py@paperplanebench_agentic --model openai/gpt-6.3-astra
+
+# Export any LLM plane to a 1:1 printable A4 crease pattern (Sim-to-Real!)
+node bench/cli-svg.js bench/submissions/sample-swept-needle.json</pre>
+  </div>
+</section>
+
+<section id="bibtex">
+  <div class="wrap">
+    <h2>Citation</h2>
+<pre>@misc{paperplanebench2026,
+  title  = {PaperPlaneBench: Evaluating LLMs on 3D Sequential Origami and Flexible-Paper Aerodynamics},
+  year   = {2026},
+  url    = {https://github.com/edmundman/PaperPlaneBench}
+}</pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    PaperPlaneBench · Exact 3D Origami &amp; Flexible-Paper Flight Benchmark · <a href="https://github.com/edmundman/PaperPlaneBench">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
