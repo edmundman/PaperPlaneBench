@@ -46,6 +46,8 @@ try {
   await page.goto("file://" + htmlPath, { waitUntil: "load" });
   await page.addStyleTag({ content: "*{transition:none!important}" });
 
+  await page.click("#tabRace");
+  await page.waitForTimeout(300);
   await page.selectOption("#track", track);
   await page.waitForTimeout(400);
 

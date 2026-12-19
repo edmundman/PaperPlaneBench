@@ -1,7 +1,9 @@
-// PaperPlaneBench Barebones 3D Race Viewer
+// PaperPlaneBench Interactive Leaderboard + 3D Plane Inspector + 3D Race Arena
 import resultsData from "../bench/results.json" with { type: "json" };
 import { TRACKS, ALL_TRACKS, judgeSubmission } from "../bench/judge.js";
 import { buildPrintableSvg } from "../bench/export-svg.js";
+import { replay } from "../sim/sheet.js";
+import { panels } from "../sim/model.js";
 import { paper, tips } from "../sim/paper.js";
 import { fly, sample } from "../sim/panelFlight.js";
 import { field } from "../sim/field.js";
@@ -10,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 if (resultsData.simHash && $("simBadge")) {
   $("simBadge").textContent = `Realistic Flexible Paper · ${resultsData.simHash}`;
 }
+
 const PRESETS = {
   cruiser: { speed: 11, angle: 12, wind: 0 },
   wr_distance: { speed: 32, angle: 38, wind: 0 },
@@ -20,7 +23,17 @@ const PRESETS = {
   humid_thin: { speed: 16, angle: 16, wind: 0 },
 };
 
-let customPlanes = [];
+let customRecords = [];
+let filterMode = "all";
+let sortKey = "composite";
+let selectedRec = null;
+
+// 3D Inspector Orbit State
+let pvYaw = 0.72, pvPitch = 0.52, pvDrag = null;
+
+// 3D Race State
+let raceInit = false;
+let scene = null;
 let trackId = "cruiser";
 let launch = { ...PRESETS.cruiser };
 let runs = [];
@@ -32,19 +45,265 @@ let rate = 0.5;
 let focus = 0;
 let gain = 1;
 
-const scene = field($("stage"));
-
-function allPlanes() {
-  const fromBench = (resultsData.entries || [])
-    .filter((e) => e.ok && e.entry)
-    .map((e) => ({ ...e.entry, benchScore: e.compositeScore }));
-  return [...customPlanes, ...fromBench];
+function allRecords() {
+  return [...customRecords, ...(resultsData.entries || [])].filter((e) => e.ok && e.entry);
 }
 
+function trackVal(rec, key) {
+  if (key === "composite") return rec.compositeScore || 0;
+  const tr = rec.tracks?.[key];
+  if (!tr) return -1;
+  return tr.metric === "dur" ? tr.meanDur : tr.metric === "effectiveDist" ? tr.meanEffDist : tr.meanDist;
+}
+
+function fmtTrack(rec, key) {
+  const tr = rec.tracks?.[key];
+  if (!tr) return "—";
+  if (tr.metric === "dur") return `${tr.meanDur.toFixed(1)}s`;
+  if (tr.metric === "effectiveDist") return `${tr.meanEffDist.toFixed(1)}m`;
+  return `${tr.meanDist.toFixed(1)}m`;
+}
+
+// --- 3D FOLDED PLANE PREVIEW (Lightweight Canvas Projection) ---
+function getFaces(entry) {
+  if (Array.isArray(entry.actions) && entry.actions.length) {
+    return replay(entry.actions, Boolean(entry.landscape)).at(-1);
+  }
+  if (Array.isArray(entry.d)) {
+    return panels(entry.d).map((p) => p.pts || p);
+  }
+  return [];
+}
+
+function renderPreview3D() {
+  const cv = $("pv3d");
+  if (!cv || !selectedRec?.entry) return;
+  const r = cv.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(120, Math.round(r.width));
+  const h = Math.max(120, Math.round(r.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) {
+    cv.width = w * dpr;
+    cv.height = h * dpr;
+  }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const faces = getFaces(selectedRec.entry);
+  if (!faces.length) return;
+
+  const cy = Math.cos(pvYaw), sy = Math.sin(pvYaw);
+  const cp = Math.cos(pvPitch), sp = Math.sin(pvPitch);
+  const proj = (p) => {
+    const x1 = p[0] * cy - p[1] * sy;
+    const y1 = p[0] * sy + p[1] * cy;
+    const z1 = p[2] || 0;
+    return [x1, y1 * sp - z1 * cp, y1 * cp + z1 * sp];
+  };
+
+  const allP = faces.flat().map(proj);
+  const xs = allP.map((p) => p[0]), ys = allP.map((p) => p[1]);
+  const span = Math.max(1e-4, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const sc = (Math.min(w, h) * 0.72) / span;
+  const cx = w / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * sc;
+  const cy0 = h / 2 + 6 - ((Math.max(...ys) + Math.min(...ys)) / 2) * sc;
+  const accent = selectedRec.entry.color || "#6366f1";
+
+  const sorted = faces
+    .map((f) => {
+      const pts = f.map(proj);
+      const depth = pts.reduce((a, p) => a + p[2], 0) / pts.length;
+      return { depth, pts };
+    })
+    .sort((a, b) => a.depth - b.depth);
+
+  for (const f of sorted) {
+    ctx.beginPath();
+    f.pts.forEach((p, i) => {
+      const sx = cx + p[0] * sc, sy0 = cy0 + p[1] * sc;
+      if (i === 0) ctx.moveTo(sx, sy0);
+      else ctx.lineTo(sx, sy0);
+    });
+    ctx.closePath();
+    ctx.fillStyle = "#ffffff";
+    ctx.globalAlpha = 0.88;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  }
+}
+
+function renderInspector(rec) {
+  selectedRec = rec;
+  if (!rec) return;
+  const e = rec.entry;
+  $("insModel").textContent = `${rec.model} · ${rec.mode || "baseline"}`;
+  $("insName").textContent = e.name;
+  $("insScore").textContent = `${rec.compositeScore}/100`;
+
+  // Crease pattern SVG preview
+  if (Array.isArray(e.actions) && e.actions.length) {
+    $("pvCrease").innerHTML = buildPrintableSvg(e);
+  } else {
+    $("pvCrease").innerHTML = '<small style="color:#94a3b8;font-family:monospace">Classic Dart Template</small>';
+  }
+  renderPreview3D();
+
+  // Badges
+  const pills = [
+    `<span class="pill">${e.landscape ? "Landscape A4" : "Portrait A4"}</span>`,
+    `<span class="pill">${e.actions ? e.actions.length : 5} folds</span>`,
+    `<span class="pill">${e.maxLayers || 6} ply max</span>`,
+    `<span class="pill">${e.keelMm || 20}mm keel</span>`,
+  ];
+  if (rec.validRate != null && !rec.isReference) pills.push(`<span class="pill win">${rec.validRate}% valid</span>`);
+  if (rec.usage?.apiTimeSec) {
+    const totTok = (rec.usage.inputTokens || 0) + (rec.usage.outputTokens || 0) + (rec.usage.reasoningTokens || 0);
+    pills.push(`<span class="pill llm">${rec.usage.apiTimeSec}s · ${(totTok / 1000).toFixed(1)}k tok</span>`);
+  }
+  $("insMeta").innerHTML = pills.join("");
+  $("insReason").textContent = e.reasoning || (rec.isReference ? "Reference benchmark baseline plane." : "No reasoning notes provided.");
+
+  // Iterative Turn Chart
+  if (Array.isArray(rec.history) && rec.history.length > 1) {
+    $("insTurnsWrap").style.display = "block";
+    const maxS = Math.max(25, ...rec.history.map((h) => h.compositeScore || 0));
+    $("insTurns").innerHTML = rec.history
+      .map((h) => {
+        const pct = h.ok ? Math.max(12, Math.round((h.compositeScore / maxS) * 100)) : 12;
+        return `<div class="turnBar" title="Turn ${h.turn}: ${h.ok ? h.compositeScore + "/100 (" + h.name + ")" : "FAIL " + h.code}"><i class="${h.ok ? "" : "fail"}" style="height:${pct}%"></i><small>T${h.turn}</small></div>`;
+      })
+      .join("");
+  } else {
+    $("insTurnsWrap").style.display = "none";
+  }
+
+  // Per-track score cards
+  $("insTracks").innerHTML = ALL_TRACKS.map((tid) => {
+    const tr = rec.tracks?.[tid];
+    if (!tr) return "";
+    return `<div class="tCard"><span>${tr.score}</span><small>${TRACKS[tid].label.split(" (")[0]}</small><strong>${fmtTrack(rec, tid)}</strong></div>`;
+  }).join("");
+
+  $("insSvgBtn").disabled = !Array.isArray(e.actions);
+  renderBoardTable();
+}
+
+function renderBoardTable() {
+  const list = allRecords()
+    .filter((r) => (filterMode === "llm" ? !r.isReference : true))
+    .sort((a, b) => trackVal(b, sortKey) - trackVal(a, sortKey));
+
+  if (!selectedRec || !list.includes(selectedRec)) selectedRec = list[0];
+
+  $("boardBody").innerHTML = list
+    .map((r, i) => {
+      const sel = r === selectedRec ? "sel" : "";
+      const ref = r.isReference ? "ref" : "";
+      const tag = r.isReference ? '<span class="pill">REF</span>' : '<span class="pill llm">LLM</span>';
+      const pct = Math.min(100, Math.round(r.compositeScore));
+      return (
+        `<tr data-idx="${i}" class="${sel} ${ref}">` +
+        `<td class="num">${i + 1}</td>` +
+        `<td><div class="mcell"><span class="dot" style="background:${r.entry.color || "#6366f1"}"></span><strong>${r.model}</strong> ${tag}</div></td>` +
+        `<td>${r.entry.name}</td>` +
+        `<td class="num"><div class="scoreBar"><div class="barTrack"><div class="barFill" style="width:${pct}%"></div></div><strong>${r.compositeScore.toFixed(1)}</strong></div></td>` +
+        ALL_TRACKS.map((tid) => `<td class="num">${fmtTrack(r, tid)}</td>`).join("") +
+        `</tr>`
+      );
+    })
+    .join("");
+
+  $("boardBody").querySelectorAll("tr").forEach((tr, i) => {
+    tr.onclick = () => renderInspector(list[i]);
+  });
+}
+
+// --- TAB SWITCHING ---
+function showTab(name) {
+  const isRace = name === "race";
+  $("tabBoard").classList.toggle("active", !isRace);
+  $("tabRace").classList.toggle("active", isRace);
+  $("viewBoard").classList.toggle("active", !isRace);
+  $("viewRace").classList.toggle("active", isRace);
+  if (isRace) {
+    if (!raceInit) {
+      raceInit = true;
+      scene = field($("stage"));
+      syncSliders();
+      simulate(true);
+    } else {
+      window.dispatchEvent(new Event("resize"));
+      paint();
+    }
+  } else {
+    stop();
+    renderPreview3D();
+  }
+}
+
+$("tabBoard").onclick = () => showTab("board");
+$("tabRace").onclick = () => showTab("race");
+
+document.querySelectorAll(".chip").forEach((btn) => {
+  btn.onclick = () => {
+    filterMode = btn.dataset.filter;
+    document.querySelectorAll(".chip").forEach((b) => b.classList.toggle("on", b === btn));
+    renderBoardTable();
+  };
+});
+
+document.querySelectorAll("thead th[data-sort]").forEach((th) => {
+  th.onclick = () => {
+    sortKey = th.dataset.sort;
+    renderBoardTable();
+  };
+});
+
+// 3D Preview drag-to-orbit
+$("pv3d").addEventListener("pointerdown", (e) => {
+  $("pv3d").setPointerCapture(e.pointerId);
+  pvDrag = [e.clientX, e.clientY, pvYaw, pvPitch];
+});
+$("pv3d").addEventListener("pointermove", (e) => {
+  if (!pvDrag) return;
+  pvYaw = pvDrag[2] - (e.clientX - pvDrag[0]) * 0.012;
+  pvPitch = Math.max(-1.2, Math.min(1.4, pvDrag[3] + (e.clientY - pvDrag[1]) * 0.012));
+  renderPreview3D();
+});
+$("pv3d").addEventListener("pointerup", () => (pvDrag = null));
+
+$("insRaceBtn").onclick = () => {
+  const targetName = selectedRec?.entry?.name;
+  showTab("race");
+  const idx = runs.findIndex((r) => r.name === targetName);
+  if (idx >= 0) {
+    focus = idx;
+    $("cam").value = "Chase";
+    scene.view("Chase", idx);
+    t = 0;
+    play();
+  }
+};
+
+$("insSvgBtn").onclick = () => {
+  const e = selectedRec?.entry;
+  if (!e || !Array.isArray(e.actions)) return;
+  const a = document.createElement("a");
+  a.download = `${e.name.replace(/[^a-z0-9-_]+/gi, "-")}-A4.svg`;
+  a.href = URL.createObjectURL(new Blob([buildPrintableSvg(e)], { type: "image/svg+xml" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// --- 3D RACE ARENA ---
 function stop() {
   cancelAnimationFrame(raf);
   playing = false;
-  $("play").textContent = "Play";
+  if ($("play")) $("play").textContent = "Play";
 }
 
 function syncSliders() {
@@ -60,7 +319,7 @@ function simulate(preview = true) {
   stop();
   const tr = TRACKS[trackId];
   $("tag").textContent = `REALISTIC FLEXIBLE PAPER  /  ${tr.label.toUpperCase()}`;
-  const planes = allPlanes();
+  const planes = allRecords().map((r) => r.entry);
 
   runs = planes.map((r) => {
     let sh = paper(r, tr.options);
@@ -111,6 +370,7 @@ function simulate(preview = true) {
 }
 
 function paint() {
+  if (!scene) return;
   scene.render(t);
   const live = runs.map((r) => sample(r.path, t));
   if (runs[focus]) {
@@ -153,15 +413,15 @@ function play() {
   raf = requestAnimationFrame(tick);
 }
 
-$("cam").onchange = (e) => { scene.view(e.target.value, focus); paint(); };
+$("cam").onchange = (e) => { scene?.view(e.target.value, focus); paint(); };
 $("size").onclick = () => {
   const big = $("size").textContent === "1×";
-  scene.scale(big ? 4.2 : 1);
+  scene?.scale(big ? 4.2 : 1);
   $("size").textContent = big ? "4.2×" : "1×";
 };
 $("amplify").onclick = () => {
   gain = gain === 1 ? 4 : gain === 4 ? 8 : 1;
-  scene.amplify(gain);
+  scene?.amplify(gain);
   $("amplify").textContent = `Flex ${gain}×`;
   paint();
 };
@@ -199,7 +459,7 @@ $("copyPrompt").onclick = async () => {
 
 $("dlSvg").onclick = () => {
   const r = runs[focus];
-  if (!r) return;
+  if (!r || !Array.isArray(r.actions)) return;
   const a = document.createElement("a");
   a.download = `${r.name.replace(/[^a-z0-9-_]+/gi, "-")}-A4.svg`;
   a.href = URL.createObjectURL(new Blob([buildPrintableSvg(r)], { type: "image/svg+xml" }));
@@ -215,11 +475,14 @@ $("judgeBtn").onclick = () => {
   $("judgeOut").style.display = "block";
   $("judgeOut").textContent = res.feedback;
   if (res.ok) {
-    customPlanes = [res.entry, ...customPlanes.filter((p) => p.name !== res.entry.name)];
+    const rec = { isReference: false, model, provider: "browser", mode: "live-paste", validRate: 100, ...res };
+    customRecords = [rec, ...customRecords.filter((p) => p.entry.name !== res.entry.name)];
+    renderBoardTable();
     simulate(false);
     play();
   }
 };
 
-syncSliders();
-simulate(true);
+// Boot on Leaderboard tab
+renderInspector(allRecords().find((r) => !r.isReference) || allRecords()[0]);
+window.addEventListener("resize", renderPreview3D);

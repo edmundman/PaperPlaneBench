@@ -3,17 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaperPlaneBench · 3D Realistic Flight Arena</title>
+<title>PaperPlaneBench · LLM Aerodynamics Leaderboard &amp; 3D Arena</title>
 <style>
-  :root { --orange: #ff6029; --bg: #f6f7f9; --line: #e4e6eb; --muted: #64748b; }
+  :root { --orange: #ff6029; --bg: #f6f7f9; --card: #ffffff; --line: #e4e6eb; --muted: #64748b; --ink: #0f172a; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font: 13px/1.4 system-ui, -apple-system, sans-serif; color: #111827; background: var(--bg); overflow: hidden; }
-  body { display: grid; grid-template-rows: 48px 1fr; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: #fff; border-bottom: 1px solid var(--line); }
+  html, body { margin: 0; height: 100%; font: 13px/1.45 system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); overflow: hidden; }
+  body { display: grid; grid-template-rows: 52px 1fr; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--line); gap: 12px; }
   .brand { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
   .brand span { color: var(--orange); }
-  .badge { font: 11px ui-monospace, SFMono-Regular, monospace; color: var(--muted); background: #f1f5f9; padding: 3px 8px; border-radius: 6px; }
-  main { display: grid; grid-template-columns: 1fr 350px; min-height: 0; }
+  nav { display: flex; gap: 6px; }
+  nav button { padding: 7px 14px; border-radius: 8px; border: 1px solid transparent; background: transparent; font: 600 13px inherit; color: #475569; cursor: pointer; }
+  nav button.active { background: #fff4ef; color: var(--orange); border-color: #ffd6c6; }
+  .badge { font: 11px ui-monospace, SFMono-Regular, monospace; color: var(--muted); background: #f1f5f9; padding: 4px 9px; border-radius: 6px; }
+  .view { display: none; min-height: 0; height: 100%; }
+  .view.active { display: grid; }
+
+  /* --- LEADERBOARD VIEW --- */
+  #viewBoard { grid-template-columns: 1fr 410px; }
+  .boardMain { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .hero { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .hero h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+  .hero p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: 600 11.5px inherit; color: #475569; cursor: pointer; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tableCard { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px #00000008; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th { background: #f8fafc; color: #475569; font-weight: 700; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap; user-select: none; }
+  thead th:hover { color: var(--ink); }
+  thead th.num, tbody td.num { text-align: right; font-family: ui-monospace, monospace; }
+  tbody tr { border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr.sel { background: #fff5f0; }
+  tbody tr.ref { background: #fafbfc; color: #475569; }
+  tbody tr.ref.sel { background: #fff5f0; color: var(--ink); }
+  tbody td { padding: 9px 10px; vertical-align: middle; }
+  .mcell { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+  .pill { display: inline-block; font: 600 10px ui-monospace, monospace; padding: 2px 6px; border-radius: 5px; background: #f1f5f9; color: #475569; }
+  .pill.llm { background: #eef2ff; color: #4338ca; }
+  .pill.win { background: #ecfdf5; color: #047857; }
+  .scoreBar { display: inline-flex; align-items: center; gap: 7px; justify-content: flex-end; }
+  .barTrack { width: 54px; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .barFill { height: 100%; border-radius: 99px; background: var(--orange); }
+
+  /* Inspector Sidebar */
+  .inspector { background: #fff; border-left: 1px solid var(--line); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; }
+  .previewGrid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
+  .previewBox { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; position: relative; overflow: hidden; height: 185px; }
+  .previewBox small { position: absolute; top: 6px; left: 8px; font: 700 10px ui-monospace, monospace; color: #64748b; text-transform: uppercase; pointer-events: none; }
+  #pv3d { width: 100%; height: 100%; display: block; cursor: grab; }
+  #pvCrease { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 18px 8px 8px; }
+  #pvCrease svg { max-width: 100%; max-height: 100%; }
+  .metaRow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reasoning { margin: 0; font-size: 12px; color: #334155; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; line-height: 1.45; }
+  .trackGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tCard { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: #fff; }
+  .tCard small { display: block; font-size: 10.5px; color: var(--muted); }
+  .tCard strong { font: 700 13px ui-monospace, monospace; }
+  .tCard span { float: right; font: 700 11px ui-monospace, monospace; color: var(--orange); }
+  .turnsRow { display: flex; gap: 4px; align-items: flex-end; height: 42px; padding: 4px 6px; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; }
+  .turnBar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; height: 100%; }
+  .turnBar i { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; background: #6366f1; display: block; min-height: 3px; }
+  .turnBar i.fail { background: #ef4444; }
+  .turnBar small { font: 600 9.5px ui-monospace, monospace; color: #64748b; }
+
+  /* --- 3D RACE VIEW --- */
+  #viewRace { grid-template-columns: 1fr 350px; }
   section { display: grid; grid-template-rows: 1fr auto; min-height: 0; }
   #stage { position: relative; background: #e8eef5; overflow: hidden; min-height: 0; }
   #stage canvas { width: 100%; height: 100%; display: block; }
@@ -32,7 +89,7 @@
   h2 { margin: 0; font-size: 14px; font-weight: 700; }
   select, input[type="text"], textarea { width: 100%; padding: 6px 9px; border: 1px solid #d1d5db; border-radius: 7px; font: 12.5px inherit; background: #fff; }
   input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; margin: 2px 0; }
-  button { font: 600 12px inherit; border-radius: 7px; padding: 6px 10px; cursor: pointer; border: 1px solid #d1d5db; background: #fff; color: #111827; }
+  button { font: 600 12px inherit; border-radius: 7px; padding: 7px 11px; cursor: pointer; border: 1px solid #d1d5db; background: #fff; color: var(--ink); }
   button.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
   button.ghost { border: none; background: transparent; color: var(--muted); padding: 4px 6px; }
   #runners { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
@@ -45,24 +102,92 @@
   .runner strong { font: 700 12px ui-monospace, monospace; min-width: 44px; text-align: right; }
   .sliders { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
   .sliders label { display: grid; gap: 2px; font-size: 12px; color: #334155; }
-  .sliders output { font: 600 11.5px ui-monospace, monospace; color: #111827; }
+  .sliders output { font: 600 11.5px ui-monospace, monospace; color: var(--ink); }
   .pasteBox { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
   #judgeOut { display: none; font: 11px/1.4 ui-monospace, monospace; background: #f8fafc; border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px; white-space: pre-wrap; max-height: 110px; overflow: auto; }
   #resultText { margin: 0; font-size: 12.5px; color: #334155; }
-  @media (max-width: 860px) {
+
+  @media (max-width: 960px) {
     html, body { overflow: auto; height: auto; }
-    main { grid-template-columns: 1fr; }
+    #viewBoard, #viewRace { grid-template-columns: 1fr; }
+    .inspector, aside { border-left: none; border-top: 1px solid var(--line); }
     #stage { height: 55vh; }
-    aside { border-left: none; border-top: 1px solid var(--line); }
+    .tableCard { overflow-x: auto; }
   }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">PaperPlane<span>Bench</span></div>
-  <div class="badge" id="simBadge">Realistic Flexible-Paper 3D Arena</div>
+  <nav>
+    <button id="tabBoard" class="active">Leaderboard &amp; Planes</button>
+    <button id="tabRace">3D Flight Arena</button>
+  </nav>
+  <div class="badge" id="simBadge">Realistic Flexible Paper</div>
 </header>
-<main>
+
+<!-- TAB 1: INTERACTIVE LEADERBOARD & PLANE INSPECTOR -->
+<div id="viewBoard" class="view active">
+  <div class="boardMain">
+    <div class="hero">
+      <div>
+        <h1>Frontier LLM Aerodynamics Leaderboard</h1>
+        <p>7 realistic flexible-paper tracks · 5 iterative turns + 3-view visual feedback · Click any row to inspect its 3D plane &amp; crease pattern.</p>
+      </div>
+      <div class="filters">
+        <button class="chip on" data-filter="all">All (LLMs + Baselines)</button>
+        <button class="chip" data-filter="llm">LLMs Only</button>
+      </div>
+    </div>
+    <div class="tableCard">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Model</th>
+            <th>Plane</th>
+            <th class="num" data-sort="composite">Score ▼</th>
+            <th class="num" data-sort="cruiser">Cruiser</th>
+            <th class="num" data-sort="wr_distance">WR Dist</th>
+            <th class="num" data-sort="hang_time">Hang</th>
+            <th class="num" data-sort="ceiling_cap">Ceiling</th>
+            <th class="num" data-sort="crosswind">Wind</th>
+            <th class="num" data-sort="tail_payload">Payload</th>
+            <th class="num" data-sort="humid_thin">Humid</th>
+          </tr>
+        </thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="inspector">
+    <div class="row">
+      <div>
+        <small id="insModel" style="font:700 11px ui-monospace,monospace;color:#64748b;text-transform:uppercase"></small>
+        <h2 id="insName" style="font-size:17px;margin-top:2px"></h2>
+      </div>
+      <strong id="insScore" style="font:800 22px ui-monospace,monospace;color:var(--orange)"></strong>
+    </div>
+    <div class="previewGrid">
+      <div class="previewBox"><small>3D Folded (drag)</small><canvas id="pv3d"></canvas></div>
+      <div class="previewBox"><small>A4 Creases</small><div id="pvCrease"></div></div>
+    </div>
+    <div class="metaRow" id="insMeta"></div>
+    <p class="reasoning" id="insReason"></p>
+    <div id="insTurnsWrap" style="display:none">
+      <small style="font:700 10.5px ui-monospace,monospace;color:#64748b;display:block;margin-bottom:4px">ITERATIVE SCORE BY TURN (1 → 5)</small>
+      <div class="turnsRow" id="insTurns"></div>
+    </div>
+    <div class="trackGrid" id="insTracks"></div>
+    <div class="row" style="gap:8px;margin-top:auto">
+      <button id="insRaceBtn" class="primary" style="flex:1">Chase in 3D Race</button>
+      <button id="insSvgBtn" style="flex:1">Download 1:1 A4 SVG</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: 3D RACE ARENA -->
+<div id="viewRace" class="view">
   <section>
     <div id="stage">
       <div class="hud">
@@ -120,12 +245,12 @@
     <div class="pasteBox">
       <div class="row"><h2>Test LLM JSON Live</h2><button id="copyPrompt" class="ghost">Copy prompt</button></div>
       <input id="modelName" type="text" placeholder="Model (e.g. gpt-6.3-astra / claude-opus-5-5 / gemini-4-carbon)">
-      <textarea id="jsonInput" rows="4" placeholder="Paste plane JSON here..."></textarea>
+      <textarea id="jsonInput" rows="3" placeholder="Paste plane JSON here..."></textarea>
       <button id="judgeBtn" class="primary">Judge &amp; Add to Race</button>
       <div id="judgeOut"></div>
     </div>
   </aside>
-</main>
+</div>
 <script>JS_HERE</script>
 </body>
 </html>

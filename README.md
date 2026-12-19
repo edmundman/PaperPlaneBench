@@ -4,6 +4,23 @@ A lightweight, physics-grounded **LLM spatial reasoning & aeroelastic design ben
 
 Unlike static geometry or discrete block-building benchmarks, **PaperPlaneBench** couples strict single-sheet origami topology to 6-DOF flexible-body flight dynamics — and lets you export any model's plane as a 1:1 printable A4 sheet to throw in real life.
 
+## First Frontier Shootout Results (7 Tracks · 5 Turns + 3-View Vision · `simHash = ae85d0393218`)
+
+| Rank | Model | Plane | Score | Cruiser | WR Dist | Hang | Ceiling | Crosswind | Tail Payload | Humid 60g |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| *Ref* | *RL Baseline* | *Apex-100 (RL WR)* | **70.2** | 15.1m | 83.9m | 3.10s | 17.4m | 6.8m | 17.5m | 26.0m |
+| *Ref* | *RL Baseline* | *Horizon (RL Cruiser)* | **58.0** | 20.0m | 14.1m | 2.83s | 21.1m | 8.5m | 22.4m | 10.9m |
+| **1** | **`gemini-4-hydrogen`** | **Apex-Delta All-Rounder** | **32.8** | **13.8m** | 9.9m | 2.67s | **15.5m** | 4.0m | **14.4m** | 10.9m |
+| *Ref* | *Human Baseline* | *Classic Dart* | **29.1** | 13.2m | 17.3m | 2.48s | 13.8m | 1.9m | 13.9m | 10.2m |
+| **2** | **`gemini-3.8-flash`** | **AeroApex Record Dart** | **23.5** | 12.6m | 15.3m | 2.63s | 11.9m | 1.2m | 12.1m | 9.2m |
+| **3** | **`claude-opus-5-5`** | **Triple-Layer Narrow Dart Mk2** | **21.6** | 8.6m | **26.0m** | 2.71s | 8.6m | **4.0m** | 9.7m | **12.3m** |
+| *Ref* | *RL Baseline* | *Cloud-9 (RL Hang-Time)* | **20.1** | 4.4m | 4.5m | 7.48s | 5.7m | 0.0m | 5.8m | 3.7m |
+| **4** | **`gpt-6.3-astra`** | **Kestrel X7 — Box-Spar** | **19.3** | 7.5m | 8.6m | **5.60s** | 7.2m | 1.2m | 7.7m | 6.1m |
+| **5** | **`gpt-6.2-sol`** | **Tucked Tapered-Hem Cruiser** | **17.6** | 6.5m | 4.9m | 5.22s | 6.6m | 1.0m | 7.6m | 7.0m |
+| **6** | **`claude-sonnet-5-5`** | **Stiff Dart Delta** | **17.2** | 5.8m | 7.2m | 5.33s | 6.2m | 0.2m | 6.0m | 6.9m |
+
+Watch the 10-plane head-to-head 3D race clip at [`bench/frontier-shootout.mp4`](bench/frontier-shootout.mp4), or build `dist/race.html` (`npm run build`) to open the interactive **Leaderboard & 3D Plane Inspector**.
+
 ## 7 Benchmark Tracks
 
 | Group | Track ID | Conditions | Scoring Metric |
