@@ -86,7 +86,26 @@ node bench/cli-svg.js bench/submissions/sample-swept-needle.json
 ```
 Or click **A4 SVG** in the 3D viewer (`dist/race.html`) to download a 1:1 printable A4 crease pattern with a 50 mm scale check.
 
-## 3. 3D Race Viewer & Comparison Video (MP4)
+## 3. UK AISI `inspect_ai` Compatibility
+
+Run **PaperPlaneBench** directly inside [Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) via [`inspect_eval/paperplanebench.py`](inspect_eval/paperplanebench.py):
+
+```bash
+pip install inspect-ai
+inspect eval inspect_eval/paperplanebench.py@paperplanebench_agentic --model openai/gpt-6.3-astra
+inspect eval inspect_eval/paperplanebench.py@paperplanebench_zeroshot --model anthropic/claude-opus-5-5
+inspect view
+```
+
+## 4. Paper Figures & LaTeX Tables
+
+Generate all 4 publication-ready vector figures (`paper/figures/fig1_modes.svg` .. `fig4_gallery.svg`) and `paper/tables.tex` directly from `bench/results.json`:
+
+```bash
+npm run figures
+```
+
+## 5. 3D Race Viewer & Comparison Video (MP4)
 
 ```bash
 npm run build
