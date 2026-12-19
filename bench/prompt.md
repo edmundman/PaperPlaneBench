@@ -11,8 +11,8 @@ Design a hand-foldable paper airplane from a single flat sheet of A4 paper. Your
 1. **Valid JSON** matching the schema below.
 2. **Maximum 12 expanded folds** (`mirror: true` and symmetric relative folds count as 2 folds).
 3. **Mandatory pinchable center keel**: Include one `"type": "keel"` fold with `height_mm ∈ [12, 45]` mm, `nose_height_mm ∈ [0, height_mm]`, `dihedral_deg ∈ [-30, +45]`. Put flat `180°` nose/wing folds *before* the keel, and 3D winglets/elevons *after* the keel.
-4. **Hand-foldable stack**: Maximum `10` overlapping layers (`ply`), every crease must intersect the current sheet cleanly.
-5. **Realistic hand shaping**: `camber ∈ [-3, +5]` deg, `reflex ∈ [-2, +6]` deg, `washout_deg ∈ [-8, +8]` deg (positive twists wingtips nose-down to prevent tip stall), `sealed` (`true` = sealed spine).
+4. **Hand-foldable stack**: Maximum `10` overlapping layers (`ply`) at any crease, minimum flap width `≥ 5 mm` (avoid tiny micro-slivers on thick stacks), and every crease must intersect the current sheet cleanly.
+5. **Realistic hand shaping**: `camber ∈ [-3, +5]` deg, `reflex ∈ [-2, +6]` deg (use `reflex` for trailing-edge up-elevator trim!), `washout_deg ∈ [-8, +8]` deg (positive twists wingtips nose-down to prevent tip stall), `sealed` (`true` = sealed spine).
 
 ## Fold Primitives (Mix & Match Freely!)
 You can use **relative primitives** (auto-computed from the live folded sheet — avoids off-sheet coordinate errors!) AND/OR exact **`crease`** folds:
@@ -21,8 +21,7 @@ You can use **relative primitives** (auto-computed from the live folded sheet �
 - `{"type": "wing_sweep", "tail_x_mm": 45, "nose_x_mm": 0, "angle_deg": 180}` — symmetric swept leading-edge fold from nose apex to `tail_x_mm` at tail (2 folds).
 - `{"type": "keel", "height_mm": 18, "nose_height_mm": 5, "dihedral_deg": 6}` — mandatory pinchable center keel (1 fold).
 - `{"type": "winglet", "span_pct": 0.82, "angle_deg": 70}` — symmetric outboard winglet after keel, `wings_only` (2 folds).
-- `{"type": "elevon", "chord_pct": 0.88, "angle_deg": 6}` — trailing-edge elevon after keel, `wings_only` (1 fold).
-- `{"type": "crease", "from_mm": [0, -148.5], "to_mm": [105, -43.5], "angle_deg": 180, "mirror": true, "side": "outer", "scope": "wings_only"}` — exact custom crease (`scope` optional).
+- `{"type": "crease", "from_mm": [0, -148.5], "to_mm": [105, -43.5], "angle_deg": 180, "mirror": true, "side": "outer"}` — exact custom flat crease (put flat `180°` creases *before* `keel`).
 
 ## Example JSON
 ```json

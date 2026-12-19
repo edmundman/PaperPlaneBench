@@ -97,6 +97,11 @@ export function compileSubmission(raw, meta = {}) {
   if (!spec || typeof spec !== "object") {
     return { ok: false, code: "INVALID_SCHEMA", error: "Root must be a JSON object" };
   }
+  // Unwrap accidental one-level wrappers like { "design": { "folds": [...] } }
+  if (!Array.isArray(spec.folds) && !Array.isArray(spec.actions)) {
+    const inner = spec.design || spec.plane || spec.aircraft;
+    if (inner && typeof inner === "object") spec = inner;
+  }
 
   const landscape = Boolean(spec.landscape);
   const name = String(spec.name || meta.model || "LLM Plane").slice(0, 48).trim() || "LLM Plane";
@@ -111,6 +116,7 @@ export function compileSubmission(raw, meta = {}) {
   let liveSheet = blank(landscape);
   let keelCount = 0;
   let maxKeelMm = 0;
+  let elevonReflexBoost = 0;
 
   const pushAndApply = (act) => {
     actions.push(act);
@@ -174,29 +180,9 @@ export function compileSubmission(raw, meta = {}) {
         pushAndApply({ n: [1, 0], offset: off, angle, scope: "wings_only" });
         pushAndApply({ n: [-1, 0], offset: off, angle, scope: "wings_only" });
       } else if (f.type === "elevon") {
-        // Physically foldable angled outer trailing-edge elevon guaranteed outboard of every keel point!
-        const pct = clamp(num(f.chord_pct ?? 0.72, `folds[${i}].chord_pct`), 0.25, 0.92);
-        const angle = num(f.angle_deg ?? 6, `folds[${i}].angle_deg`);
-        const pts = liveSheet.flat();
-        const rPts = pts.filter((p) => p[0] > 0.004 && p[2] > -0.002);
-        const lPts = pts.filter((p) => p[0] < -0.004 && p[2] > -0.002);
-        const kPts = pts.filter((p) => Math.abs(p[0]) <= 0.004 || p[2] <= -0.002);
-        let nx = 0.45, ny = Math.sqrt(1 - nx * nx), off = null;
-        for (const tryNx of [0.45, 0.72, 0.9]) {
-          const tryNy = Math.sqrt(1 - tryNx * tryNx);
-          const dMaxR = rPts.length ? Math.max(...rPts.map((p) => tryNx * p[0] + tryNy * p[1])) : -1e9;
-          const dMaxL = lPts.length ? Math.max(...lPts.map((p) => -tryNx * p[0] + tryNy * p[1])) : -1e9;
-          const dMax = Math.min(dMaxR, dMaxL);
-          const dKeel = kPts.length ? Math.max(...kPts.map((p) => tryNx * Math.abs(p[0]) + tryNy * p[1])) : -1e9;
-          if (dMax > dKeel + 0.005) {
-            nx = tryNx; ny = tryNy;
-            off = dKeel + (dMax - dKeel) * pct;
-            break;
-          }
-        }
-        if (off === null) throw new Error("CREASE_MISSES_SHEET:Elevon cannot clear keel on this narrow wing");
-        pushAndApply({ n: [nx, ny], offset: off, angle, scope: "right_wing" });
-        pushAndApply({ n: [-nx, ny], offset: off, angle, scope: "left_wing" });
+        // Map trailing-edge elevon cleanly into airfoil reflex trim without tearing 3D keel seams
+        const angle = num(f.angle_deg ?? 4, `folds[${i}].angle_deg`);
+        elevonReflexBoost += angle * 0.45;
       } else {
         // Standard crease (`from_mm`/`to_mm` or native `n`/`offset`)
         const angle = num(f.angle_deg ?? f.angle, `folds[${i}].angle_deg`);
@@ -246,7 +232,7 @@ export function compileSubmission(raw, meta = {}) {
 
   const rawSh = spec.shaping || {};
   const camber = clamp(Number(rawSh.camber ?? 1.0) || 0, LIMITS.camber[0], LIMITS.camber[1]);
-  const reflex = clamp(Number(rawSh.reflex ?? 1.5) || 0, LIMITS.reflex[0], LIMITS.reflex[1]);
+  const reflex = clamp((Number(rawSh.reflex ?? 1.5) || 0) + elevonReflexBoost, LIMITS.reflex[0], LIMITS.reflex[1]);
   const washout = clamp(Number(rawSh.washout ?? rawSh.washout_deg ?? 0) || 0, LIMITS.washout[0], LIMITS.washout[1]);
   const sealed = Boolean(rawSh.sealed);
 
@@ -260,7 +246,7 @@ export function compileSubmission(raw, meta = {}) {
     return { ok: false, code, error: `Origami geometry failed: ${msg}` };
   }
 
-  const audit = foldAudit(actions, 102, LIMITS.maxLayers, 8, landscape);
+  const audit = foldAudit(actions, 102, LIMITS.maxLayers, 4, landscape);
   if (!audit.foldable) {
     return {
       ok: false,
