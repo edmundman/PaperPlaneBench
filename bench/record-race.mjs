@@ -17,10 +17,11 @@ const getArg = (flag, def) => {
 };
 
 const track = getArg("--track", "cruiser");
+const camMode = getArg("--cam", "Trackside");
 const totalFrames = Number(getArg("--frames", "180"));
 const outMp4 = path.resolve(rootDir, getArg("--out", "bench/race.mp4"));
 const htmlPath = path.join(rootDir, "dist/race.html");
-const tmpDir = path.join(__dirname, ".frames-tmp");
+const tmpDir = path.join(__dirname, `.frames-tmp-${track}-${Date.now()}`);
 
 if (!fs.existsSync(htmlPath)) {
   console.log("dist/race.html not found — building first...");
@@ -68,16 +69,12 @@ try {
     return { bestIdx, summary };
   });
 
-  console.log(`Recording track="${track}" (${totalFrames} frames)`);
+  console.log(`Recording track="${track}" cam="${camMode}" (${totalFrames} frames)`);
   console.log("Standings:", info.summary.join(" | "));
 
-  await page.selectOption("#cam", "Pack");
-  const chaseAt = Math.round(totalFrames * 0.16);
-  const aerialAt = Math.round(totalFrames * 0.82);
+  await page.selectOption("#cam", camMode);
 
   for (let i = 0; i < totalFrames; i++) {
-    if (i === chaseAt) await page.click("#racer" + info.bestIdx);
-    if (i === aerialAt) await page.selectOption("#cam", "Aerial");
     await page.evaluate(
       ({ i, totalFrames }) => {
         const slowEnd = Math.round(totalFrames * 0.18);

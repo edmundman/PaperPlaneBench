@@ -147,12 +147,12 @@ function world(scene) {
       [0x607f99, 0x7999a3, 0x427983][i % 3],
     ]);
   }
-  for (let i = 0; i < 560; i++) {
+  for (let i = 0; i < 420; i++) {
     const x = i < 110 ? 123 + random() * 14 : -35 + random() * 175,
       z =
         i < 110
           ? random() * 44 - 22
-          : (random() < 0.5 ? -1 : 1) * (13.5 + random() * 34);
+          : -(14.5 + random() * 38);
     const h = 0.8 + random() ** 2 * 5.2;
     deco.push([
       new T.CylinderGeometry(0.075, 0.09, h * 0.46, 6).translate(
@@ -394,7 +394,7 @@ export function field(host) {
       const g = new T.TubeGeometry(
         new T.CatmullRomCurve3(pts),
         steps,
-        0.024,
+        0.042,
         5,
         false,
       );
@@ -497,9 +497,10 @@ export function field(host) {
       angle = 0;
       distance = radius * 2.8;
     } else if (mode === "Trackside") {
-      angle = -0.06;
-      elev = 0.19;
-      distance = Math.max(9, radius * 1.9);
+      angle = -0.04;
+      elev = 0.16;
+      target.y = Math.max(1.8, target.y * 0.85);
+      distance = Math.max(9.5, radius * 1.48);
     }
     if (mode === "Pack") {
       target.y += 0.24;

@@ -80,8 +80,9 @@
   .cam { position: absolute; top: 12px; right: 14px; display: flex; gap: 6px; }
   .cam select, .cam button { background: #fff; border: 1px solid #d1d5db; border-radius: 7px; padding: 5px 9px; font: 12px inherit; cursor: pointer; }
   #flexMeter { position: absolute; left: 14px; bottom: 12px; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; font: 11.5px ui-monospace, monospace; color: #334155; }
-  .pin { position: absolute; top: 0; left: 0; pointer-events: none; background: rgba(255,255,255,0.92); border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 7px; font: 600 11px system-ui, sans-serif; white-space: nowrap; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px #0001; }
-  .pin i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .airlabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .airlabels > div { position: absolute; transform: translate(-50%, 0); background: rgba(255,255,255,0.9); border: 1px solid #d1d5db; border-left: 3.5px solid var(--ink, #ff6029); border-radius: 5px; padding: 1.5px 6px; font: 600 10px system-ui, sans-serif; color: #0f172a; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.08); max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
+  .airlabels > div.mini { font-size: 9px; padding: 1px 4px; opacity: 0.75; }
   #bottom { background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; display: grid; gap: 6px; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .bar { display: flex; align-items: center; gap: 6px; }
