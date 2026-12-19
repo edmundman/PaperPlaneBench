@@ -354,7 +354,49 @@ function simulate(preview = true) {
     });
     if (tr.ceilingM) {
       const hit = path.findIndex((st) => st.pos[2] >= tr.ceilingM);
-      if (hit >= 0) path = path.slice(0, hit + 1);
+      if (hit >= 0) {
+        const pre = path.slice(0, hit + 1);
+        const st0 = pre[pre.length - 1];
+        // Realistic ceiling bonk + tumble/fall to the floor!
+        const fall = [];
+        let x = st0.pos[0], y = st0.pos[1], z = tr.ceilingM;
+        let vx = (st0.vel?.[0] ?? 4) * 0.22;
+        let vy = (st0.vel?.[1] ?? 0) * 0.35;
+        let vz = -0.8;
+        let tFall = st0.t;
+        const dtF = 0.02;
+        const q0 = st0.q || [1, 0, 0, 0];
+        let step = 0;
+        while (z > 0.02 && step < 180) {
+          step++;
+          tFall += dtF;
+          vx *= 0.94;
+          vy *= 0.94;
+          vz = Math.max(-3.6, vz - 7.5 * dtF); // flutter drag-limited fall
+          x += vx * dtF;
+          y += vy * dtF;
+          z = Math.max(0, z + vz * dtF);
+          // Nose-down tumble quaternion perturbation
+          const a = Math.min(1.4, step * 0.06);
+          const ca = Math.cos(a * 0.5), sa = Math.sin(a * 0.5);
+          const q = [
+            q0[0] * ca - q0[2] * sa,
+            q0[1] * ca + q0[3] * sa,
+            q0[2] * ca + q0[0] * sa,
+            q0[3] * ca - q0[1] * sa,
+          ];
+          const qn = Math.hypot(...q) || 1;
+          fall.push({
+            ...st0,
+            t: tFall,
+            pos: [x, y, z],
+            vel: [vx, vy, vz],
+            speed: Math.hypot(vx, vy, vz),
+            q: q.map((v) => v / qn),
+          });
+        }
+        path = [...pre, ...fall];
+      }
     }
     return { ...r, b: sh.b, sheet: sh, path, end: path.at(-1) };
   });

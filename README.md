@@ -10,7 +10,7 @@ Comparing **Zero-Shot** (1 turn), **Iterative + Vision** (5 turns, generalist ac
 
 | Rank | Model | Mode | Best Plane | Score | Cruiser | WR Dist | Hang-Time | Time / Tokens |
 |---|---|---|---|---:|---:|---:|---:|---:|
-| *Ref* | *RL Baseline* | *baseline* | *Apex-100 (RL WR)* | **70.2** | 15.1m | 83.9m | 3.10s | — |
+| *Ref* | *RL Baseline* | *baseline* | *Apex-100 (RL Distance)* | **70.2** | 15.1m | 83.9m | 3.10s | — |
 | *Ref* | *RL Baseline* | *baseline* | *Horizon (RL Cruiser)* | **58.0** | 20.0m | 14.1m | 2.83s | — |
 | **1** | **`gpt-6.3-astra`** | **`agentic-specialist`** | **Bolt 6** | **46.5** | 9.3m | **64.4m** | 4.37s | 114s · 85k |
 | **2** | **`claude-opus-5-5`** | **`agentic-specialist`** | **Triple-Tuck Landscape Floater** | **36.3** | 11.0m | 12.1m | **6.24s** | 104s · 116k |
@@ -25,7 +25,7 @@ Comparing **Zero-Shot** (1 turn), **Iterative + Vision** (5 turns, generalist ac
 | **9** | **`gpt-6.2-sol`** | **`iterative-5+vision`** | **Tucked Tapered-Hem Cruiser** | **17.6** | 6.5m | 4.9m | 5.22s | — |
 | **10** | **`claude-sonnet-5-5`** | **`iterative-5+vision`** | **Stiff Dart Delta** | **17.2** | 5.8m | 7.2m | 5.33s | — |
 
-Watch the 3D race clips at [`bench/wr-shootout.mp4`](bench/wr-shootout.mp4) (`Bolt 6` vs `Apex-100`) and [`bench/frontier-shootout.mp4`](bench/frontier-shootout.mp4), or build `dist/race.html` (`npm run build`) to open the interactive **Multi-Mode Leaderboard & 3D Plane Inspector**.
+Watch the 3D race clips at [`bench/wr-shootout.mp4`](bench/wr-shootout.mp4) (`Bolt 6` vs `Apex-100`), [`bench/ceiling-shootout.mp4`](bench/ceiling-shootout.mp4) (2.8m indoor ceiling collision), and [`bench/frontier-shootout.mp4`](bench/frontier-shootout.mp4), or build `dist/race.html` (`npm run build`) to open the interactive **Multi-Mode Leaderboard & 3D Plane Inspector**.
 
 ## 7 Benchmark Tracks
 

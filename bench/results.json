@@ -52,7 +52,7 @@
       "compositeScore": 70.2,
       "entry": {
         "id": 7200,
-        "name": "Apex-100 (RL WR)",
+        "name": "Apex-100 (RL Distance)",
         "model": "RL Baseline",
         "color": "#dc2626",
         "landscape": false,
