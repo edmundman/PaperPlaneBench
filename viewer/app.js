@@ -46,7 +46,11 @@ let focus = 0;
 let gain = 1;
 
 function allRecords() {
-  return [...customRecords, ...(resultsData.entries || [])].filter((e) => e.ok && e.entry);
+  return [...customRecords, ...(resultsData.entries || [])];
+}
+
+function flyableRecords() {
+  return allRecords().filter((e) => e.ok && e.entry);
 }
 
 function trackVal(rec, key) {
@@ -139,33 +143,46 @@ function renderPreview3D() {
 function renderInspector(rec) {
   selectedRec = rec;
   if (!rec) return;
-  const e = rec.entry;
+  const ok = Boolean(rec.ok && rec.entry);
+  const e = rec.entry || { name: `FAILED: ${rec.code || "INVALID"}`, color: "#ef4444" };
   $("insModel").textContent = `${rec.model} · ${rec.mode || "baseline"}`;
   $("insName").textContent = e.name;
-  $("insScore").textContent = `${rec.compositeScore}/100`;
+  $("insScore").textContent = `${(rec.compositeScore || 0).toFixed(1)}/100`;
 
   // Crease pattern SVG preview
-  if (Array.isArray(e.actions) && e.actions.length) {
+  if (ok && Array.isArray(e.actions) && e.actions.length) {
     $("pvCrease").innerHTML = buildPrintableSvg(e);
+  } else if (!ok) {
+    $("pvCrease").innerHTML = `<small style="color:#dc2626;font-family:monospace;text-align:center;padding:8px">Validation Failed<br>${rec.code || "ERROR"}</small>`;
   } else {
     $("pvCrease").innerHTML = '<small style="color:#94a3b8;font-family:monospace">Classic Dart Template</small>';
   }
-  renderPreview3D();
+  if (ok) renderPreview3D();
+  else {
+    const cv = $("pv3d");
+    if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+  }
 
   // Badges
-  const pills = [
-    `<span class="pill">${e.landscape ? "Landscape A4" : "Portrait A4"}</span>`,
-    `<span class="pill">${e.actions ? e.actions.length : 5} folds</span>`,
-    `<span class="pill">${e.maxLayers || 6} ply max</span>`,
-    `<span class="pill">${e.keelMm || 20}mm keel</span>`,
-  ];
-  if (rec.validRate != null && !rec.isReference) pills.push(`<span class="pill win">${rec.validRate}% valid</span>`);
+  const pills = ok
+    ? [
+        `<span class="pill">${e.landscape ? "Landscape A4" : "Portrait A4"}</span>`,
+        `<span class="pill">${e.actions ? e.actions.length : 5} folds</span>`,
+        `<span class="pill">${e.maxLayers || 6} ply max</span>`,
+        `<span class="pill">${e.keelMm || 20}mm keel</span>`,
+      ]
+    : [`<span class="pill" style="background:#fef2f2;color:#dc2626">FAIL: ${rec.code || "INVALID"}</span>`];
+  if (rec.validRate != null && !rec.isReference) {
+    pills.push(`<span class="pill ${rec.validRate > 0 ? "win" : ""}">${rec.validRate}% valid</span>`);
+  }
   if (rec.usage?.apiTimeSec) {
     const totTok = (rec.usage.inputTokens || 0) + (rec.usage.outputTokens || 0) + (rec.usage.reasoningTokens || 0);
     pills.push(`<span class="pill llm">${rec.usage.apiTimeSec}s · ${(totTok / 1000).toFixed(1)}k tok</span>`);
   }
   $("insMeta").innerHTML = pills.join("");
-  $("insReason").textContent = e.reasoning || (rec.isReference ? "Reference benchmark baseline plane." : "No reasoning notes provided.");
+  $("insReason").textContent = ok
+    ? e.reasoning || (rec.isReference ? "Reference benchmark baseline plane." : "No reasoning notes provided.")
+    : rec.error || rec.feedback || "Model failed physical origami validation on this run.";
 
   // Iterative Turn Chart
   if (Array.isArray(rec.history) && rec.history.length > 1) {
@@ -182,13 +199,16 @@ function renderInspector(rec) {
   }
 
   // Per-track score cards
-  $("insTracks").innerHTML = ALL_TRACKS.map((tid) => {
-    const tr = rec.tracks?.[tid];
-    if (!tr) return "";
-    return `<div class="tCard"><span>${tr.score}</span><small>${TRACKS[tid].label.split(" (")[0]}</small><strong>${fmtTrack(rec, tid)}</strong></div>`;
-  }).join("");
+  $("insTracks").innerHTML = ok
+    ? ALL_TRACKS.map((tid) => {
+        const tr = rec.tracks?.[tid];
+        if (!tr) return "";
+        return `<div class="tCard"><span>${tr.score}</span><small>${TRACKS[tid].label.split(" (")[0]}</small><strong>${fmtTrack(rec, tid)}</strong></div>`;
+      }).join("")
+    : "";
 
-  $("insSvgBtn").disabled = !Array.isArray(e.actions);
+  $("insRaceBtn").disabled = !ok;
+  $("insSvgBtn").disabled = !(ok && Array.isArray(e.actions));
   renderBoardTable();
 }
 
@@ -220,12 +240,16 @@ function renderBoardTable() {
       const pillCls = r.isReference ? "pill" : mLabel === "AGENTIC" ? "pill win" : "pill llm";
       const tag = `<span class="${pillCls}">${mLabel}</span>`;
       const pct = Math.min(100, Math.round(r.compositeScore));
+      const dotCol = r.ok && r.entry ? r.entry.color || "#6366f1" : "#ef4444";
+      const planeCell = r.ok && r.entry
+        ? r.entry.name
+        : `<span class="pill" style="background:#fef2f2;color:#dc2626">FAIL: ${r.code || "INVALID"}</span>`;
       return (
         `<tr data-idx="${i}" class="${sel} ${ref}">` +
         `<td class="num">${i + 1}</td>` +
-        `<td><div class="mcell"><span class="dot" style="background:${r.entry.color || "#6366f1"}"></span><strong>${r.model}</strong> ${tag}</div></td>` +
-        `<td>${r.entry.name}</td>` +
-        `<td class="num"><div class="scoreBar"><div class="barTrack"><div class="barFill" style="width:${pct}%"></div></div><strong>${r.compositeScore.toFixed(1)}</strong></div></td>` +
+        `<td><div class="mcell"><span class="dot" style="background:${dotCol}"></span><strong>${r.model}</strong> ${tag}</div></td>` +
+        `<td>${planeCell}</td>` +
+        `<td class="num"><div class="scoreBar"><div class="barTrack"><div class="barFill" style="width:${pct}%"></div></div><strong>${(r.compositeScore || 0).toFixed(1)}</strong></div></td>` +
         ALL_TRACKS.map((tid) => `<td class="num">${fmtTrack(r, tid)}</td>`).join("") +
         `</tr>`
       );
@@ -334,7 +358,7 @@ function simulate(preview = true) {
   stop();
   const tr = TRACKS[trackId];
   $("tag").textContent = `REALISTIC FLEXIBLE PAPER  /  ${tr.label.toUpperCase()}`;
-  const planes = allRecords().map((r) => r.entry);
+  const planes = flyableRecords().map((r) => r.entry);
 
   runs = planes.map((r) => {
     let sh = paper(r, tr.options);

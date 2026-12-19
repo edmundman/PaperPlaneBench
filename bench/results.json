@@ -1,7 +1,7 @@
 {
   "version": "paperplanebench-v2.0",
-  "simHash": "461f15579dc8",
-  "updatedAt": "2026-12-19T09:39:08.591Z",
+  "simHash": "0630077f724f",
+  "updatedAt": "2026-12-19T09:57:57.343Z",
   "tracks": {
     "cruiser": {
       "label": "Everyday Cruiser (80 gsm)",
@@ -18942,6 +18942,129 @@
       "tracks": {},
       "simVersion": "paperplanebench-v2.0",
       "feedback": "VALIDATION FAILED [SEAM_GAP]: Origami geometry failed: Seam gap. Fix this issue and return valid JSON."
+    },
+    {
+      "isReference": false,
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "mode": "zero-shot",
+      "turns": 1,
+      "validRate": 0,
+      "usage": {
+        "inputTokens": 1439,
+        "outputTokens": 2589,
+        "reasoningTokens": 928,
+        "apiTimeSec": 33.16,
+        "simTimeSec": 0
+      },
+      "failureTaxonomy": {
+        "EMPTY_FOLDS": 1
+      },
+      "history": [
+        {
+          "turn": 1,
+          "ok": false,
+          "code": "EMPTY_FOLDS",
+          "compositeScore": 0,
+          "name": null,
+          "apiTimeSec": 33.16,
+          "simTimeSec": 0,
+          "usage": {
+            "inputTokens": 1439,
+            "outputTokens": 2589,
+            "reasoningTokens": 928
+          }
+        }
+      ],
+      "ok": false,
+      "code": "EMPTY_FOLDS",
+      "error": "Spec must include a non-empty `folds` array",
+      "compositeScore": 0,
+      "tracks": {},
+      "simVersion": "paperplanebench-v2.0",
+      "feedback": "VALIDATION FAILED [EMPTY_FOLDS]: Spec must include a non-empty `folds` array. Fix this issue and return valid JSON."
+    },
+    {
+      "isReference": false,
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "mode": "zero-shot",
+      "turns": 1,
+      "validRate": 0,
+      "usage": {
+        "inputTokens": 2210,
+        "outputTokens": 722,
+        "reasoningTokens": 0,
+        "apiTimeSec": 5.28,
+        "simTimeSec": 0
+      },
+      "failureTaxonomy": {
+        "SEAM_GAP": 1
+      },
+      "history": [
+        {
+          "turn": 1,
+          "ok": false,
+          "code": "SEAM_GAP",
+          "compositeScore": 0,
+          "name": null,
+          "apiTimeSec": 5.28,
+          "simTimeSec": 0,
+          "usage": {
+            "inputTokens": 2210,
+            "outputTokens": 722,
+            "reasoningTokens": 0
+          }
+        }
+      ],
+      "ok": false,
+      "code": "SEAM_GAP",
+      "error": "Origami geometry failed: Seam gap",
+      "compositeScore": 0,
+      "tracks": {},
+      "simVersion": "paperplanebench-v2.0",
+      "feedback": "VALIDATION FAILED [SEAM_GAP]: Origami geometry failed: Seam gap. Fix this issue and return valid JSON."
+    },
+    {
+      "isReference": false,
+      "model": "gemini-3.8-flash",
+      "provider": "gemini",
+      "mode": "zero-shot",
+      "turns": 1,
+      "validRate": 0,
+      "usage": {
+        "inputTokens": 1594,
+        "outputTokens": 402,
+        "reasoningTokens": 0,
+        "apiTimeSec": 3.56,
+        "simTimeSec": 0.01
+      },
+      "failureTaxonomy": {
+        "TOO_MANY_LAYERS": 1
+      },
+      "history": [
+        {
+          "turn": 1,
+          "ok": false,
+          "code": "TOO_MANY_LAYERS",
+          "compositeScore": 0,
+          "name": null,
+          "apiTimeSec": 3.56,
+          "simTimeSec": 0.01,
+          "usage": {
+            "inputTokens": 1594,
+            "outputTokens": 402,
+            "reasoningTokens": 0
+          }
+        }
+      ],
+      "ok": false,
+      "code": "TOO_MANY_LAYERS",
+      "error": "Fold audit failed: exceeds physical paper stack limits (max 16 ply)",
+      "compositeScore": 0,
+      "tracks": {},
+      "simVersion": "paperplanebench-v2.0",
+      "feedback": "VALIDATION FAILED [TOO_MANY_LAYERS]: Fold audit failed: exceeds physical paper stack limits (max 16 ply). Fix this issue and return valid JSON."
     }
   ]
 }
