@@ -1,9 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compileSubmission } from "./bench/schema.js";
+import { compileSubmission, inspectGeometry } from "./bench/schema.js";
 import { judgeSubmission, ALL_TRACKS } from "./bench/judge.js";
 import { buildPrintableSvg } from "./bench/export-svg.js";
 import { buildFeedbackSvg } from "./bench/render-feedback.mjs";
+
+const RELATIVE_SAMPLE = {
+  name: "Relative Winglet Cruiser",
+  landscape: false,
+  shaping: { camber: 1.2, reflex: 2.0, washout_deg: 2.5, sealed: true },
+  folds: [
+    { type: "nose_corner", depth_mm: 105, angle_deg: 180 },
+    { type: "wing_sweep", tail_x_mm: 60, angle_deg: 180 },
+    { type: "keel", height_mm: 18, nose_height_mm: 5, dihedral_deg: 6 },
+    { type: "winglet", span_pct: 0.82, angle_deg: 65 },
+  ],
+};
 
 const SAMPLE = {
   name: "Test Swept Dart",
@@ -55,4 +67,15 @@ test("PaperPlaneBench generates printable 1:1 A4 SVG and 3-view multimodal feedb
   assert.ok(a4.includes('width="210mm"') && a4.includes("50 mm scale check"));
   const fb = buildFeedbackSvg(res.entry, res.tracks.cruiser);
   assert.ok(fb.includes("1. A4 Crease Pattern") && fb.includes("3. Flight Trajectory"));
+});
+
+test("PaperPlaneBench supports relative fold primitives, wings_only scope, washout, and inspectGeometry", () => {
+  const geom = inspectGeometry(RELATIVE_SAMPLE);
+  assert.equal(geom.ok, true);
+  assert.equal(geom.folds, 7);
+  assert.ok(geom.wingspanMm > 60 && geom.wingspanMm < 220);
+  const res = judgeSubmission(RELATIVE_SAMPLE, { tracks: ["cruiser"], quick: true });
+  assert.equal(res.ok, true);
+  assert.equal(res.entry.shaping.washout, 2.5);
+  assert.ok(res.tracks.cruiser.meanDist > 5);
 });

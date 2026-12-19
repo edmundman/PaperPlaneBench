@@ -418,13 +418,16 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
     const sideArea = [0, 0];
     const camberRad = (shaping?.camber ?? 0) * rad;
     const reflexRad = (shaping?.reflex ?? 0) * rad;
+    const washoutRad = (shaping?.washout ?? shaping?.washout_deg ?? 0) * rad;
     const sealed = Boolean(shaping?.sealed);
+    const halfSpan = Math.max(0.02, (b.spans?.[1] || 0.14) * 0.5);
     for (const p of patch) {
-      // Apply smooth finger-curved airfoil camber & trailing-edge reflex to outer wing patches.
-      if ((camberRad || reflexRad) && Math.abs(p.n[2]) > 0.5 && Math.abs(p.r[1]) > 0.008) {
+      // Apply smooth finger-curved airfoil camber, trailing-edge reflex, & spanwise washout twist to outer wing patches.
+      if ((camberRad || reflexRad || washoutRad) && Math.abs(p.n[2]) > 0.5 && Math.abs(p.r[1]) > 0.008) {
         const tRef = Math.max(0, (-0.25 - p.fore) / 0.75);
-        // Positive camber arches mid-chord up (tilts TE down for lift); positive reflex curls TE up for pitch-up trim.
-        const slopeX = camberRad * (p.fore - 0.35) - reflexRad * tRef * tRef;
+        const spanFrac = Math.min(1, Math.abs(p.r[1]) / halfSpan);
+        // Positive camber arches mid-chord up; positive reflex curls TE up; positive washout twists wingtips nose-down.
+        const slopeX = camberRad * (p.fore - 0.35) - reflexRad * tRef * tRef - washoutRad * spanFrac;
         const nx = p.n[0] + slopeX * p.n[2];
         const len = Math.hypot(nx, p.n[1], p.n[2]);
         p.n = [nx / len, p.n[1] / len, p.n[2] / len];

@@ -194,7 +194,14 @@ function renderInspector(rec) {
 
 function renderBoardTable() {
   const list = allRecords()
-    .filter((r) => (filterMode === "llm" ? !r.isReference : true))
+    .filter((r) => {
+      if (filterMode === "all") return true;
+      if (filterMode === "ref") return r.isReference;
+      if (filterMode === "agentic") return !r.isReference && String(r.mode || "").includes("agentic");
+      if (filterMode === "iterative") return !r.isReference && String(r.mode || "").includes("iterative");
+      if (filterMode === "zero-shot") return !r.isReference && String(r.mode || "").includes("zero-shot");
+      return !r.isReference;
+    })
     .sort((a, b) => trackVal(b, sortKey) - trackVal(a, sortKey));
 
   if (!selectedRec || !list.includes(selectedRec)) selectedRec = list[0];
@@ -203,7 +210,15 @@ function renderBoardTable() {
     .map((r, i) => {
       const sel = r === selectedRec ? "sel" : "";
       const ref = r.isReference ? "ref" : "";
-      const tag = r.isReference ? '<span class="pill">REF</span>' : '<span class="pill llm">LLM</span>';
+      const mLabel = r.isReference
+        ? "REF"
+        : String(r.mode || "").includes("agentic")
+          ? "AGENTIC"
+          : String(r.mode || "").includes("iterative")
+            ? "ITER+VIS"
+            : "ZERO-SHOT";
+      const pillCls = r.isReference ? "pill" : mLabel === "AGENTIC" ? "pill win" : "pill llm";
+      const tag = `<span class="${pillCls}">${mLabel}</span>`;
       const pct = Math.min(100, Math.round(r.compositeScore));
       return (
         `<tr data-idx="${i}" class="${sel} ${ref}">` +

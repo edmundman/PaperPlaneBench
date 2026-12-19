@@ -124,6 +124,22 @@ export function fold(sheet, a, t = 1) {
   let cutPts = [];
   for (const panel of sheet) {
     if (flatZ && panel.some((p) => Math.abs(p[2]) > 1e-9)) flatZ = false;
+    if ((a.scope === "wings_only" || a.scope === "right_wing" || a.scope === "left_wing") && panel.length >= 3) {
+      // Skip near-vertical keel walls (|nz| < 0.45), and optionally restrict to left/right wing!
+      const e1x = panel[1][0] - panel[0][0], e1y = panel[1][1] - panel[0][1], e1z = panel[1][2] - panel[0][2];
+      const e2x = panel[2][0] - panel[0][0], e2y = panel[2][1] - panel[0][1], e2z = panel[2][2] - panel[0][2];
+      const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+      const nLen = Math.hypot(nx, ny, nz);
+      const cx = panel.reduce((s, p) => s + p[0], 0) / panel.length;
+      if (
+        (nLen > 1e-12 && Math.abs(nz) / nLen < 0.45) ||
+        (a.scope === "right_wing" && cx < 1e-5) ||
+        (a.scope === "left_wing" && cx > -1e-5)
+      ) {
+        left.push(panel);
+        continue;
+      }
+    }
     const [stay, move] = split(panel, a);
     if (stay.length > 2) left.push(stay);
     if (move.length > 2) {
