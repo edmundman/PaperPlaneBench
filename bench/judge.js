@@ -6,7 +6,7 @@ import { compileSubmission } from "./schema.js";
 import { paper, tips } from "../sim/paper.js";
 import { fly } from "../sim/panelFlight.js";
 
-export const SIM_VERSION = "paperplanebench-v4.1";
+export const SIM_VERSION = "paperplanebench-v4.2";
 
 export const TRACKS = {
   // --- 3 CORE TRACKS ---
@@ -27,8 +27,8 @@ export const TRACKS = {
       { speed: 12.0, angle: 10, wind: -0.5 }, { speed: 12.0, angle: 10, wind: 0.5 },
       { speed: 12.0, angle: 14, wind: -0.5 }, { speed: 12.0, angle: 14, wind: 0.5 },
     ],
-    dartRef: 13.7,
-    champRef: 20.5,
+    dartRef: 13.1,
+    champRef: 19.7,
   },
   wr_distance: {
     id: "wr_distance",
@@ -48,8 +48,8 @@ export const TRACKS = {
       { speed: 34.0, angle: 34, wind: -0.5 }, { speed: 34.0, angle: 34, wind: 0.5 },
       { speed: 34.0, angle: 42, wind: -0.5 }, { speed: 34.0, angle: 42, wind: 0.5 },
     ],
-    dartRef: 19.7,
-    champRef: 29.5,
+    dartRef: 11.6,
+    champRef: 49.6,
   },
   hang_time: {
     id: "hang_time",
@@ -69,8 +69,8 @@ export const TRACKS = {
       { speed: 16.0, angle: 68, wind: -0.5 }, { speed: 16.0, angle: 68, wind: 0.5 },
       { speed: 16.0, angle: 76, wind: -0.5 }, { speed: 16.0, angle: 76, wind: 0.5 },
     ],
-    dartRef: 2.4,
-    champRef: 8.3,
+    dartRef: 2.8,
+    champRef: 8.2,
   },
 
   // --- 4 CHALLENGE TRACKS ---
@@ -90,8 +90,8 @@ export const TRACKS = {
       { speed: 12.0, angle: 8, wind: -0.2 }, { speed: 12.0, angle: 8, wind: 0.2 },
       { speed: 13.0, angle: 4, wind: 0 }, { speed: 13.0, angle: 8, wind: 0 },
     ],
-    dartRef: 12.9,
-    champRef: 23.4,
+    dartRef: 14.2,
+    champRef: 21.5,
   },
   crosswind: {
     id: "crosswind",
@@ -111,8 +111,8 @@ export const TRACKS = {
       { speed: 14.0, angle: 10, wind: -2.5 }, { speed: 14.0, angle: 10, wind: 2.5 },
       { speed: 14.0, angle: 14, wind: -2.5 }, { speed: 14.0, angle: 14, wind: 2.5 },
     ],
-    dartRef: 7.6,
-    champRef: 15.5,
+    dartRef: 11.2,
+    champRef: 17.5,
   },
   tail_payload: {
     id: "tail_payload",
@@ -130,8 +130,8 @@ export const TRACKS = {
       { speed: 13.0, angle: 10, wind: -0.2 }, { speed: 13.0, angle: 10, wind: 0.2 },
       { speed: 13.0, angle: 14, wind: -0.2 }, { speed: 13.0, angle: 14, wind: 0.2 },
     ],
-    dartRef: 10.5,
-    champRef: 20.9,
+    dartRef: 14.3,
+    champRef: 21.4,
   },
   humid_thin: {
     id: "humid_thin",
@@ -148,8 +148,8 @@ export const TRACKS = {
       { speed: 18.0, angle: 14, wind: -0.3 }, { speed: 18.0, angle: 14, wind: 0.3 },
       { speed: 18.0, angle: 20, wind: -0.3 }, { speed: 18.0, angle: 20, wind: 0.3 },
     ],
-    dartRef: 11.5,
-    champRef: 28.1,
+    dartRef: 11.6,
+    champRef: 22.5,
   },
 };
 

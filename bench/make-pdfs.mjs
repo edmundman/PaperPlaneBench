@@ -7,23 +7,51 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPrintableSvg, describeFoldSteps } from "./export-svg.js";
+import { replay } from "../sim/sheet.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 const outDir = path.join(root, "docs/planes");
 fs.mkdirSync(outDir, { recursive: true });
 
-const data = JSON.parse(fs.readFileSync(path.join(root, "bench/results.json"), "utf8"));
+const data = JSON.parse(fs.readFileSync(path.join(root, "bench/showcase.json"), "utf8"));
 const entries = data.entries || [];
 
+// Gallery planes and their showcase rows. The site's gallery cards link to these slugs.
 const GALLERY = [
-  { slug: "bolt6", match: (e) => e.entry?.name === "Bolt 6" },
-  { slug: "floater", match: (e) => e.entry?.name?.includes("Triple-Tuck Landscape") },
-  { slug: "apex_delta", match: (e) => e.entry?.name === "Apex-Delta All-Rounder" },
-  { slug: "broad_glider", match: (e) => e.entry?.name?.includes("Broad Glider") },
+  { slug: "suzanne", match: (e) => e.provider === "record" && e.entry?.name?.startsWith("Suzanne") },
   { slug: "apex100", match: (e) => e.entry?.name?.includes("Apex-100") },
   { slug: "horizon", match: (e) => e.entry?.name?.includes("Horizon") },
+  { slug: "cloud9", match: (e) => e.entry?.name?.includes("Cloud-9") },
+  { slug: "search_payload", match: (e) => e.searchTrack === "tail_payload" },
+  { slug: "broad_glider", match: (e) => e.archived && e.entry?.name?.includes("Broad Glider") },
 ];
+
+// Shaded isometric view of the folded sheet, the same projection as the arena's inspector.
+function previewSvg(entry, yaw = 0.72, pitch = 0.52, w = 360, h = 220) {
+  const faces = replay(entry.actions, Boolean(entry.landscape)).at(-1);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const proj = (p) => {
+    const x1 = p[0] * cy - p[1] * sy, y1 = p[0] * sy + p[1] * cy, z1 = p[2] || 0;
+    return [x1, y1 * sp - z1 * cp, y1 * cp + z1 * sp];
+  };
+  const pts = faces.flat().map(proj), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const span = Math.max(1e-4, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const sc = (Math.min(w, h) * 0.85) / span;
+  const ox = w / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * sc, oy = h / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * sc;
+  const accent = entry.color || "#6366f1";
+  const polys = faces
+    .map((f) => {
+      const q = f.map(proj);
+      const a = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], b = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]];
+      const nz = Math.abs(a[0] * b[1] - a[1] * b[0]) / (Math.hypot(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]) || 1);
+      return { depth: q.reduce((s, p) => s + p[2], 0) / q.length, q, shade: Math.round(206 + 44 * nz) };
+    })
+    .sort((m, n) => m.depth - n.depth)
+    .map(({ q, shade }) => `<polygon points="${q.map((p) => `${(ox + p[0] * sc).toFixed(1)},${(oy + p[1] * sc).toFixed(1)}`).join(" ")}" fill="rgb(${shade},${shade + 2},${shade + 6})" fill-opacity="0.94" stroke="${accent}" stroke-width="0.9" stroke-linejoin="round"/>`)
+    .join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><radialGradient id="g" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="${accent}" stop-opacity="0.16"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>${polys}</svg>`;
+}
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -52,8 +80,8 @@ try {
     const svgPrint = buildPrintableSvg(e, { labels: true, forPrint: true });
     fs.writeFileSync(path.join(outDir, `${item.slug}-A4.svg`), svgScreen);
 
-    const previewPath = path.join(outDir, `${item.slug}-3d.svg`);
-    const previewSvg = fs.existsSync(previewPath) ? fs.readFileSync(previewPath, "utf8") : "";
+    const preview = previewSvg(e);
+    fs.writeFileSync(path.join(outDir, `${item.slug}-3d.svg`), preview);
     const steps = describeFoldSteps(e);
     const sh = e.shaping || {};
     const land = Boolean(e.landscape);
@@ -75,6 +103,7 @@ try {
       .join("");
 
     const wr = rec.tracks?.wr_distance ? `${rec.tracks.wr_distance.meanDist} m` : "—";
+    if (rec.archived) console.warn(item.slug, "is an archived design: its guide shows re-flown scores on the current simulator");
     const cr = rec.tracks?.cruiser ? `${rec.tracks.cruiser.meanDist} m` : "—";
     const ht = rec.tracks?.hang_time ? `${rec.tracks.hang_time.meanDur} s` : "—";
 
@@ -119,13 +148,13 @@ try {
     <div class="top">
       <div>
         <h1>${esc(e.name)}</h1>
-        <p>Designed by <strong>${esc(rec.model)}</strong> (${esc(rec.mode)}) · PaperPlaneBench 1:1 A4 Folding Guide</p>
+        <p>Designed by <strong>${esc(rec.model)}</strong> (${esc(rec.mode)}) · PaperPlaneBench 1:1 A4 Folding Guide · ${esc(data.version)} simulator</p>
       </div>
       <div class="badge">Score ${(rec.compositeScore || 0).toFixed(1)}/100</div>
     </div>
 
     <div class="heroRow">
-      <div class="previewBox">${previewSvg}</div>
+      <div class="previewBox">${preview}</div>
       <div class="metaBox">
         <div class="row"><span>Orientation</span><b>${land ? "Landscape (297 × 210 mm)" : "Portrait (210 × 297 mm)"}</b></div>
         <div class="row"><span>Total Folds / Max Ply</span><b>${steps.length} folds · ${e.maxLayers || "?"} ply</b></div>

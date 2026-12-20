@@ -144,7 +144,9 @@ export function fly(
   } = {},
 ) {
   const W = windVector(wind);
-  const theta = ((angle + offset) * rad) / 2,
+  // offset is the release angle of attack, measured from the wing's zero-lift line when the sheet
+  // knows it (realistic model), else from the body axis.
+  const theta = ((angle + offset) * rad + (sheet?.zeroLift ?? 0)) / 2,
     phi = (bank * rad) / 2;
   let s = [
     0,

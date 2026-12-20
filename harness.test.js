@@ -127,7 +127,8 @@ test("perturbed copies keep flying when coincident creases split into slivers", 
   const result = evaluateTrack(horizon, "cruiser");
   assert.equal(result.failedBuilds, 0);
   assert.ok(result.trials.every(tr => !tr.error));
-  assert.ok(result.meanDist > 10);
+  // Every perturbed copy flies a real glide, not a crash at the hand.
+  assert.ok(result.trials.every(tr => tr.dist > 3), result.trials.map(tr => tr.dist).join(" "));
 });
 
 test("stall flags are off where a steep climb is expected", () => {

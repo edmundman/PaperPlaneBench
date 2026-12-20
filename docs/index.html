@@ -126,12 +126,12 @@
     </div>
     <h1>PaperPlaneBench</h1>
     <p>
-      This archive shows pre-v4 simulation results. The scoring protocol has changed.
-      The archived races, figures and model scores are historical and have not been validated against physical flights.
+      Races, gallery and arena run on the v4.2 simulator. No v4 model results have been published yet:
+      model designs shown here are pre-v4 archives flown again for illustration. Its wing aerodynamics are cross-checked against a reference vortex-lattice code and published flat-plate data, but not yet against physical flights.
     </p>
     <div class="btns">
       <a class="btn primary" href="#leaderboard">Leaderboard &amp; 3D Arena</a>
-      <a class="btn" href="app.html" target="_blank">Full-Screen App ↗</a>
+      <a class="btn" href="app.html?v=5" target="_blank">Full-Screen App ↗</a>
       <a class="btn" href="https://github.com/edmundman/PaperPlaneBench">GitHub Repo</a>
     </div>
   </div>
@@ -141,18 +141,18 @@
   <div class="wrap">
     <div class="secTitle">
       <h2>3D Flight Races</h2>
-      <p>Frontier LLMs flying head-to-head against RL baselines and Classic Dart on realistic flexible paper.</p>
+      <p>Reference planes, search-optimized designs, a real-world record design (Collins's Suzanne) and the top archived model designs on the v4.2 simulator, one shared release per race.</p>
     </div>
     <div class="tabs">
-      <button class="tab on" data-src="wr-shootout.mp4?v=2" data-cap="100 gsm · 130 m field — gpt-6.3-astra's Bolt 6 flies 64.4 m vs Apex-100 (83.9 m).">World-Record Distance</button>
-      <button class="tab" data-src="ceiling-shootout.mp4?v=2" data-cap="2.8 m indoor ceiling — high-loft floaters bonk the ceiling and fall to the floor.">2.8 m Ceiling Cap</button>
-      <button class="tab" data-src="frontier-shootout.mp4?v=2" data-cap="80 gsm · 11 m/s — everyday hand-throw cruise comparison across all 6 models.">Everyday Cruiser</button>
+      <button class="tab on" data-src="wr-shootout.mp4?v=5" data-cap="100 gsm · one shared 32 m/s, 38° throw — search-best World-Record 48.3 m, Apex-100 37.6 m, Collins's record-setting Suzanne 32.7 m (69 m in real life), Classic Dart 22.4 m; Horizon pitches up and stalls.">World-Record Distance</button>
+      <button class="tab" data-src="ceiling-shootout.mp4?v=5" data-cap="2.8 m ceiling · 12 m/s, 6° — contact deflects instead of ending the flight. Horizon wins at 19.5 m, search-best World-Record 17.4 m, Classic Dart 14.3 m.">2.8 m Ceiling Cap</button>
+      <button class="tab" data-src="frontier-shootout.mp4?v=5" data-cap="80 gsm · 11 m/s, 12° everyday throw — search-best World-Record 15.7 m, Classic Dart 13.3 m, Suzanne 12.0 m; Horizon trims too slow and stalls at 7.6 m, unstable Cloud-9 tumbles backwards.">Everyday Cruiser</button>
     </div>
     <div class="vidBox">
-      <video id="mainVid" controls autoplay muted loop playsinline src="wr-shootout.mp4?v=2"></video>
+      <video id="mainVid" controls autoplay muted loop playsinline src="wr-shootout.mp4?v=5"></video>
       <div class="vidCap">
-        <span id="vidCap">100 gsm · 130 m field — gpt-6.3-astra's Bolt 6 flies 64.4 m vs Apex-100 (83.9 m).</span>
-        <a href="app.html" target="_blank">Orbit live in 3D ↗</a>
+        <span id="vidCap">100 gsm · one shared 32 m/s, 38° throw — Classic Dart 27.3 m, search-best Payload 25.1 m, Collins's record-setting Suzanne 17.9 m (69 m in real life); Apex-100 loops back.</span>
+        <a href="app.html?v=5" target="_blank">Orbit live in 3D ↗</a>
       </div>
     </div>
   </div>
@@ -162,55 +162,55 @@
   <div class="wrap">
     <div class="secTitle">
       <h2>Gallery</h2>
-      <p>Click any plane to open its 2-page printable 1:1 A4 PDF folding guide (crease sheet + step-by-step directions).</p>
+      <p>Click any plane to open its 2-page printable 1:1 A4 PDF folding guide (crease sheet + step-by-step directions). Badges show the best track score on the v4.2 simulator.</p>
     </div>
     <div class="grid3">
-      <a class="card" href="planes/bolt6.pdf" target="_blank" style="text-decoration:none;color:inherit">
-        <div class="cardVis"><span class="badge">64.4 m WR</span><img src="planes/bolt6-3d.svg" alt="Bolt 6"></div>
+      <a class="card" href="planes/suzanne.pdf?v=5" target="_blank" style="text-decoration:none;color:inherit">
+        <div class="cardVis"><span class="badge">21.0 m WR</span><img src="planes/suzanne-3d.svg?v=5" alt="Suzanne"></div>
         <div class="cardBody">
-          <small>gpt-6.3-astra · Agentic (46.5/100)</small>
-          <h3>Bolt 6</h3>
-          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">7 folds · 10 ply</span></div>
+          <small>Real-world record · J. Collins, 69.14 m in 2012 · 24.5 overall here</small>
+          <h3>Suzanne (2012 distance record)</h3>
+          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">6 folds · 8 ply</span></div>
         </div>
       </a>
-      <a class="card" href="planes/floater.pdf" target="_blank" style="text-decoration:none;color:inherit">
-        <div class="cardVis"><span class="badge">6.24 s Hang</span><img src="planes/floater-3d.svg" alt="Triple-Tuck Landscape Floater"></div>
+      <a class="card" href="planes/search_payload.pdf?v=5" target="_blank" style="text-decoration:none;color:inherit">
+        <div class="cardVis"><span class="badge">69.4 WR</span><img src="planes/search_payload-3d.svg?v=5" alt="Search best: Tail Payload"></div>
         <div class="cardBody">
-          <small>claude-opus-5-5 · Agentic (36.3/100)</small>
-          <h3>Triple-Tuck Landscape Floater</h3>
-          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">6 folds · Landscape</span></div>
+          <small>Search baseline · 32.8 overall</small>
+          <h3>Search best: Tail Payload</h3>
+          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">7 folds · 7 ply</span></div>
         </div>
       </a>
-      <a class="card" href="planes/apex_delta.pdf" target="_blank" style="text-decoration:none;color:inherit">
-        <div class="cardVis"><span class="badge">32.8 / 100</span><img src="planes/apex_delta-3d.svg" alt="Apex-Delta All-Rounder"></div>
+      <a class="card" href="planes/apex100.pdf?v=5" target="_blank" style="text-decoration:none;color:inherit">
+        <div class="cardVis"><span class="badge">71.9 Humid</span><img src="planes/apex100-3d.svg?v=5" alt="Apex-100 (RL Distance)"></div>
         <div class="cardBody">
-          <small>gemini-4-hydrogen · Vision (All 7 Tracks)</small>
-          <h3>Apex-Delta All-Rounder</h3>
-          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">10 folds · 10 ply</span></div>
-        </div>
-      </a>
-      <a class="card" href="planes/broad_glider.pdf" target="_blank" style="text-decoration:none;color:inherit">
-        <div class="cardVis"><span class="badge">66.7 Hang</span><img src="planes/broad_glider-3d.svg" alt="Broad Glider"></div>
-        <div class="cardBody">
-          <small>gpt-6.2-sol · Agentic (30.8/100)</small>
-          <h3>Broad Glider — Deep Tuck</h3>
-          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">4 folds · Landscape</span></div>
-        </div>
-      </a>
-      <a class="card" href="planes/apex100.pdf" target="_blank" style="text-decoration:none;color:inherit">
-        <div class="cardVis"><span class="badge">83.9 m WR</span><img src="planes/apex100-3d.svg" alt="Apex-100"></div>
-        <div class="cardBody">
-          <small>RL Baseline · Distance (70.2/100)</small>
+          <small>RL reference · 33.0 overall</small>
           <h3>Apex-100 (RL Distance)</h3>
-          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">9 folds · 10 ply</span></div>
+          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">9 folds · 8 ply</span></div>
         </div>
       </a>
-      <a class="card" href="planes/horizon.pdf" target="_blank" style="text-decoration:none;color:inherit">
-        <div class="cardVis"><span class="badge">20.0 m Cru</span><img src="planes/horizon-3d.svg" alt="Horizon"></div>
+      <a class="card" href="planes/horizon.pdf?v=5" target="_blank" style="text-decoration:none;color:inherit">
+        <div class="cardVis"><span class="badge">78.3 Ceiling</span><img src="planes/horizon-3d.svg?v=5" alt="Horizon (RL Cruiser)"></div>
         <div class="cardBody">
-          <small>RL Baseline · Cruiser (58.0/100)</small>
+          <small>RL reference · 26.7 overall</small>
           <h3>Horizon (RL Cruiser)</h3>
           <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">10 folds · Landscape</span></div>
+        </div>
+      </a>
+      <a class="card" href="planes/cloud9.pdf?v=5" target="_blank" style="text-decoration:none;color:inherit">
+        <div class="cardVis"><span class="badge">2.7 s Hang</span><img src="planes/cloud9-3d.svg?v=5" alt="Cloud-9 (RL Hang-Time)"></div>
+        <div class="cardBody">
+          <small>RL reference · 6.4 overall, statically unstable</small>
+          <h3>Cloud-9 (RL Hang-Time)</h3>
+          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">9 folds · 4 ply</span></div>
+        </div>
+      </a>
+      <a class="card" href="planes/broad_glider.pdf?v=5" target="_blank" style="text-decoration:none;color:inherit">
+        <div class="cardVis"><span class="badge">20.2 m WR</span><img src="planes/broad_glider-3d.svg?v=5" alt="Broad Glider — Deep Tuck"></div>
+        <div class="cardBody">
+          <small>gpt-6.2-sol · archived design, re-flown (30.8, core tracks)</small>
+          <h3>Broad Glider — Deep Tuck</h3>
+          <div class="cardFoot"><span style="color:var(--accent);font-weight:600">Open Printable A4 PDF ↗</span><span style="color:var(--muted)">4 folds · Landscape</span></div>
         </div>
       </a>
     </div>
@@ -221,10 +221,10 @@
   <div class="wrap">
     <div class="secTitle">
       <h2>Interactive Leaderboard &amp; 3D Arena</h2>
-      <p>Click any model to inspect its 3D plane, A4 crease pattern, or race all planes live.</p>
+      <p>Click any row to inspect its 3D plane and A4 crease pattern, or race it live. ARCHIVED rows are pre-v4 model designs flown again, not v4 results.</p>
     </div>
     <div class="appBox">
-      <iframe class="appFrame" src="app.html" title="PaperPlaneBench Interactive Leaderboard"></iframe>
+      <iframe class="appFrame" src="app.html?v=5" title="PaperPlaneBench Interactive Leaderboard"></iframe>
     </div>
   </div>
 </section>
@@ -239,8 +239,8 @@
       <div class="tr"><small>Core</small><h3>Everyday Cruiser</h3><p>80 gsm · 10–12 m/s · 10–14°</p></div>
       <div class="tr"><small>Core</small><h3>World-Record Distance</h3><p>100 gsm · 28–34 m/s · 34–42°</p></div>
       <div class="tr"><small>Core</small><h3>Hang-Time Glider</h3><p>80 gsm · 14–16 m/s · 68–76°</p></div>
-      <div class="tr"><small>Challenge</small><h3>Indoor Ceiling Cap</h3><p>Hard ceiling at 2.8 m</p></div>
-      <div class="tr"><small>Challenge</small><h3>Crosswind Corridor</h3><p>2.5 m/s wind + drift penalty</p></div>
+      <div class="tr"><small>Challenge</small><h3>Indoor Ceiling Cap</h3><p>2.8 m ceiling · contact deflects</p></div>
+      <div class="tr"><small>Challenge</small><h3>Crosswind Corridor</h3><p>2.5 m/s wind · half-drift penalty</p></div>
       <div class="tr"><small>Challenge</small><h3>Tail Payload</h3><p>+0.5 g paperclip aft (+80 mm)</p></div>
       <div class="tr"><small>Challenge</small><h3>Humid Thin Paper</h3><p>60 gsm · 85% RH (buckling test)</p></div>
       <div class="tr"><small>Rule Gate</small><h3>Physical Foldability</h3><p>≤10 ply · ≥12 mm keel · 0 seam gaps</p></div>
@@ -251,8 +251,8 @@
 <section id="figures">
   <div class="wrap">
     <div class="secTitle">
-      <h2>Paper Figures</h2>
-      <p>Generated directly from <code>bench/results.json</code>.</p>
+      <h2>Historical Figures</h2>
+      <p>Pre-v4 archive, generated from <code>bench/results.json</code> on the old simulator and protocol. Kept for reference until v4 results exist.</p>
     </div>
     <div class="tabs">
       <button class="tab fTab on" data-img="figures/fig1_modes.svg?v=2">Modes</button>
@@ -291,7 +291,7 @@ inspect eval inspect_eval/paperplanebench.py@paperplanebench_agentic --model ope
 
 <footer>
   <div class="wrap">
-    PaperPlaneBench · <a href="https://github.com/edmundman/PaperPlaneBench">GitHub</a> · <a href="app.html">Interactive 3D Arena</a>
+    PaperPlaneBench · <a href="https://github.com/edmundman/PaperPlaneBench">GitHub</a> · <a href="app.html?v=5">Interactive 3D Arena</a>
   </div>
 </footer>
 

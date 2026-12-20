@@ -1,0 +1,12 @@
+{
+  "name": "Suzanne (Collins, 2012 distance record)",
+  "reasoning": "John Collins's Suzanne as published in Make: (2020), steps 1-14. Portrait A4. Steps 1-4 are 45-degree reference creases from the top corners, crossing at y=-43.5. Steps 5-6 fold each side edge onto the opposite diagonal: crease from (+-105, 61.5) to (+-18, -148.5). Step 7 folds the point down at the crossing. Step 8 folds the corners to the centre along the old diagonals. Steps 9-11 fold in half and form the wings; the fuselage is about 7 mm deep at the nose and about 50 mm at the tail in the published side photo, capped here at the 45 mm rule limit. Step 13's tape strips are modelled as a sealed spine. Step 14's dihedral gauges (165 deg nose, 155 deg mid-wing) give about 12 deg per side.",
+  "landscape": false,
+  "shaping": { "camber": 0, "reflex": 0, "washout_deg": 0, "sealed": true },
+  "folds": [
+    { "type": "crease", "from_mm": [-105, 61.5], "to_mm": [-18.02, -148.5], "angle_deg": 180, "mirror": true, "side": "outer" },
+    { "type": "crease", "from_mm": [-105, -43.5], "to_mm": [105, -43.5], "angle_deg": 180, "side": "nose" },
+    { "type": "crease", "from_mm": [0, -43.5], "to_mm": [105, 61.5], "angle_deg": 180, "mirror": true, "side": "outer" },
+    { "type": "keel", "height_mm": 45, "nose_height_mm": 7, "dihedral_deg": 12 }
+  ]
+}

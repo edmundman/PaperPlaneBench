@@ -2,7 +2,7 @@
 
 PaperPlaneBench evaluates how language models design folded A4 planes under simulation feedback. A submission specifies sequential folds and shaping. A geometry validator checks the design before a flexible-paper simulator evaluates its flights.
 
-**Version 4 is a new scoring protocol.** No v4 model results have been published. The [archived leaderboard](bench/results.json), website, videos, paper figures and LaTeX table describe earlier experiments. See the [historical audit](paper/REVIEW.md) for limitations. The simulator has not been validated against measured flights.
+**Version 4 is a new scoring protocol.** No v4 model results have been published. The [archived leaderboard](bench/results.json), paper figures and LaTeX table describe earlier experiments. The website, videos and arena use the v4.2 simulator with reference, search, record and archived designs ([showcase](bench/showcase.json)). Since v4.2 wing lift comes from a per-design vortex lattice, checked against AeroSandbox and published flat-plate data in [bench/validation](bench/validation/README.md). See the [historical audit](paper/REVIEW.md) for limitations. The simulator has not been validated against measured flights.
 
 ## Reproduce a local evaluation
 
@@ -25,13 +25,13 @@ A **generalist** submits one design for the selected tracks. A **specialist** st
 
 | Track | Conditions | Primary metric | Anchors |
 |---|---|---|---|
-| cruiser | 80 gsm, 10–12 m/s | distance (m) | 13.7, 20.5 |
-| wr_distance | 100 gsm, 28–34 m/s | distance (m) | 19.7, 29.5 |
-| hang_time | 80 gsm, 68–76° | time aloft (s) | 2.4, 8.3 |
-| ceiling_cap | 2.8 m ceiling, contact deflects the plane | distance (m) | 12.9, 23.4 |
-| crosswind | ±2.5 m/s | distance less half the absolute drift, floored at zero (m) | 7.6, 15.5 |
-| tail_payload | 0.5 g point mass 80 mm aft of sheet centre | distance (m) | 10.5, 20.9 |
-| humid_thin | 60 gsm, 85% relative humidity | distance (m) | 11.5, 28.1 |
+| cruiser | 80 gsm, 10–12 m/s | distance (m) | 13.1, 19.7 |
+| wr_distance | 100 gsm, 28–34 m/s | distance (m) | 11.6, 49.6 |
+| hang_time | 80 gsm, 68–76° | time aloft (s) | 2.8, 8.2 |
+| ceiling_cap | 2.8 m ceiling, contact deflects the plane | distance (m) | 14.2, 21.5 |
+| crosswind | ±2.5 m/s | distance less half the absolute drift, floored at zero (m) | 11.2, 17.5 |
+| tail_payload | 0.5 g point mass 80 mm aft of sheet centre | distance (m) | 14.3, 21.4 |
+| humid_thin | 60 gsm, 85% relative humidity | distance (m) | 11.6, 22.5 |
 
 ## Model experiments
 
@@ -57,5 +57,6 @@ node bench/runner.js --search local --turns 5 --repeats "$N" --tracks all --out 
 
 - [Prompt and design schema](bench/prompt.md)
 - `npm run export-svg -- bench/submissions/sample-swept-needle.json` produces a printable A4 guide.
-- `npm run build` generates `dist/race.html`. Its stored scores are historical. Interactive flights use the current simulator.
+- `node bench/make-showcase.mjs` rescores the reference planes, the calibration search designs, the real-world record designs in [`bench/records`](bench/records/README.md) and the archived model designs with the current simulator into `bench/showcase.json`. Archived designs are flown again for illustration only.
+- `npm run build` generates `dist/race.html` from the showcase (copy it to `docs/app.html` for the site). `node bench/make-pdfs.mjs` regenerates the gallery previews and fold guides, and `node bench/record-race.mjs --track <id> --out docs/<name>.mp4` re-records a race video.
 - `npm run figures` regenerates legacy figures from the archive only.

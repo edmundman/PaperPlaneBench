@@ -3,6 +3,7 @@
 import { airframe, geometry, cross, sub, dot, mul } from "./airframe.js";
 import { replay } from "./sheet.js";
 import { panels } from "./model.js";
+import { influence } from "./vlm.js";
 const rad = Math.PI / 180;
 export const stock = {
   microns: 102,
@@ -14,10 +15,20 @@ export const stock = {
   humidity: 0.45,
 };
 // One calibration for every track. Tracks differ only in paper, payload, launch and ceiling.
-// gain scales the patch lift slope, cd is the parasitic drag coefficient added to laminar skin
-// friction, and shift moves the attached-flow pressure resultant forward as a fraction of mean chord.
-// These are hand-set and have not been fitted to measured flights.
-export const AERO = { gain: 0.85, cd: 0.014, shift: 0.14 };
+// gain scales the attached-flow lift slope, cd is the parasitic drag coefficient added to laminar
+// skin friction, and shift moves the attached pressure resultant forward (fraction of mean chord).
+// Since v4.2 wing lift comes from a per-design vortex lattice (sim/vlm.js), which places it where
+// potential flow puts it, so shift is 0. gain is 1 because measured flat-plate lift slopes at
+// Re ~1e5 match ideal theory at AR 2-3 (Ananda, Sukumar & Selig 2015). See bench/validation.
+export const AERO = { gain: 1, cd: 0.014, shift: 0 };
+// One lattice solve per design geometry; throws of the same plane reuse it.
+const lattices = new WeakMap();
+function lattice(design, b, key) {
+  let byKey = lattices.get(design);
+  if (!byKey) lattices.set(design, (byKey = new Map()));
+  if (!byKey.has(key)) byKey.set(key, influence(b.patches));
+  return byKey.get(key);
+}
 // Smoothstep from 0 at a to 1 at b. Keeps the model continuous in the design parameters.
 const smooth = (x, a, b) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -187,7 +198,27 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
             : (x * x * y) / (2 * C * L);
       return axis === 1 ? y / L : axis === 2 ? (side * x) / L : (x * y) / L;
     });
-  const patch = b.patches.map((p) => {
+  const loads = real && !params.uniformLift
+    ? lattice(design, b, `${cell}|${JSON.stringify(params.payload ?? null)}`)
+    : null;
+  // Body pitch at which the wing's chord line (unshaped) carries no attached lift. Launch attitudes
+  // are measured from here, as a thrower lines the plane up by its wings, not by its keel fold.
+  let zeroLift = 0;
+  if (loads) {
+    // Vertical lift at body pitch a is sum_ij nz_i a_i G_ij (cos a nx_j + sin a nz_j).
+    let sx = 0, sz = 0;
+    loads.wing.forEach((i, k) => {
+      const P = b.patches[i];
+      loads.wing.forEach((j, l) => {
+        const w = P.n[2] * P.a * loads.G[k][l];
+        sx += w * b.patches[j].n[0];
+        sz += w * b.patches[j].n[2];
+      });
+    });
+    if (sz) zeroLift = Math.atan(-sx / sz);
+  }
+  const wingIndex = new Map(loads?.wing.map((i, k) => [i, k]) ?? []);
+  const patch = b.patches.map((p, index) => {
     const sheets = layers(mats, p.r);
     const count = Math.max(1, sheets.length);
     const fiber = sheets.map((m) => (params.grain ? m.across : m.dir));
@@ -199,8 +230,14 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
       pressure: 0,
       wake: 1,
       bluntDrag: 0,
+      // Row of the lattice influence matrix; null on keels, winglets and without a lattice.
+      lattice: wingIndex.has(index) ? loads.G[wingIndex.get(index)] : null,
     };
   });
+  // Scratch for the two-pass flow: per-patch local flow, and the lattice's bound strengths.
+  const local = patch.map(() => ({}));
+  const latticeIndex = patch.map((p, i) => wingIndex.get(i) ?? -1);
+  const bound = new Float64Array(loads?.wing.length ?? 0);
   // Integrate mass and kinetic energy over all layers using material triangles.
   const split = params.legacy
     ? mats
@@ -628,38 +665,61 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
         : 0;
     const arEff = b.ar / (1 - sigma);
     const slope = (2 * Math.PI * arEff) / (arEff + 2);
+    const ground = slope / ((2 * Math.PI * b.ar) / (b.ar + 2)); // lattice slopes are out of ground effect
     const kv = real ? Math.PI * Math.max(0, Math.min(1, 1 - b.ar / 3.5)) : 0;
     const gain = params.gain ?? (real ? AERO.gain : 1),
       cd0 = params.cd ?? (real ? AERO.cd : 0.022),
       shift = params.shift ?? (real ? AERO.shift : 0);
-    for (const p of patch) {
-      const x = p.r[0],
-        y = p.r[1],
-        z = p.r[2] + sum(p.B, q);
+    // Pass 1: local flow angle of every patch, flex included. The lattice couples the wing patches,
+    // so their attached lift needs all the angles first.
+    for (let k = 0; k < patch.length; k++) {
+      const p = patch[k];
+      const z = p.r[2] + sum(p.B, q);
       const nx = p.n[0] - sum(p.X, q) * p.n[2],
         ny = p.n[1] - sum(p.Y, q) * p.n[2],
         nz = p.n[2];
       const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
-      const u = V[0] + W[1] * z - W[2] * y,
-        w = V[1] + W[2] * x - W[0] * z,
-        l = V[2] + W[0] * y - W[1] * x + sum(p.B, v);
+      const plunge = sum(p.B, v);
+      const u = V[0] + W[1] * z - W[2] * p.r[1],
+        w = V[1] + W[2] * p.r[0] - W[0] * z,
+        l = V[2] + W[0] * p.r[1] - W[1] * p.r[0] + plunge;
       const speed = Math.sqrt(u * u + w * w + l * l);
       const s = (u * nx + w * ny + l * nz) / (len * (speed + 1e-9));
-      // Leading-edge bias fades at separation. Lag the circulation, not the damping drag.
       const attached = 1 / (1 + (Math.abs(s) / 0.27) ** 4);
+      // The flex plunge velocity is a fast, local, unsteady angle: it loads its own patch through the
+      // strip slope (as damping) and stays out of the lattice, whose coupling would make it stiff.
+      const sPlunge = (plunge * nz) / (len * (speed + 1e-9));
+      const L = local[k];
+      L.z = z; L.nx = nx; L.ny = ny; L.nz = nz; L.len = len; L.u = u; L.w = w; L.l = l;
+      L.speed = speed; L.s = s; L.attached = attached; L.sPlunge = sPlunge;
+      // Attached circulation follows the flow angle; separated patches shed theirs.
+      if (p.lattice) bound[latticeIndex[k]] = (s - sPlunge) * attached;
+    }
+    for (let k = 0; k < patch.length; k++) {
+      const p = patch[k];
+      const x = p.r[0],
+        y = p.r[1],
+        { z, nx, ny, nz, len, u, w, l, speed, s, attached, sPlunge } = local[k];
       const vortex = real
         ? (kv * Math.abs(s) * Math.sqrt(Math.max(0, 1 - s * s))) /
           (1 + (Math.abs(s) / 0.52) ** 4)
         : 0;
+      // Wing patches take their attached lift from the lattice: their own angle and every other wing
+      // patch's, so a reflexed trailing edge trims the whole wing. The lattice already includes the
+      // wing's own interference, so wake shielding applies only to the separated and vortex parts.
+      let circ = 0;
+      if (p.lattice) for (let j = 0; j < bound.length; j++) circ += p.lattice[j] * bound[j];
       const target =
         -0.6125 *
-        p.wake *
         speed *
         speed *
-        s *
         gain *
-        (1.28 + (slope - 1.28) * attached + vortex) *
-        (1 + ((0.45 * u) / (speed + 1e-9)) * attached * p.fore);
+        (p.lattice
+          ? s * p.wake * (1.28 * (1 - attached) + vortex) + circ * ground + sPlunge * slope * attached
+          : s *
+            p.wake *
+            (1.28 + (slope - 1.28) * attached + vortex) *
+            (1 + ((0.45 * u) / (speed + 1e-9)) * attached * p.fore));
       if (speed < 1e-6) p.pressure = 0;
       else
         p.pressure +=
@@ -712,6 +772,7 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
     clamped,
     mats,
     added,
+    zeroLift,
   };
 }
 

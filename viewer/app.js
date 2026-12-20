@@ -1,6 +1,6 @@
 // PaperPlaneBench Interactive Leaderboard + 3D Plane Inspector + 3D Race Arena
 import currentPrompt from "../bench/prompt.md";
-import resultsData from "../bench/results.json" with { type: "json" };
+import resultsData from "../bench/showcase.json" with { type: "json" };
 import { TRACKS, ALL_TRACKS, judgeSubmission } from "../bench/judge.js";
 import { buildPrintableSvg } from "../bench/export-svg.js";
 import { replay } from "../sim/sheet.js";
@@ -11,7 +11,7 @@ import { field } from "../sim/field.js";
 
 const $ = (id) => document.getElementById(id);
 if (resultsData.simHash && $("simBadge")) {
-  $("simBadge").textContent = `Historical scores · ${resultsData.simHash}`;
+  $("simBadge").textContent = `${resultsData.version} · sim ${resultsData.simHash.slice(0, 12)}`;
 }
 
 const PRESETS = {
@@ -50,8 +50,10 @@ function allRecords() {
   return resultsData.entries || [];
 }
 
+// The arena races the references, search designs and the top archived designs, plus any plane
+// the user pasted or selected, so the field stays readable.
 function flyableRecords() {
-  return [...customRecords, ...allRecords()].filter((e) => e.ok && e.entry);
+  return [...customRecords, ...allRecords().filter((r) => r.inRace || r === selectedRec)].filter((e) => e.ok && e.entry);
 }
 
 function trackVal(rec, key) {
@@ -234,7 +236,11 @@ function renderBoardTable() {
     .map((r, i) => {
       const sel = r === selectedRec ? "sel" : "";
       const ref = r.isReference ? "ref" : "";
-      const mLabel = r.isReference
+      const mLabel = r.provider === "search"
+        ? "SEARCH"
+        : r.provider === "record"
+        ? "RECORD"
+        : r.isReference
         ? "REF"
         : String(r.mode || "").includes("agentic")
           ? "AGENTIC"
@@ -242,7 +248,8 @@ function renderBoardTable() {
             ? (r.mode.includes("vision") ? "ITER+VIS" : "ITER+TEXT")
             : "ZERO-SHOT";
       const pillCls = r.isReference ? "pill" : mLabel === "AGENTIC" ? "pill win" : "pill llm";
-      const tag = `<span class="${pillCls}">${mLabel}</span>`;
+      const tag = `<span class="${pillCls}">${mLabel}</span>` +
+        (r.archived ? ` <span class="pill" title="Pre-v4 design flown again with the current simulator; not a v4 result. Archived score ${r.archivedComposite}" style="background:#f1f5f9;color:#64748b">ARCHIVED</span>` : "");
       const pct = Math.min(100, Math.round(r.compositeScore));
       const dotCol = r.ok && r.entry ? r.entry.color || "#6366f1" : "#ef4444";
       const planeCell = r.ok && r.entry
@@ -322,7 +329,11 @@ $("pv3d").addEventListener("pointerup", () => (pvDrag = null));
 $("insRaceBtn").onclick = () => {
   const targetName = (selectedRec?.specialistPlanes?.[trackId] ?? selectedRec?.entry)?.name;
   showTab("race");
-  const idx = runs.findIndex((r) => r.name === targetName);
+  let idx = runs.findIndex((r) => r.name === targetName);
+  if (idx < 0) {
+    simulate(true); // Bring the selected plane into the field.
+    idx = runs.findIndex((r) => r.name === targetName);
+  }
   if (idx >= 0) {
     focus = idx;
     $("cam").value = "Chase";
