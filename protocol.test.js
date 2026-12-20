@@ -108,7 +108,8 @@ test("paired estimates use complete blocks, retain invalid zeros and exclude inf
   const sessions = [session("text",1,0),session("text",2,20),session("text",3,null),
     session("vision",1,5),session("vision",2,25),session("vision",3,10)];
   const [result] = summarize(sessions);
-  assert.deepEqual(result.conditions.text, { n:2, mean:10, ci95:[0,20], incomplete:1, valid:1, validMean:20 });
-  assert.deepEqual(result.differences["vision minus text"], { n:2, mean:5, ci95:[5,5] });
+  assert.deepEqual(result.conditions.text,
+    { n:2, mean:10, ci95:[0,20], incomplete:1, infrastructureFailures:1, valid:1, validMean:20, truncated:0 });
+  assert.deepEqual(result.differences["vision minus text"], { n:2, mean:5, ci95:[5,5], missingPairs:1 });
   assert.throws(() => summarize([sessions[0], sessions[0]]));
 });

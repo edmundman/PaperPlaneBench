@@ -1,10 +1,31 @@
-// PaperPlaneBench Agentic Tool-Calling Runner (v3.0)
+// PaperPlaneBench Agentic Tool-Calling Runner (v4)
 // Gives OpenAI, Anthropic, and Gemini models a live engineering sandbox with
 // `inspect_geometry`, `simulate_plane`, and `submit_final` tools.
 
-import { inspectGeometry } from "./schema.js";
+import { extractJson, inspectGeometry } from "./schema.js";
 import { judgeSubmission, TRACKS, stockFor } from "./judge.js";
-import { loadSystemPrompt } from "./runner.js";
+import { SAMPLING, apiKeyFor, isTruncated, loadSystemPrompt, postDroppingRejected, postGemini } from "./runner.js";
+
+// Malformed tool arguments are the model's answer, not an infrastructure failure. Keep the raw
+// text as the design so the judge rejects it as invalid JSON.
+export function parseToolArguments(text) {
+  try {
+    const args = JSON.parse(text || "{}");
+    if (args && typeof args === "object") return args;
+  } catch { /* fall through */ }
+  return { design: String(text), malformed: true };
+}
+
+// A plain-text reply ends the session only if it contains a parseable design object.
+export function textSubmission(text) {
+  if (!text) return false;
+  try {
+    const spec = extractJson(text);
+    return ["folds", "actions", "design", "plane", "aircraft"].some((k) => k in spec);
+  } catch {
+    return false;
+  }
+}
 
 const TOOL_SCHEMA = [
   {
@@ -44,13 +65,13 @@ const TOOL_SCHEMA = [
   },
 ];
 
-function executeTool(name, args, tracks, model, bestState) {
+function executeTool(name, args, tracks, model, bestState, advice) {
   const design = args?.design || args;
   if (name === "inspect_geometry") {
     return { done: false, result: inspectGeometry(design, { microns: stockFor(tracks) }) };
   }
   if (name === "simulate_plane") {
-    const res = judgeSubmission(design, { tracks, meta: { model }, quick: true });
+    const res = judgeSubmission(design, { tracks, meta: { model }, quick: true, advice });
     if (res.ok && (!bestState.design || res.compositeScore > bestState.quickScore)) {
       bestState.design = design;
       bestState.quickScore = res.compositeScore;
@@ -73,27 +94,31 @@ function executeTool(name, args, tracks, model, bestState) {
   return { done: false, result: { ok: false, error: `Unknown tool ${name}` } };
 }
 
-async function stepOpenAI({ model, system, messages, baseUrl, apiKey }) {
-  // Use OpenAI Responses API (/v1/responses) which natively supports reasoning models + function tools!
+async function stepOpenAI({ model, system, messages, baseUrl, apiKey, maxOutputTokens }) {
   const tools = TOOL_SCHEMA.map((t) => ({ type: "function", name: t.name, description: t.description, parameters: t.parameters }));
-  const res = await fetch(`${baseUrl.replace(/\/$/, "")}/responses`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, instructions: system, input: messages, tools }),
-  });
-  if (!res.ok) throw new Error(`OpenAI Responses API ${res.status}: ${await res.text()}`);
-  const data = await res.json();
+  const { data, params } = await postDroppingRejected(
+    "OpenAI Responses API",
+    { temperature: SAMPLING.temperature, max_output_tokens: maxOutputTokens },
+    (p) => fetch(`${baseUrl.replace(/\/$/, "")}/responses`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, instructions: system, input: messages, tools, ...p }),
+    }),
+  );
   const output = data.output || [];
   const u = data.usage || {};
   const calls = output
     .filter((o) => o.type === "function_call")
-    .map((o) => ({ id: o.call_id, name: o.name, args: JSON.parse(o.arguments || "{}") }));
+    .map((o) => ({ id: o.call_id, name: o.name, args: parseToolArguments(o.arguments) }));
   const text = output
     .filter((o) => o.type === "message")
     .flatMap((o) => (o.content || []).map((c) => c.text || ""))
     .join("\n");
   return {
-    settings: { model: data.model ?? model, temperature: data.temperature },
+    settings: {
+      model: data.model ?? model, temperature: params.temperature ?? null, maxOutputTokens: params.max_output_tokens ?? null,
+    },
+    stopReason: data.status === "incomplete" ? data.incomplete_details?.reason ?? "incomplete" : data.status ?? null,
     rawAssistantMsg: output, // array of response items to append to input
     text,
     calls,
@@ -105,15 +130,17 @@ async function stepOpenAI({ model, system, messages, baseUrl, apiKey }) {
   };
 }
 
-async function stepAnthropic({ model, system, messages, apiKey }) {
+async function stepAnthropic({ model, system, messages, apiKey, maxOutputTokens }) {
   const tools = TOOL_SCHEMA.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters }));
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model, system, messages, tools, max_tokens: 2048 }),
-  });
-  if (!res.ok) throw new Error(`Anthropic API ${res.status}: ${await res.text()}`);
-  const data = await res.json();
+  const { data, params } = await postDroppingRejected(
+    "Anthropic API",
+    { temperature: SAMPLING.temperature },
+    (p) => fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model, system, messages, tools, max_tokens: maxOutputTokens, ...p }),
+    }),
+  );
   const content = data.content || [];
   const u = data.usage || {};
   const calls = content
@@ -121,7 +148,8 @@ async function stepAnthropic({ model, system, messages, apiKey }) {
     .map((b) => ({ id: b.id, name: b.name, args: b.input || {} }));
   const text = content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
   return {
-    settings: { model: data.model ?? model, max_tokens: 2048 },
+    settings: { model: data.model ?? model, maxOutputTokens, temperature: params.temperature ?? null },
+    stopReason: data.stop_reason ?? null,
     rawAssistantMsg: { role: "assistant", content },
     text,
     calls,
@@ -129,26 +157,13 @@ async function stepAnthropic({ model, system, messages, apiKey }) {
   };
 }
 
-async function stepGemini({ model, system, messages, apiKey }) {
-  const tools = [{ functionDeclarations: TOOL_SCHEMA }];
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const body = {
+async function stepGemini({ model, system, messages, apiKey, maxOutputTokens }) {
+  const { data, generationConfig } = await postGemini({ model, apiKey, body: {
     systemInstruction: { parts: [{ text: system }] },
     contents: messages,
-    tools,
-    generationConfig: {
-      temperature: 0.4,
-      thinkingConfig: { thinkingBudget: 2048 },
-    },
-  };
-  let res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (res.status === 400) {
-    // Fallback if model doesn't accept thinkingConfig
-    delete body.generationConfig.thinkingConfig;
-    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  }
-  if (!res.ok) throw new Error(`Gemini API ${res.status}: ${await res.text()}`);
-  const data = await res.json();
+    tools: [{ functionDeclarations: TOOL_SCHEMA }],
+    generationConfig: { temperature: SAMPLING.temperature, maxOutputTokens, thinkingConfig: { thinkingBudget: 2048 } },
+  } });
   const parts = data.candidates?.[0]?.content?.parts || [];
   const u = data.usageMetadata || {};
   const calls = parts
@@ -156,7 +171,8 @@ async function stepGemini({ model, system, messages, apiKey }) {
     .map((p, i) => ({ id: `gem_${Date.now()}_${i}`, name: p.functionCall.name, args: p.functionCall.args || {} }));
   const text = parts.filter((p) => p.text).map((p) => p.text).join("\n");
   return {
-    settings: { model: data.modelVersion ?? model, ...body.generationConfig },
+    settings: { model: data.modelVersion ?? model, ...generationConfig },
+    stopReason: data.candidates?.[0]?.finishReason ?? null,
     rawAssistantMsg: { role: "model", parts },
     text,
     calls,
@@ -174,23 +190,20 @@ export async function runAgenticEval({
   tracks,
   maxSteps = 12,
   baseUrl = "https://api.openai.com/v1",
+  example = true,
+  advice = true,
+  maxOutputTokens = SAMPLING.maxOutputTokens,
 }) {
   stockFor(tracks);
   if (!Number.isSafeInteger(maxSteps) || maxSteps < 1) throw Error("Invalid tool budget");
   const system =
-    loadSystemPrompt() +
+    loadSystemPrompt({ example }) +
     `\n\n## Agentic Engineering Sandbox\nYou have up to ${maxSteps} tool calls including submission. Calls after submission or the budget are ignored. If you omit submission, the best valid development design is used. Use \`inspect_geometry\` and \`simulate_plane\` to run controlled scientific ablations (sweep wing geometry, keel height/taper, camber, reflex, washout, winglets, elevons), then call \`submit_final\` with your best design!`;
 
   const trackSummary = tracks.map((t) => `- ${TRACKS[t].label}: ${TRACKS[t].brief}`).join("\n");
   const userText = `Design the highest-scoring A4 paper airplane for:\n${trackSummary}\n\nUse your tools to iterate and optimize, then call submit_final.`;
 
-  const apiKey =
-    provider === "anthropic"
-      ? process.env.ANTHROPIC_API_KEY
-      : provider === "gemini"
-        ? process.env.GEMINI_API_KEY
-        : process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error(`Missing API key for ${provider}`);
+  const apiKey = apiKeyFor(provider);
 
   const messages =
     provider === "gemini"
@@ -198,7 +211,8 @@ export async function runAgenticEval({
       : [{ role: "user", content: userText }];
 
   const totals = { inputTokens: 0, outputTokens: 0, reasoningTokens: 0, apiTimeSec: 0, toolCalls: 0 };
-  const bestState = { design: null, quickScore: -1, submitted: null };
+  const bestState = { design: null, quickScore: -1, submitted: null, via: null };
+  let truncatedSteps = 0;
   const history = [], trace = [];
   const failureCounts = {};
   let validSims = 0;
@@ -207,8 +221,13 @@ export async function runAgenticEval({
   for (let step = 1; step <= maxSteps; step++) {
     const t0 = performance.now();
     const handler = { anthropic: stepAnthropic, gemini: stepGemini, openai: stepOpenAI }[provider];
-    const resp = await handler({ model, system, messages, baseUrl, apiKey });
-    trace.push({ assistant: resp.rawAssistantMsg, usage: resp.usage, settings: resp.settings, tools: [] });
+    const resp = await handler({ model, system, messages, baseUrl, apiKey, maxOutputTokens });
+    const truncated = isTruncated(resp.stopReason);
+    if (truncated) truncatedSteps++;
+    trace.push({
+      assistant: resp.rawAssistantMsg, text: resp.text, stopReason: resp.stopReason, truncated,
+      usage: resp.usage, settings: resp.settings, tools: [],
+    });
     const apiSec = +((performance.now() - t0) / 1000).toFixed(2);
     totals.inputTokens += resp.usage.inputTokens;
     totals.outputTokens += resp.usage.outputTokens;
@@ -219,9 +238,10 @@ export async function runAgenticEval({
     else messages.push(resp.rawAssistantMsg);
 
     if (!resp.calls.length) {
-      // Model replied with raw JSON instead of tool call — try to parse it as final submission
-      if (resp.text && resp.text.includes("{")) {
+      // A reply with a parseable design instead of a tool call is a final submission.
+      if (textSubmission(resp.text)) {
         bestState.submitted = resp.text;
+        bestState.via = "raw-text";
         break;
       }
       if (provider === "gemini") {
@@ -239,7 +259,8 @@ export async function runAgenticEval({
     for (const call of resp.calls) {
       if (finished || totals.toolCalls >= maxSteps) break;
       totals.toolCalls++;
-      const out = executeTool(call.name, call.args, tracks, model, bestState);
+      const out = executeTool(call.name, call.args, tracks, model, bestState, advice);
+      if (call.name === "submit_final") bestState.via = "submitted";
       trace.at(-1).tools.push({ name: call.name, args: call.args, result: out.result });
       if (call.name === "simulate_plane") {
         totalSims++;
@@ -285,8 +306,9 @@ export async function runAgenticEval({
     model,
     provider,
     mode: `agentic-${maxSteps}`,
-    system, userText, trace, finalRaw, selection: bestState.submitted != null ? "submitted" : "development",
+    system, userText, trace, finalRaw, selection: bestState.submitted != null ? bestState.via : "development",
     turns: trace.length,
+    truncatedSteps,
     validRate: totalSims ? +((validSims / totalSims) * 100).toFixed(1) : official.ok ? 100 : 0,
     usage: totals,
     failureTaxonomy: failureCounts,

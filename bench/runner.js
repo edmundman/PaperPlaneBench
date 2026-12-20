@@ -9,8 +9,13 @@ import baselines from "../sim/baselines.json" with { type: "json" };
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROMPT_PATH = path.join(__dirname, "prompt.md");
 
-export function loadSystemPrompt() {
-  return fs.readFileSync(PROMPT_PATH, "utf8");
+// The example design is the last section of the prompt. The no-example arm measures copying.
+export function loadSystemPrompt({ example = true } = {}) {
+  const prompt = fs.readFileSync(PROMPT_PATH, "utf8");
+  if (example) return prompt;
+  const cut = prompt.indexOf("## Example JSON");
+  if (cut < 0) throw Error("Prompt has no example section");
+  return prompt.slice(0, cut).trimEnd() + "\n";
 }
 
 export function computeSimHash() {
@@ -21,27 +26,52 @@ export function computeSimHash() {
   return hash.digest("hex");
 }
 
-async function callOpenAI({ model, messages, baseUrl = "https://api.openai.com/v1", apiKey }) {
-  const send = async (withTemp) => {
-    const body = { model, messages, ...(withTemp ? { temperature: 0.4 } : {}) };
-    return fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
+// Every provider gets the same requested temperature and output cap. A parameter the
+// endpoint rejects is dropped and the settings actually sent are recorded per call.
+export const SAMPLING = { temperature: 0.4, maxOutputTokens: 16000 };
+
+export function apiKeyFor(provider) {
+  const name = { anthropic: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", openai: "OPENAI_API_KEY" }[provider];
+  const key = name && process.env[name];
+  if (!key) throw new Error(`Missing API key env var for provider "${provider}"`);
+  return key;
+}
+
+const mentions = (text, key) => (key === "thinkingConfig" ? /thinking/i : new RegExp(key, "i")).test(text);
+
+// Retry a 400 without each optional parameter the error names. Anything else is fatal.
+export async function postDroppingRejected(label, optional, send) {
+  const params = { ...optional };
+  for (;;) {
+    const res = await send(params);
+    if (res.ok) return { data: await res.json(), params };
+    const text = await res.text();
+    const key = res.status === 400 && Object.keys(params).find((k) => mentions(text, k));
+    if (!key) throw new Error(`${label} ${res.status}: ${text}`);
+    delete params[key];
+  }
+}
+
+const TRUNCATED = new Set(["length", "max_tokens", "MAX_TOKENS", "max_output_tokens"]);
+export const isTruncated = (stopReason) => TRUNCATED.has(stopReason);
+
+async function callOpenAI({ model, messages, baseUrl = "https://api.openai.com/v1", apiKey, maxOutputTokens }) {
+  const { data, params } = await postDroppingRejected(
+    "OpenAI API",
+    { temperature: SAMPLING.temperature, max_completion_tokens: maxOutputTokens },
+    (p) => fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify(body),
-    });
-  };
-  let temperature = 0.4;
-  let res = await send(true);
-  if (res.status === 400) {
-    const txt = await res.text();
-    if (/temperature/i.test(txt)) { temperature = null; res = await send(false); }
-    else throw new Error(`OpenAI API 400: ${txt}`);
-  }
-  if (!res.ok) throw new Error(`OpenAI API ${res.status}: ${await res.text()}`);
-  const data = await res.json();
+      body: JSON.stringify({ model, messages, ...p }),
+    }),
+  );
   const u = data.usage || {};
   return {
-    settings: { model: data.model ?? model, temperature, fingerprint: data.system_fingerprint },
+    settings: {
+      model: data.model ?? model, temperature: params.temperature ?? null,
+      maxOutputTokens: params.max_completion_tokens ?? null, fingerprint: data.system_fingerprint,
+    },
+    stopReason: data.choices?.[0]?.finish_reason ?? null,
     text: data.choices?.[0]?.message?.content || "",
     usage: {
       inputTokens: u.prompt_tokens || 0,
@@ -51,7 +81,7 @@ async function callOpenAI({ model, messages, baseUrl = "https://api.openai.com/v
   };
 }
 
-async function callAnthropic({ model, system, messages, apiKey }) {
+async function callAnthropic({ model, system, messages, apiKey, maxOutputTokens }) {
   const formatted = messages.map((m) => {
     if (!m.imageBase64) return { role: m.role, content: m.content };
     return {
@@ -62,18 +92,19 @@ async function callAnthropic({ model, system, messages, apiKey }) {
       ],
     };
   });
-  const send = (withTemp) =>
-    fetch("https://api.anthropic.com/v1/messages", {
+  const { data, params } = await postDroppingRejected(
+    "Anthropic API",
+    { temperature: SAMPLING.temperature },
+    (p) => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model, system, messages: formatted, max_tokens: 2048, ...(withTemp ? { temperature: 0.4 } : {}) }),
-    });
-  let res = await send(false);
-  if (!res.ok) throw new Error(`Anthropic API ${res.status}: ${await res.text()}`);
-  const data = await res.json();
+      body: JSON.stringify({ model, system, messages: formatted, max_tokens: maxOutputTokens, ...p }),
+    }),
+  );
   const u = data.usage || {};
   return {
-    settings: { model: data.model ?? model, max_tokens: 2048, temperature: null },
+    settings: { model: data.model ?? model, maxOutputTokens, temperature: params.temperature ?? null },
+    stopReason: data.stop_reason ?? null,
     text: data.content?.map((c) => c.text || "").join("\n") || "",
     usage: {
       inputTokens: u.input_tokens || 0,
@@ -83,29 +114,35 @@ async function callAnthropic({ model, system, messages, apiKey }) {
   };
 }
 
-async function callGemini({ model, system, messages, apiKey }) {
+// Gemini keeps its default thinking budget unless rejected. The key goes in a header, not the URL.
+export async function postGemini({ model, body, apiKey }) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const { data, params } = await postDroppingRejected("Gemini API", body.generationConfig, (p) =>
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({ ...body, generationConfig: p }),
+    }),
+  );
+  return { data, generationConfig: params };
+}
+
+async function callGemini({ model, system, messages, apiKey, maxOutputTokens }) {
   const contents = messages.map((m) => {
     const parts = [];
     if (m.imageBase64) parts.push({ inlineData: { mimeType: "image/png", data: m.imageBase64 } });
     parts.push({ text: m.content });
     return { role: m.role === "assistant" ? "model" : "user", parts };
   });
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const body = {
+  const { data, generationConfig } = await postGemini({ model, apiKey, body: {
     systemInstruction: { parts: [{ text: system }] },
     contents,
-    generationConfig: { temperature: 0.4, thinkingConfig: { thinkingBudget: 3072 } },
-  };
-  let res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (res.status === 400) {
-    delete body.generationConfig.thinkingConfig;
-    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  }
-  if (!res.ok) throw new Error(`Gemini API ${res.status}: ${await res.text()}`);
-  const data = await res.json();
+    generationConfig: { temperature: SAMPLING.temperature, maxOutputTokens, thinkingConfig: { thinkingBudget: 3072 } },
+  } });
   const u = data.usageMetadata || {};
   return {
-    settings: { model: data.modelVersion ?? model, ...body.generationConfig },
+    settings: { model: data.modelVersion ?? model, ...generationConfig },
+    stopReason: data.candidates?.[0]?.finishReason ?? null,
     text: data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") || "",
     usage: {
       inputTokens: u.promptTokenCount || 0,
@@ -115,9 +152,9 @@ async function callGemini({ model, system, messages, apiKey }) {
   };
 }
 
-async function sendTurn({ provider, model, system, messages, baseUrl, apiKey }) {
-  if (provider === "anthropic") return callAnthropic({ model, system, messages, apiKey });
-  if (provider === "gemini") return callGemini({ model, system, messages, apiKey });
+async function sendTurn({ provider, model, system, messages, baseUrl, apiKey, maxOutputTokens }) {
+  if (provider === "anthropic") return callAnthropic({ model, system, messages, apiKey, maxOutputTokens });
+  if (provider === "gemini") return callGemini({ model, system, messages, apiKey, maxOutputTokens });
   const oaiMsgs = [
     { role: "system", content: system },
     ...messages.map((m) =>
@@ -132,7 +169,7 @@ async function sendTurn({ provider, model, system, messages, baseUrl, apiKey }) 
         : { role: m.role, content: m.content },
     ),
   ];
-  return callOpenAI({ model, messages: oaiMsgs, baseUrl, apiKey });
+  return callOpenAI({ model, messages: oaiMsgs, baseUrl, apiKey, maxOutputTokens });
 }
 
 export async function runIterativeEval({
@@ -143,11 +180,14 @@ export async function runIterativeEval({
   tracks = CORE_TRACKS,
   vision = false,
   independent = false,
+  example = true,
+  advice = true,
+  maxOutputTokens = SAMPLING.maxOutputTokens,
 }) {
   stockFor(tracks);
   if (!Number.isSafeInteger(turns) || turns < 1 || (independent && vision))
     throw Error("Invalid turn count or feedback condition");
-  const system = loadSystemPrompt();
+  const system = loadSystemPrompt({ example });
   const trackSummary = tracks.map((t) => `- ${TRACKS[t].label}: ${TRACKS[t].brief}`).join("\n");
   const messages = [
     {
@@ -156,28 +196,26 @@ export async function runIterativeEval({
     },
   ];
 
-  const apiKey =
-    provider === "anthropic"
-      ? process.env.ANTHROPIC_API_KEY
-      : provider === "gemini"
-        ? process.env.GEMINI_API_KEY
-        : process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error(`Missing API key env var for provider "${provider}"`);
+  const apiKey = apiKeyFor(provider);
 
   let best = null, selectedTurn;
   const initialPrompt = messages[0].content;
   const history = [];
   const failureCounts = {};
-  let validTurns = 0;
+  let validTurns = 0, truncatedTurns = 0;
   const totals = { inputTokens: 0, outputTokens: 0, reasoningTokens: 0, apiTimeSec: 0, simTimeSec: 0 };
 
   for (let turn = 1; turn <= turns; turn++) {
     console.log(`[${model}] Turn ${turn}/${turns}${vision ? " (vision)" : ""}...`);
     const t0 = performance.now();
-    const { text: reply, usage, settings } = await sendTurn({ provider, model, system, messages, baseUrl, apiKey });
+    const { text: reply, usage, settings, stopReason } =
+      await sendTurn({ provider, model, system, messages, baseUrl, apiKey, maxOutputTokens });
+    // A reply cut off by the output cap still scores as given, but is counted apart.
+    const truncated = isTruncated(stopReason);
+    if (truncated) truncatedTurns++;
     const apiSec = +((performance.now() - t0) / 1000).toFixed(2);
     const tSim = performance.now();
-    const res = judgeSubmission(reply, { tracks, meta: { model }, quick: true, keepSamplePath: vision });
+    const res = judgeSubmission(reply, { tracks, meta: { model }, quick: true, keepSamplePath: vision, advice });
     const simSec = +((performance.now() - tSim) / 1000).toFixed(2);
 
     totals.inputTokens += usage.inputTokens;
@@ -193,7 +231,7 @@ export async function runIterativeEval({
     }
 
     history.push({
-      turn, reply, settings, feedback: res.feedback, tracks: res.tracks,
+      turn, reply, settings, stopReason, truncated, feedback: res.feedback, tracks: res.tracks,
       ok: res.ok,
       code: res.code || null,
       compositeScore: res.compositeScore,
@@ -203,7 +241,7 @@ export async function runIterativeEval({
       usage,
     });
     console.log(
-      `  → ${res.ok ? `OK ${res.compositeScore}/100 (${res.entry.name})` : `FAIL ${res.code}`} [${apiSec}s · in:${usage.inputTokens} out:${usage.outputTokens}${usage.reasoningTokens ? ` think:${usage.reasoningTokens}` : ""}]`,
+      `  → ${truncated ? "TRUNCATED " : ""}${res.ok ? `OK ${res.compositeScore}/100 (${res.entry.name})` : `FAIL ${res.code}`} [${apiSec}s · in:${usage.inputTokens} out:${usage.outputTokens}${usage.reasoningTokens ? ` think:${usage.reasoningTokens}` : ""}]`,
     );
 
     if (!best || res.compositeScore > best.compositeScore || (!best.ok && res.ok)) {
@@ -236,6 +274,7 @@ export async function runIterativeEval({
     finalRaw: history[selectedTurn - 1].reply,
     turns,
     validRate: +((validTurns / turns) * 100).toFixed(1),
+    truncatedTurns,
     usage: totals,
     failureTaxonomy: failureCounts,
     history,
@@ -244,11 +283,12 @@ export async function runIterativeEval({
 }
 
 export function evaluateReferences(tracks = ALL_TRACKS) {
+  const microns = stockFor(tracks);
   return baselines.map((entry) => {
     const resTracks = {};
     let sum = 0;
     for (const tid of tracks) {
-      resTracks[tid] = evaluateTrack(entry, tid);
+      resTracks[tid] = evaluateTrack(entry, tid, { microns });
       sum += resTracks[tid].score;
     }
     return {

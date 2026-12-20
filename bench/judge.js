@@ -2,7 +2,8 @@
 // 3 Core Tracks + 4 Challenge Tracks, rich aero diagnostics
 // (CG-area offset, range/peak, lateral drift, ceiling hits, buckling), and failure taxonomy.
 
-import { compileSubmission } from "./schema.js";
+import { compileSubmission, LIMITS } from "./schema.js";
+import { foldAudit } from "../sim/stack.js";
 import { paper, tips } from "../sim/paper.js";
 import { fly } from "../sim/panelFlight.js";
 
@@ -34,6 +35,7 @@ export const TRACKS = {
     id: "wr_distance",
     group: "core",
     label: "World-Record Distance (100 gsm)",
+    stallCheck: false, // 28-34 m/s launches at 34-42 deg always climb far above the 2.8 m threshold
     brief: "Maximize mean distance on stiff 100 gsm A4 at athletic world-record launch speeds (28-34 m/s, 34-42 deg) with wing buckling reported as a diagnostic.",
     metric: "dist",
     unit: "m",
@@ -57,6 +59,7 @@ export const TRACKS = {
     brief: "Maximize mean flight duration (seconds aloft) on 80 gsm A4 pitched steeply upward (14-16 m/s, 68-76 deg).",
     metric: "dur",
     unit: "s",
+    stallCheck: false, // a steep climb is the task
     options: { gain: 0.85, cd: 0.01, shift: 0.14, refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
     flight: { height: 1.8, maxTime: 28, offset: 2.0 },
     throws: [
@@ -222,9 +225,17 @@ export function normalizeScore(val, dartRef, champRef) {
   return Math.max(0, Math.min(100, 20 + frac * 80));
 }
 
-export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = false } = {}) {
+// Perturbed copies must still pass the fold audit at the stock the nominal design was audited on.
+function auditCopy(copy, microns) {
+  if (!copy.actions) return null; // Legacy parametric reference
+  const audit = foldAudit(copy.actions, microns, LIMITS.maxLayers, 4, copy.landscape);
+  return audit.foldable ? null : `Fold audit failed: ${audit.reason || "exceeds stack limits"}`;
+}
+
+export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = false, microns } = {}) {
   const track = TRACKS[trackId];
   if (!track) throw new Error(`Unknown track: ${trackId}`);
+  microns ??= track.options.microns;
 
   const seeds = quick ? [null] : FINAL_SEEDS;
   const throwList = launchGrid(track, quick);
@@ -245,7 +256,7 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
 
   for (const seed of seeds) {
     const copy = seed === null ? entry : perturbEntry(entry, seed);
-    let buildError;
+    let buildError = seed === null ? undefined : auditCopy(copy, microns) ?? undefined;
     for (const th of throwList) {
       // Each launch owns its pressure, deformation, slip and plastic state.
       let sh;
@@ -296,7 +307,7 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
       const dur = end.t;
 
       if (dur < 1.2 && dist < 8) diveCount++;
-      if (peakH > 2.8 && dist < peakH * 2.2 && trackId !== "hang_time") stallCount++;
+      if (track.stallCheck !== false && peakH > 2.8 && dist < peakH * 2.2) stallCount++;
       dists.push(dist);
       effDists.push(effDist);
       durs.push(dur);
@@ -332,10 +343,11 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
   const buckled = maxBendRad > 0.55;
   const failures = [];
   const notes = [];
+  const flown = peaks.length; // Flag rates exclude copies that failed to build
   const failedBuilds = new Set(trials.filter(t => t.error).map(t => t.seed)).size;
   if (failedBuilds) {
     failures.push("PERTURBATION_FAILED");
-    notes.push(`${failedBuilds} perturbed copies could not be built and scored zero.`);
+    notes.push(`${failedBuilds} perturbed copies failed the build or fold audit and scored zero.`);
   }
 
   if (buckled) {
@@ -344,15 +356,15 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
   }
   if (ceilingHits > 0) {
     failures.push("CEILING_HIT");
-    notes.push(`Hit ${track.ceilingM}m ceiling on ${ceilingHits}/${dists.length} throws — reduce reflex/camber or pitch trim.`);
+    notes.push(`Hit ${track.ceilingM}m ceiling on ${ceilingHits}/${flown} throws — reduce reflex/camber or pitch trim.`);
   }
-  if (diveCount > dists.length * 0.3) {
+  if (diveCount > flown * 0.3) {
     failures.push("NOSEDIVE");
-    notes.push(`Short flight (${diveCount}/${dists.length} throws) — CG-area offset is ${staticMarginMm} mm; add +1.5° to +3.5° reflex or move CG slightly aft.`);
+    notes.push(`Short flight (${diveCount}/${flown} throws) — CG-area offset is ${staticMarginMm} mm; add +1.5° to +3.5° reflex or move CG slightly aft.`);
   }
-  if (stallCount > dists.length * 0.3) {
+  if (stallCount > flown * 0.3) {
     failures.push("STALLED");
-    notes.push(`Possible stall (${stallCount}/${dists.length} throws) — CG-area offset is ${staticMarginMm} mm; layer more paper near the nose to move CG forward.`);
+    notes.push(`Possible stall (${stallCount}/${flown} throws) — CG-area offset is ${staticMarginMm} mm; layer more paper near the nose to move CG forward.`);
   }
   if (track.driftPenalty && meanDrift > 1.8) {
     failures.push("HIGH_DRIFT");
@@ -397,11 +409,14 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
   };
 }
 
+// advice=false omits the heuristic design suggestions from the feedback text. Measurements
+// and failure flags stay. Track results always keep their diagnostics for analysis.
 export function judgeSubmission(
   raw,
-  { tracks = CORE_TRACKS, meta = {}, quick = false, keepSamplePath = false } = {},
+  { tracks = CORE_TRACKS, meta = {}, quick = false, keepSamplePath = false, advice = true } = {},
 ) {
-  const compiled = compileSubmission(raw, { ...meta, microns: stockFor(tracks) });
+  const microns = stockFor(tracks);
+  const compiled = compileSubmission(raw, { ...meta, microns });
   if (!compiled.ok) {
     return {
       ok: false,
@@ -418,7 +433,7 @@ export function judgeSubmission(
   const results = {};
   let sum = 0;
   for (const tid of tracks) {
-    results[tid] = evaluateTrack(compiled.entry, tid, { quick, keepSamplePath });
+    results[tid] = evaluateTrack(compiled.entry, tid, { quick, keepSamplePath, microns });
     sum += results[tid].score;
   }
   const compositeScore = +(sum / tracks.length).toFixed(1);
@@ -437,7 +452,8 @@ export function judgeSubmission(
           : `${r.meanDist}m mean (${r.bestDist}m best)`;
     const flags = r.failures.length ? ` [${r.failures.join(",")}]` : "";
     lines.push(
-      `- ${r.label}: ${main} → ${r.score}/100 | CG-area offset ${r.cgAreaOffsetMm}mm · Range/peak=${r.rangeToPeakRatio} · Flex ${r.maxTipMm}mm${flags} | ${r.diagnostics.join(" ")}`,
+      `- ${r.label}: ${main} → ${r.score}/100 | CG-area offset ${r.cgAreaOffsetMm}mm · Range/peak=${r.rangeToPeakRatio} · Flex ${r.maxTipMm}mm${flags}` +
+        (advice ? ` | ${r.diagnostics.join(" ")}` : ""),
     );
   }
 

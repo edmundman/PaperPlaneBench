@@ -20,36 +20,48 @@ export function summarize(runs) {
   for (const run of runs) {
     const { config: c } = run;
     if (!c.group || !c.condition) throw Error("Expected a v4 model session");
-    const key = JSON.stringify([c.group, c.task, c.provider, c.model, c.tracks, c.budget, c.endpointOrigin]);
+    const key = JSON.stringify([c.group, c.task, c.provider, c.model, c.tracks, c.budget, c.endpointOrigin,
+      c.example, c.feedback, c.sampling]);
     if (!groups.has(key)) groups.set(key, new Map());
     const group = groups.get(key);
-    if (!group.has(c.condition)) group.set(c.condition, new Map());
+    if (!group.has(c.condition)) group.set(c.condition, { sessions: new Map(), failures: 0 });
     const arm = group.get(c.condition);
-    if (arm.has(c.replicate)) throw Error("Duplicate session");
     if (!c.incomplete && (run.entries.length !== 1 || !Number.isFinite(run.entries[0].compositeScore)))
       throw Error("Malformed session");
-    arm.set(c.replicate, c.incomplete ? null : run.entries[0]);
+    // An infrastructure failure may be retried. Two scored sessions in one slot are never allowed.
+    if (c.incomplete) {
+      arm.failures++;
+      if (!arm.sessions.has(c.replicate)) arm.sessions.set(c.replicate, null);
+    } else {
+      if (arm.sessions.get(c.replicate)) throw Error("Duplicate session");
+      arm.sessions.set(c.replicate, run.entries[0]);
+    }
   }
   const report = [];
   for (const [key, arms] of groups) {
     const [group, task, provider, model, tracks, budget, endpointOrigin] = JSON.parse(key);
     const conditions = {}, differences = {};
-    for (const [name, sessions] of arms) {
+    for (const [name, { sessions, failures }] of arms) {
       const rows = [...sessions].sort(([a],[b]) => a-b).map(([,row]) => row).filter(Boolean);
       const valid = rows.filter(row => row.ok);
       conditions[name] = {
         ...estimate(rows.map(row => row.compositeScore)),
         incomplete: sessions.size - rows.length,
+        infrastructureFailures: failures,
         valid: valid.length,
         validMean: mean(valid.map(row => row.compositeScore)),
+        truncated: rows.reduce((sum, row) => sum + (row.truncatedTurns ?? row.truncatedSteps ?? 0), 0),
       };
     }
     for (const [a,b] of [["vision","text"],["text","independent"],["vision","independent"]]) {
       if (!arms.has(a) || !arms.has(b)) continue;
-      const paired = [...arms.get(a)].sort(([i],[j]) => i-j)
-        .filter(([i,row]) => row && arms.get(b).get(i))
-        .map(([i,row]) => row.compositeScore - arms.get(b).get(i).compositeScore);
-      differences[a + " minus " + b] = estimate(paired);
+      const A = arms.get(a).sessions, B = arms.get(b).sessions;
+      const blocks = [...new Set([...A.keys(), ...B.keys()])].sort((i, j) => i - j);
+      const complete = blocks.filter(i => A.get(i) && B.get(i));
+      differences[a + " minus " + b] = {
+        ...estimate(complete.map(i => A.get(i).compositeScore - B.get(i).compositeScore)),
+        missingPairs: blocks.length - complete.length,
+      };
     }
     report.push({ group, task, provider, model, tracks, budget, endpointOrigin, conditions, differences });
   }
