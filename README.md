@@ -21,17 +21,17 @@ Replay recomputes scores from stored designs, checks per-launch values and rejec
 
 ## Tasks and tracks
 
-A **generalist** submits one design for the selected tracks. A **specialist** starts an independent session for each track. Report them separately. The scores below use fixed lower and upper anchors in the metric's units. Each anchor corresponds to 20 or 100 points respectively.
+A **generalist** submits one design for the selected tracks. A **specialist** starts an independent session for each track. Report them separately. Scores map each primary metric between two anchors to 20 and 100 points. The lower anchor is the Classic Dart reference. The upper anchor is 1.1 times the best known design, recomputed with `node bench/calibrate.mjs` whenever the simulator changes (see [calibration.json](bench/calibration.json)).
 
 | Track | Conditions | Primary metric | Anchors |
 |---|---|---|---|
-| cruiser | 80 gsm, 10–12 m/s | distance (m) | 13.2, 21.4 |
-| wr_distance | 100 gsm, 28–34 m/s | distance (m) | 18, 84 |
-| hang_time | 80 gsm, 68–76° | time aloft (s) | 2.5, 7.6 |
-| ceiling_cap | contact at 2.8 m ends flight | distance (m) | 10.5, 18.5 |
-| crosswind | ±2.5 m/s | distance less 1.5 times absolute drift, floored at zero (m) | 9, 17.5 |
-| tail_payload | 0.5 g point mass 80 mm aft of sheet centre | distance (m) | 8.5, 17.5 |
-| humid_thin | 60 gsm, 85% relative humidity | distance (m) | 11, 21 |
+| cruiser | 80 gsm, 10–12 m/s | distance (m) | 13.7, 20.5 |
+| wr_distance | 100 gsm, 28–34 m/s | distance (m) | 19.7, 29.5 |
+| hang_time | 80 gsm, 68–76° | time aloft (s) | 2.4, 8.3 |
+| ceiling_cap | 2.8 m ceiling, contact deflects the plane | distance (m) | 12.9, 23.4 |
+| crosswind | ±2.5 m/s | distance less half the absolute drift, floored at zero (m) | 7.6, 15.5 |
+| tail_payload | 0.5 g point mass 80 mm aft of sheet centre | distance (m) | 10.5, 20.9 |
+| humid_thin | 60 gsm, 85% relative humidity | distance (m) | 11.5, 28.1 |
 
 ## Model experiments
 

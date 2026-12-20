@@ -283,12 +283,12 @@ export async function runIterativeEval({
 }
 
 export function evaluateReferences(tracks = ALL_TRACKS) {
-  const microns = stockFor(tracks);
+  stockFor(tracks);
   return baselines.map((entry) => {
     const resTracks = {};
     let sum = 0;
     for (const tid of tracks) {
-      resTracks[tid] = evaluateTrack(entry, tid, { microns });
+      resTracks[tid] = evaluateTrack(entry, tid);
       sum += resTracks[tid].score;
     }
     return {

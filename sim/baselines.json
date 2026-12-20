@@ -269,22 +269,58 @@
     "archetype": "rl-hang"
   },
   {
+    "id": 9000,
     "name": "Classic Dart",
     "model": "Human Baseline",
     "color": "#64748b",
     "landscape": false,
-    "d": [
-      22.5,
-      26,
-      6,
-      6
+    "actions": [
+      {
+        "n": [
+          0.7071067811865475,
+          -0.7071067811865475
+        ],
+        "offset": 0.1050053570062023,
+        "angle": 180
+      },
+      {
+        "n": [
+          -0.7071067811865475,
+          -0.7071067811865475
+        ],
+        "offset": 0.1050053570062023,
+        "angle": 180
+      },
+      {
+        "n": [
+          0.9239030979123287,
+          -0.38262653549904524
+        ],
+        "offset": 0.05682004052160822,
+        "angle": 180
+      },
+      {
+        "n": [
+          -0.9239030979123287,
+          -0.38262653549904524
+        ],
+        "offset": 0.05682004052160822,
+        "angle": 180
+      },
+      {
+        "type": "keel",
+        "height": 0.026,
+        "noseHeight": 0,
+        "angle": 6
+      }
     ],
     "shaping": {
       "camber": 0,
       "reflex": 0,
+      "washout": 0,
       "sealed": false
     },
-    "maxLayers": 6,
+    "maxLayers": 5,
     "keelMm": 26,
     "archetype": "dart"
   }

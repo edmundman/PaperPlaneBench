@@ -13,6 +13,28 @@ export const stock = {
   stiffness: 1,
   humidity: 0.45,
 };
+// One calibration for every track. Tracks differ only in paper, payload, launch and ceiling.
+// gain scales the patch lift slope, cd is the parasitic drag coefficient added to laminar skin
+// friction, and shift moves the attached-flow pressure resultant forward as a fraction of mean chord.
+// These are hand-set and have not been fitted to measured flights.
+export const AERO = { gain: 0.85, cd: 0.014, shift: 0.14 };
+// Smoothstep from 0 at a to 1 at b. Keeps the model continuous in the design parameters.
+const smooth = (x, a, b) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+// Dunavant degree-6 rule in barycentric orbits: exact for the sextic camber-mode integrand,
+// so mirror-image halves that are triangulated differently integrate to the same mass.
+const DUNAVANT6 = [
+  [0.116786275726379, [0.501426509658179, 0.24928674517091, 0.24928674517091]],
+  [0.050844906370207, [0.873821971016996, 0.063089014491502, 0.063089014491502]],
+  [0.082851075618374, [0.053145049844817, 0.310352451033784, 0.636502499121399]],
+].flatMap(([w, [a, b, c]]) => {
+  const perms = a === b || b === c
+    ? [[a, b, c], [b, c, a], [c, a, b]]
+    : [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]];
+  return perms.map((l) => [w, l]);
+});
 const zeros = (n) => Array(n).fill(0);
 const matrix = (n) => Array.from({ length: n }, () => zeros(n));
 const sum = (a, b) => {
@@ -213,24 +235,10 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
           Math.hypot(...cross(sub(tri[1], tri[0]), sub(tri[2], tri[0])))) /
         6;
       if (!mass) continue;
-      // Six-point triangle rule, exact for the quartic kinetic energy integrand.
       if (params.refined) {
-        for (const [r, w] of [
-          [0.445948490915965, 0.223381589678011],
-          [0.091576213509771, 0.109951743655322],
-        ]) {
-          for (const a of tri) {
-            const p = a.map(
-              (x, i) =>
-                x * (1 - 3 * r) + r * (tri[0][i] + tri[1][i] + tri[2][i]),
-            );
-            samples.push({
-              p,
-              mass: mass * 3 * w,
-              B: basis(p),
-              R: [1, p[0], p[1]],
-            });
-          }
+        for (const [w, l] of DUNAVANT6) {
+          const p = [0, 1, 2].map((i) => l[0] * tri[0][i] + l[1] * tri[1][i] + l[2] * tri[2][i]);
+          samples.push({ p, mass: mass * 3 * w, B: basis(p), R: [1, p[0], p[1]] });
         }
         continue;
       }
@@ -398,18 +406,19 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
       if (dist > 0) contact[i] += a * (p.count - 1) * t * 130 * params.friction;
     }
   }
+  // Chordwise position in each spanwise strip, about -1 at the trailing edge and +1 at the
+  // leading edge. The area-weighted spread keeps sliver patches from moving the scale.
   for (const row of strips.values()) {
     const A = row.reduce((s, p) => s + p.a, 0),
-      center = row.reduce((s, p) => s + p.a * p.r[0], 0) / A;
-    const extent = Math.max(
-      0.005,
-      ...row.map((p) => Math.abs(p.r[0] - center)),
-    );
+      center = row.reduce((s, p) => s + p.a * p.r[0], 0) / A,
+      spread = row.reduce((s, p) => s + p.a * (p.r[0] - center) ** 2, 0) / A;
+    const extent = Math.max(0.005, Math.sqrt(3 * spread));
     for (const p of row) p.fore = (p.r[0] - center) / extent;
   }
   // Realistic additions: air added mass, blunt leading-edge thickness drag, leeward wake shielding,
   // plus optional hand-shaping (finger-curved airfoil camber, trailing-edge reflex, and Guinness-legal sealed keel).
   const qCrit = modes.map(() => 0.21);
+  const added = real ? matrix(6) : null;
   const shaping = real && design.shaping ? design.shaping : null;
   if (real) {
     const wEff = Math.min(b.spans[1] / 2, mac, 0.055);
@@ -422,12 +431,14 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
     const sealed = Boolean(shaping?.sealed);
     const halfSpan = Math.max(0.02, (b.spans?.[1] || 0.14) * 0.5);
     for (const p of patch) {
-      // Apply smooth finger-curved airfoil camber, trailing-edge reflex, & spanwise washout twist to outer wing patches.
-      if ((camberRad || reflexRad || washoutRad) && Math.abs(p.n[2]) > 0.5 && Math.abs(p.r[1]) > 0.008) {
+      // Apply smooth finger-curved airfoil camber, trailing-edge reflex, & spanwise washout twist to
+      // wing patches, fading out on steep (keel) faces and near the centreline.
+      const wingWeight = smooth(Math.abs(p.n[2]), 0.4, 0.6) * smooth(Math.abs(p.r[1]), 0.004, 0.012);
+      if ((camberRad || reflexRad || washoutRad) && wingWeight > 0) {
         const tRef = Math.max(0, (-0.25 - p.fore) / 0.75);
         const spanFrac = Math.min(1, Math.abs(p.r[1]) / halfSpan);
         // Positive camber arches mid-chord up; positive reflex curls TE up; positive washout twists wingtips nose-down.
-        const slopeX = camberRad * (p.fore - 0.35) - reflexRad * tRef * tRef - washoutRad * spanFrac;
+        const slopeX = wingWeight * (camberRad * (p.fore - 0.35) - reflexRad * tRef * tRef - washoutRad * spanFrac);
         const nx = p.n[0] + slopeX * p.n[2];
         const len = Math.hypot(nx, p.n[1], p.n[2]);
         p.n = [nx / len, p.n[1] / len, p.n[2] / len];
@@ -440,22 +451,30 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
       // Blunt multi-layer leading edge form drag + unlocked trailing-layer gap drag.
       // A Guinness-legal 30 mm tape strip sealing the keel cuts gap/cavity drag by 45%.
       p.bluntDrag =
-        ((p.fore > 0.35 ? 1.8 * edgeThick : 0) +
+        (1.8 * edgeThick * smooth(p.fore, 0.25, 0.45) +
           0.35 * ((p.count - 1) * t) / Math.max(0.04, mac)) *
         (sealed ? 0.55 : 1);
-      // Wake shielding behind forward keels or thick folded stacks.
+      // Wake shielding behind forward keels or thick folded stacks. Smooth windows and a size
+      // weight (full strength from 1 cm^2) keep slivers and tiny moves from switching it on or off.
       let shield = 0;
       for (const q of patch) {
         if (q === p) continue;
         const dx = q.r[0] - p.r[0];
-        if (dx <= 0.01 || dx > 0.16) continue;
-        if (Math.abs(q.r[1] - p.r[1]) > 0.022) continue;
-        if (Math.abs(q.r[2] - p.r[2]) > 0.025) continue;
-        if (Math.abs(q.n[0]) > 0.25 || q.count >= 4) {
-          shield = Math.max(shield, 0.28 * Math.exp(-dx / 0.1));
-        }
+        const reach = smooth(dx, 0.005, 0.015) * (1 - smooth(dx, 0.14, 0.18));
+        if (!reach) continue;
+        const near = (1 - smooth(Math.abs(q.r[1] - p.r[1]), 0.018, 0.026)) *
+          (1 - smooth(Math.abs(q.r[2] - p.r[2]), 0.02, 0.03));
+        const blocks = Math.max(smooth(Math.abs(q.n[0]), 0.15, 0.35), q.count >= 4 ? 1 : 0);
+        const size = Math.min(1, q.a / 1e-4);
+        shield = Math.max(shield, 0.28 * Math.exp(-dx / 0.1) * reach * near * blocks * size);
       }
       p.wake = 1 - shield;
+    }
+    // Strip-theory added air mass for the rigid body, consistent with the flex modes above:
+    // each patch carries mAddArea * a of air moving with its normal velocity n . (v + w x r).
+    for (const p of patch) {
+      const g = [...p.n, ...cross(p.r, p.n)];
+      outer(added, g, mAddArea * p.a);
     }
     if (sealed) {
       // Sealed center keel locks left/right spine walls together (+45% bend/crease rigidity).
@@ -499,18 +518,16 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
     const r = b.points.reduce((a, r) => (side * r[1] > side * a[1] ? r : a));
     return { r, B: shape(r) };
   });
+  // Implicit midpoint rule: an implicit Euler solve over half the step gives the midpoint
+  // velocity, then q and v are advanced to the end of the step. It is second order and adds no
+  // numerical damping, so flex vibrations do not depend on the step size.
   function step(force, h, grab) {
-    const rhs = M.map((row, i) => sum(row, v) + h * force[i]);
-    const A = M.map((row, i) => row.map((a, j) => a + h * h * K[i][j]));
+    const H = h / 2;
+    const rhs0 = M.map((row, i) => sum(row, v) + H * force[i]);
+    const A0 = M.map((row, i) => row.map((a, j) => a + H * H * K[i][j]));
     const err = q.map((x, i) => x - set[i]);
     for (let i = 0; i < n; i++) {
-      // Jenkins slider at each mode. Its shear spring sticks up to the friction limit.
-      const k = K[i][i],
-        kt = k * 1.5,
-        limit = contact[i];
-      const shear = kt * (q[i] - slip[i]);
-      const f = Math.max(-limit, Math.min(limit, shear));
-      slip[i] = q[i] - f / kt;
+      const k = K[i][i];
       if (real) {
         // Buckling/yield softening (drops to 15% residual stiffness above qCrit) + geometric fold-stop past 0.85 rad.
         const qc = qCrit[i],
@@ -522,33 +539,58 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
         const stopF = Math.sign(q[i]) * 80 * k * overStop * overStop;
         const stopK = 160 * k * overStop;
         const soft = 0.85 * k * (qc * th - err[i]) + stopF;
-        rhs[i] -= h * (sum(K[i], err) + soft + f);
-        A[i][i] +=
-          h * drag[i] +
-          h *
-            h *
-            (0.85 * k * (sech2 - 1) +
-              stopK +
-              (Math.abs(shear) < limit ? kt : 0));
+        rhs0[i] -= H * (sum(K[i], err) + soft);
+        A0[i][i] += H * drag[i] + H * H * (0.85 * k * (sech2 - 1) + stopK);
       } else {
         const cubic = 6 * k * err[i] ** 3;
-        rhs[i] -= h * (sum(K[i], err) + cubic + f);
-        A[i][i] +=
-          h * drag[i] +
-          h * h * (18 * k * err[i] ** 2 + (Math.abs(shear) < limit ? kt : 0));
+        rhs0[i] -= H * (sum(K[i], err) + cubic);
+        A0[i][i] += H * drag[i] + H * H * 18 * k * err[i] ** 2;
       }
     }
     if (grab) {
       const { B, to } = grab,
         kg = 18;
-      outer(A, B, h * h * kg);
+      outer(A0, B, H * H * kg);
       const gap = to - sum(B, q);
-      for (let i = 0; i < n; i++) rhs[i] += h * kg * B[i] * gap;
+      for (let i = 0; i < n; i++) rhs0[i] += H * kg * B[i] * gap;
     }
-    const next = solve(A, rhs);
+    // Jenkins slider at each mode: an interlayer shear spring that sticks up to the friction limit.
+    // Solve it implicitly with an active set, checking stick or slip at the end of the step,
+    // so the result converges as the step shrinks instead of chattering between states.
+    const kt = modes.map((_, i) => K[i][i] * 1.5);
+    const trial = (i, qi) => kt[i] * (qi - slip[i]);
+    const status = (i, qi) => {
+      if (contact[i] <= 0) return null; // No friction: free
+      const f = trial(i, qi);
+      return Math.abs(f) < contact[i] ? 0 : Math.sign(f);
+    };
+    const state = q.map((x, i) => status(i, x));
+    let next;
+    for (let iter = 0; iter < 8; iter++) {
+      const A = A0.map((row) => row.slice()),
+        rhs = rhs0.slice();
+      for (let i = 0; i < n; i++) {
+        if (state[i] === 0) {
+          rhs[i] -= H * trial(i, q[i]);
+          A[i][i] += H * H * kt[i];
+        } else if (state[i]) rhs[i] -= H * state[i] * contact[i];
+      }
+      next = solve(A, rhs);
+      let changed = false;
+      for (let i = 0; i < n; i++) {
+        const want = status(i, q[i] + H * next[i]);
+        if (want !== state[i]) {
+          state[i] = want;
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
+    for (let i = 0; i < n; i++)
+      if (state[i]) slip[i] = q[i] + h * next[i] - (state[i] * contact[i]) / kt[i];
     for (let i = 0; i < n; i++) {
-      v[i] = next[i];
-      q[i] += h * v[i];
+      q[i] += h * next[i];
+      v[i] = 2 * next[i] - v[i];
       if (real) {
         if (Math.abs(q[i]) > 1.1) {
           q[i] = Math.sign(q[i]) * 1.1;
@@ -587,6 +629,9 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
     const arEff = b.ar / (1 - sigma);
     const slope = (2 * Math.PI * arEff) / (arEff + 2);
     const kv = real ? Math.PI * Math.max(0, Math.min(1, 1 - b.ar / 3.5)) : 0;
+    const gain = params.gain ?? (real ? AERO.gain : 1),
+      cd0 = params.cd ?? (real ? AERO.cd : 0.022),
+      shift = params.shift ?? (real ? AERO.shift : 0);
     for (const p of patch) {
       const x = p.r[0],
         y = p.r[1],
@@ -612,7 +657,7 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
         speed *
         speed *
         s *
-        (params.gain ?? 1) *
+        gain *
         (1.28 + (slope - 1.28) * attached + vortex) *
         (1 + ((0.45 * u) / (speed + 1e-9)) * attached * p.fore);
       if (speed < 1e-6) p.pressure = 0;
@@ -621,9 +666,7 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
           (target - p.pressure) *
           (1 - Math.exp((-h * speed) / (0.22 * mac)));
       const re = real ? Math.max(500, (speed * mac) / 1.5e-5) : 1e6;
-      const cdLocal = real
-        ? (params.cd ?? 0.032) + 2.656 / Math.sqrt(re) + p.bluntDrag
-        : (params.cd ?? 0.022);
+      const cdLocal = real ? cd0 + 2.656 / Math.sqrt(re) + p.bluntDrag : cd0;
       const f = (p.pressure * p.a) / len,
         d = -0.6125 * p.wake * p.a * cdLocal * speed;
       const fx = f * nx + d * u,
@@ -635,14 +678,14 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
       T[0] += y * fz - z * fy;
       // Move the pressure resultant only. Apply the same moment to the twist modes.
       const arm =
-        ((params.shift ?? 0) * mac * attached * u) / (speed + 1e-9);
+        (shift * mac * attached * u) / (speed + 1e-9);
       T[1] += z * fx - x * fz - arm * f * nz;
       T[2] += x * fy - y * fx + arm * f * ny;
       for (let i = 0; i < n; i++)
         force[i] += p.B[i] * fz + p.X[i] * arm * f * nz;
     }
     step(force, h, grab);
-    return { F, M: T };
+    return { F, M: T, added };
   }
   return {
     b,
@@ -668,6 +711,7 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
     coords,
     clamped,
     mats,
+    added,
   };
 }
 

@@ -2,12 +2,11 @@
 // 3 Core Tracks + 4 Challenge Tracks, rich aero diagnostics
 // (CG-area offset, range/peak, lateral drift, ceiling hits, buckling), and failure taxonomy.
 
-import { compileSubmission, LIMITS } from "./schema.js";
-import { foldAudit } from "../sim/stack.js";
+import { compileSubmission } from "./schema.js";
 import { paper, tips } from "../sim/paper.js";
 import { fly } from "../sim/panelFlight.js";
 
-export const SIM_VERSION = "paperplanebench-v4.0";
+export const SIM_VERSION = "paperplanebench-v4.1";
 
 export const TRACKS = {
   // --- 3 CORE TRACKS ---
@@ -18,7 +17,7 @@ export const TRACKS = {
     brief: "Maximize mean distance on standard 80 gsm A4 at everyday hand-throw speeds (10-12 m/s, 10-14 deg, light crosswind).",
     metric: "dist",
     unit: "m",
-    options: { gain: 0.85, cd: 0.014, shift: 0.14, refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
+    options: { refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
     flight: { height: 1.6, maxTime: 18, offset: 2.5 },
     throws: [
       { speed: 10.0, angle: 10, wind: -0.4 }, { speed: 10.0, angle: 10, wind: 0.4 },
@@ -28,8 +27,8 @@ export const TRACKS = {
       { speed: 12.0, angle: 10, wind: -0.5 }, { speed: 12.0, angle: 10, wind: 0.5 },
       { speed: 12.0, angle: 14, wind: -0.5 }, { speed: 12.0, angle: 14, wind: 0.5 },
     ],
-    dartRef: 13.2,
-    champRef: 21.4,
+    dartRef: 13.7,
+    champRef: 20.5,
   },
   wr_distance: {
     id: "wr_distance",
@@ -39,7 +38,7 @@ export const TRACKS = {
     brief: "Maximize mean distance on stiff 100 gsm A4 at athletic world-record launch speeds (28-34 m/s, 34-42 deg) with wing buckling reported as a diagnostic.",
     metric: "dist",
     unit: "m",
-    options: { gain: 0.88, cd: 0.008, shift: 0.12, refined: true, realistic: true, gsm: 100, microns: 120, humidity: 0.45 },
+    options: { refined: true, realistic: true, gsm: 100, microns: 120, humidity: 0.45 },
     flight: { height: 1.8, maxTime: 28, offset: 1.0 },
     throws: [
       { speed: 28.0, angle: 34, wind: -0.3 }, { speed: 28.0, angle: 34, wind: 0.3 },
@@ -49,8 +48,8 @@ export const TRACKS = {
       { speed: 34.0, angle: 34, wind: -0.5 }, { speed: 34.0, angle: 34, wind: 0.5 },
       { speed: 34.0, angle: 42, wind: -0.5 }, { speed: 34.0, angle: 42, wind: 0.5 },
     ],
-    dartRef: 18.0,
-    champRef: 84.0,
+    dartRef: 19.7,
+    champRef: 29.5,
   },
   hang_time: {
     id: "hang_time",
@@ -60,7 +59,7 @@ export const TRACKS = {
     metric: "dur",
     unit: "s",
     stallCheck: false, // a steep climb is the task
-    options: { gain: 0.85, cd: 0.01, shift: 0.14, refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
+    options: { refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
     flight: { height: 1.8, maxTime: 28, offset: 2.0 },
     throws: [
       { speed: 14.0, angle: 68, wind: -0.3 }, { speed: 14.0, angle: 68, wind: 0.3 },
@@ -70,8 +69,8 @@ export const TRACKS = {
       { speed: 16.0, angle: 68, wind: -0.5 }, { speed: 16.0, angle: 68, wind: 0.5 },
       { speed: 16.0, angle: 76, wind: -0.5 }, { speed: 16.0, angle: 76, wind: 0.5 },
     ],
-    dartRef: 2.5,
-    champRef: 7.6,
+    dartRef: 2.4,
+    champRef: 8.3,
   },
 
   // --- 4 CHALLENGE TRACKS ---
@@ -79,11 +78,11 @@ export const TRACKS = {
     id: "ceiling_cap",
     group: "challenge",
     label: "Indoor Ceiling Cap (≤ 2.8m)",
-    brief: "Maximize flat glide distance inside a low-ceiling hallway (ceiling at 2.8m — touching the ceiling ends the flight immediately!). Launched at 11-13 m/s, 4-8 deg.",
+    brief: "Maximize flat glide distance inside a low-ceiling hallway (ceiling at 2.8m — the plane bounces off it, losing speed and often stalling). Launched at 11-13 m/s, 4-8 deg.",
     metric: "dist",
     unit: "m",
     ceilingM: 2.8,
-    options: { gain: 0.85, cd: 0.014, shift: 0.14, refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
+    options: { refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
     flight: { height: 1.6, maxTime: 18, offset: 1.5 },
     throws: [
       { speed: 11.0, angle: 4, wind: 0 }, { speed: 11.0, angle: 8, wind: 0 },
@@ -91,18 +90,20 @@ export const TRACKS = {
       { speed: 12.0, angle: 8, wind: -0.2 }, { speed: 12.0, angle: 8, wind: 0.2 },
       { speed: 13.0, angle: 4, wind: 0 }, { speed: 13.0, angle: 8, wind: 0 },
     ],
-    dartRef: 10.5,
-    champRef: 18.5,
+    dartRef: 12.9,
+    champRef: 23.4,
   },
   crosswind: {
     id: "crosswind",
     group: "challenge",
     label: "Crosswind Corridor (2.5 m/s)",
-    brief: "Fly straight downrange in a heavy 2.5 m/s crosswind (12-14 m/s, 10-14 deg). Score penalizes lateral drift: effectiveDist = max(0, x - 1.5 * |y|).",
+    brief: "Fly straight downrange in a heavy 2.5 m/s crosswind (12-14 m/s, 10-14 deg). Score penalizes lateral drift: effectiveDist = max(0, x - 0.5 * |y|).",
     metric: "effectiveDist",
     unit: "m",
-    driftPenalty: 1.5,
-    options: { gain: 0.85, cd: 0.014, shift: 0.14, refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
+    // Any glider drifts with the moving air, about wind speed times flight time. A penalty of 0.5
+    // rewards holding a straight course without making that unavoidable drift outweigh the distance.
+    driftPenalty: 0.5,
+    options: { refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
     flight: { height: 1.6, maxTime: 18, offset: 2.0 },
     throws: [
       { speed: 12.0, angle: 10, wind: -2.5 }, { speed: 12.0, angle: 10, wind: 2.5 },
@@ -110,8 +111,8 @@ export const TRACKS = {
       { speed: 14.0, angle: 10, wind: -2.5 }, { speed: 14.0, angle: 10, wind: 2.5 },
       { speed: 14.0, angle: 14, wind: -2.5 }, { speed: 14.0, angle: 14, wind: 2.5 },
     ],
-    dartRef: 9.0,
-    champRef: 17.5,
+    dartRef: 7.6,
+    champRef: 15.5,
   },
   tail_payload: {
     id: "tail_payload",
@@ -121,7 +122,7 @@ export const TRACKS = {
     metric: "dist",
     unit: "m",
     payload: { massKg: 0.0005, xBodyM: -0.08 }, // -x in body frame is toward tail
-    options: { gain: 0.85, cd: 0.014, shift: 0.14, refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
+    options: { refined: true, realistic: true, gsm: 80, microns: 102, humidity: 0.45 },
     flight: { height: 1.6, maxTime: 18, offset: 2.0 },
     throws: [
       { speed: 11.0, angle: 10, wind: -0.2 }, { speed: 11.0, angle: 10, wind: 0.2 },
@@ -129,8 +130,8 @@ export const TRACKS = {
       { speed: 13.0, angle: 10, wind: -0.2 }, { speed: 13.0, angle: 10, wind: 0.2 },
       { speed: 13.0, angle: 14, wind: -0.2 }, { speed: 13.0, angle: 14, wind: 0.2 },
     ],
-    dartRef: 8.5,
-    champRef: 17.5,
+    dartRef: 10.5,
+    champRef: 20.9,
   },
   humid_thin: {
     id: "humid_thin",
@@ -139,7 +140,7 @@ export const TRACKS = {
     brief: "Fly far at 15-18 m/s (14-20 deg) using floppy 60 gsm paper (76 um) at 85% relative humidity — wide thin wings will buckle unless structurally stiffened!",
     metric: "dist",
     unit: "m",
-    options: { gain: 0.85, cd: 0.014, shift: 0.14, refined: true, realistic: true, gsm: 60, microns: 76, humidity: 0.85 },
+    options: { refined: true, realistic: true, gsm: 60, microns: 76, humidity: 0.85 },
     flight: { height: 1.6, maxTime: 18, offset: 2.0 },
     throws: [
       { speed: 15.0, angle: 14, wind: -0.3 }, { speed: 15.0, angle: 14, wind: 0.3 },
@@ -147,11 +148,12 @@ export const TRACKS = {
       { speed: 18.0, angle: 14, wind: -0.3 }, { speed: 18.0, angle: 14, wind: 0.3 },
       { speed: 18.0, angle: 20, wind: -0.3 }, { speed: 18.0, angle: 20, wind: 0.3 },
     ],
-    dartRef: 11.0,
-    champRef: 21.0,
+    dartRef: 11.5,
+    champRef: 28.1,
   },
 };
 
+// dartRef and champRef are the 20- and 100-point anchors from bench/calibration.json.
 export const CORE_TRACKS = ["cruiser", "wr_distance", "hang_time"];
 export const CHALLENGE_TRACKS = ["ceiling_cap", "crosswind", "tail_payload", "humid_thin"];
 export const ALL_TRACKS = [...CORE_TRACKS, ...CHALLENGE_TRACKS];
@@ -225,17 +227,12 @@ export function normalizeScore(val, dartRef, champRef) {
   return Math.max(0, Math.min(100, 20 + frac * 80));
 }
 
-// Perturbed copies must still pass the fold audit at the stock the nominal design was audited on.
-function auditCopy(copy, microns) {
-  if (!copy.actions) return null; // Legacy parametric reference
-  const audit = foldAudit(copy.actions, microns, LIMITS.maxLayers, 4, copy.landscape);
-  return audit.foldable ? null : `Fold audit failed: ${audit.reason || "exceeds stack limits"}`;
-}
-
-export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = false, microns } = {}) {
+// Perturbed copies model build tolerance of a design that already passed the fold audit. They are
+// not audited again: a sub-millimetre offset can split coincident creases into slivers that break
+// the specification rules without making the copy any harder to fold.
+export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = false } = {}) {
   const track = TRACKS[trackId];
   if (!track) throw new Error(`Unknown track: ${trackId}`);
-  microns ??= track.options.microns;
 
   const seeds = quick ? [null] : FINAL_SEEDS;
   const throwList = launchGrid(track, quick);
@@ -256,7 +253,7 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
 
   for (const seed of seeds) {
     const copy = seed === null ? entry : perturbEntry(entry, seed);
-    let buildError = seed === null ? undefined : auditCopy(copy, microns) ?? undefined;
+    let buildError;
     for (const th of throwList) {
       // Each launch owns its pressure, deformation, slip and plastic state.
       let sh;
@@ -285,7 +282,7 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
       });
 
       const endIdx = path.length - 1;
-      const hitCeiling = Boolean(path[endIdx].ceilingHit);
+      const hitCeiling = path.some(p => p.ceilingHit);
       let peakH = 0;
       let localMaxQ = 0;
       for (let k = 0; k < path.length; k++) {
@@ -347,7 +344,7 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
   const failedBuilds = new Set(trials.filter(t => t.error).map(t => t.seed)).size;
   if (failedBuilds) {
     failures.push("PERTURBATION_FAILED");
-    notes.push(`${failedBuilds} perturbed copies failed the build or fold audit and scored zero.`);
+    notes.push(`${failedBuilds} perturbed copies could not be built and scored zero.`);
   }
 
   if (buckled) {
@@ -366,9 +363,11 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
     failures.push("STALLED");
     notes.push(`Possible stall (${stallCount}/${flown} throws) — CG-area offset is ${staticMarginMm} mm; layer more paper near the nose to move CG forward.`);
   }
-  if (track.driftPenalty && meanDrift > 1.8) {
+  // Flag drift well beyond what the air mass alone carries, i.e. turning downwind.
+  const airDrift = avg(trials.filter(t => !t.error).map(t => Math.abs(t.wind) * t.dur));
+  if (track.driftPenalty && meanDrift > 1.2 * airDrift) {
     failures.push("HIGH_DRIFT");
-    notes.push(`Drifted ${meanDrift.toFixed(1)}m sideways in crosswind — increase keel height or reduce dihedral.`);
+    notes.push(`Drifted ${meanDrift.toFixed(1)}m sideways in crosswind, more than the ${airDrift.toFixed(1)}m the wind alone carries — increase keel height or reduce dihedral.`);
   }
   if (!notes.length) {
     notes.push(
@@ -415,8 +414,7 @@ export function judgeSubmission(
   raw,
   { tracks = CORE_TRACKS, meta = {}, quick = false, keepSamplePath = false, advice = true } = {},
 ) {
-  const microns = stockFor(tracks);
-  const compiled = compileSubmission(raw, { ...meta, microns });
+  const compiled = compileSubmission(raw, { ...meta, microns: stockFor(tracks) });
   if (!compiled.ok) {
     return {
       ok: false,
@@ -433,7 +431,7 @@ export function judgeSubmission(
   const results = {};
   let sum = 0;
   for (const tid of tracks) {
-    results[tid] = evaluateTrack(compiled.entry, tid, { quick, keepSamplePath, microns });
+    results[tid] = evaluateTrack(compiled.entry, tid, { quick, keepSamplePath });
     sum += results[tid].score;
   }
   const compositeScore = +(sum / tracks.length).toFixed(1);

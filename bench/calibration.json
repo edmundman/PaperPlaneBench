@@ -1,0 +1,239 @@
+{
+  "procedure": {
+    "SEARCH_TURNS": 120,
+    "HEADROOM": 1.1,
+    "TOP": 5,
+    "RUNS": [
+      [
+        "local",
+        1
+      ],
+      [
+        "local",
+        2
+      ],
+      [
+        "random",
+        1
+      ]
+    ]
+  },
+  "tracks": {
+    "cruiser": {
+      "unit": "m",
+      "references": {
+        "Apex-100 (RL Distance)": 14.3,
+        "Horizon (RL Cruiser)": 17.9,
+        "Cloud-9 (RL Hang-Time)": 3.7,
+        "Classic Dart": 13.7
+      },
+      "best": {
+        "name": "Horizon (RL Cruiser)",
+        "value": 17.9
+      },
+      "anchors": [
+        13.7,
+        20.5
+      ]
+    },
+    "wr_distance": {
+      "unit": "m",
+      "references": {
+        "Apex-100 (RL Distance)": 18.1,
+        "Horizon (RL Cruiser)": 15.9,
+        "Cloud-9 (RL Hang-Time)": 3.9,
+        "Classic Dart": 19.7
+      },
+      "best": {
+        "name": "local search seed 1",
+        "value": 22.4,
+        "design": {
+          "name": "local-search #116",
+          "landscape": false,
+          "shaping": {
+            "camber": 0.7,
+            "reflex": 0.6,
+            "washout_deg": 2,
+            "sealed": false
+          },
+          "folds": [
+            {
+              "type": "nose_corner",
+              "depth_mm": 111.5,
+              "inset_mm": 0.6,
+              "angle_deg": 180
+            },
+            {
+              "type": "wing_sweep",
+              "tail_x_mm": 72.3,
+              "angle_deg": 180
+            },
+            {
+              "type": "keel",
+              "height_mm": 14.7,
+              "nose_height_mm": 2.6,
+              "dihedral_deg": 3.3
+            },
+            {
+              "type": "winglet",
+              "span_pct": 0.84,
+              "angle_deg": 64.8
+            }
+          ]
+        }
+      },
+      "anchors": [
+        19.7,
+        29.5
+      ]
+    },
+    "hang_time": {
+      "unit": "s",
+      "references": {
+        "Apex-100 (RL Distance)": 3,
+        "Horizon (RL Cruiser)": 3.2,
+        "Cloud-9 (RL Hang-Time)": 7.5,
+        "Classic Dart": 2.4
+      },
+      "best": {
+        "name": "Cloud-9 (RL Hang-Time)",
+        "value": 7.5
+      },
+      "anchors": [
+        2.4,
+        8.3
+      ]
+    },
+    "ceiling_cap": {
+      "unit": "m",
+      "references": {
+        "Apex-100 (RL Distance)": 15,
+        "Horizon (RL Cruiser)": 21.2,
+        "Cloud-9 (RL Hang-Time)": 6.9,
+        "Classic Dart": 12.9
+      },
+      "best": {
+        "name": "Horizon (RL Cruiser)",
+        "value": 21.2
+      },
+      "anchors": [
+        12.9,
+        23.4
+      ]
+    },
+    "crosswind": {
+      "unit": "m",
+      "references": {
+        "Apex-100 (RL Distance)": 10.9,
+        "Horizon (RL Cruiser)": 6.3,
+        "Cloud-9 (RL Hang-Time)": 0,
+        "Classic Dart": 7.6
+      },
+      "best": {
+        "name": "local search seed 2",
+        "value": 14.1,
+        "design": {
+          "name": "local-search #116",
+          "landscape": false,
+          "shaping": {
+            "camber": 1.7,
+            "reflex": 2.6,
+            "washout_deg": -3.6,
+            "sealed": false
+          },
+          "folds": [
+            {
+              "type": "nose_corner",
+              "depth_mm": 106.2,
+              "inset_mm": 3.2,
+              "angle_deg": 180
+            },
+            {
+              "type": "wing_sweep",
+              "tail_x_mm": 74.1,
+              "angle_deg": 180
+            },
+            {
+              "type": "keel",
+              "height_mm": 22.4,
+              "nose_height_mm": 0,
+              "dihedral_deg": -5
+            }
+          ]
+        }
+      },
+      "anchors": [
+        7.6,
+        15.5
+      ]
+    },
+    "tail_payload": {
+      "unit": "m",
+      "references": {
+        "Apex-100 (RL Distance)": 14.4,
+        "Horizon (RL Cruiser)": 4.5,
+        "Cloud-9 (RL Hang-Time)": 3.4,
+        "Classic Dart": 10.5
+      },
+      "best": {
+        "name": "local search seed 1",
+        "value": 19,
+        "design": {
+          "name": "local-search #42",
+          "landscape": false,
+          "shaping": {
+            "camber": 0.4,
+            "reflex": 1,
+            "washout_deg": -1.4,
+            "sealed": false
+          },
+          "folds": [
+            {
+              "type": "nose_corner",
+              "depth_mm": 109.4,
+              "inset_mm": 0,
+              "angle_deg": 180
+            },
+            {
+              "type": "wing_sweep",
+              "tail_x_mm": 84.6,
+              "angle_deg": 180
+            },
+            {
+              "type": "keel",
+              "height_mm": 12,
+              "nose_height_mm": 0,
+              "dihedral_deg": 1.7
+            },
+            {
+              "type": "winglet",
+              "span_pct": 0.85,
+              "angle_deg": 76.3
+            }
+          ]
+        }
+      },
+      "anchors": [
+        10.5,
+        20.9
+      ]
+    },
+    "humid_thin": {
+      "unit": "m",
+      "references": {
+        "Apex-100 (RL Distance)": 25.6,
+        "Horizon (RL Cruiser)": 8.1,
+        "Cloud-9 (RL Hang-Time)": 1.9,
+        "Classic Dart": 11.5
+      },
+      "best": {
+        "name": "Apex-100 (RL Distance)",
+        "value": 25.6
+      },
+      "anchors": [
+        11.5,
+        28.1
+      ]
+    }
+  }
+}

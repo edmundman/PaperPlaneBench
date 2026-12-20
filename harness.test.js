@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { judgeSubmission, evaluateTrack } from "./bench/judge.js";
+import { judgeSubmission, evaluateTrack, TRACKS } from "./bench/judge.js";
+import { paper, AERO } from "./sim/paper.js";
+import { fly } from "./sim/panelFlight.js";
 import { compileSubmission } from "./bench/schema.js";
 import { loadSystemPrompt, runIterativeEval, SAMPLING } from "./bench/runner.js";
 import { main } from "./bench/experiments.mjs";
@@ -120,13 +122,12 @@ test("raw feedback omits heuristic advice but keeps measurements and flags", () 
   assert.ok(raw.feedback.includes("CG-area offset"));
 });
 
-test("perturbed copies that fail the fold audit score zero and are logged", () => {
-  const { entry } = compileSubmission(sample);
-  const thick = evaluateTrack(entry, "ceiling_cap", { microns: 5000 });
-  assert.equal(thick.failedBuilds, 2);
-  assert.ok(thick.failures.includes("PERTURBATION_FAILED"));
-  assert.ok(thick.trials.filter(tr => tr.seed === null).every(tr => !tr.error));
-  assert.equal(evaluateTrack(entry, "ceiling_cap").failedBuilds, 0);
+test("perturbed copies keep flying when coincident creases split into slivers", () => {
+  const horizon = JSON.parse(fs.readFileSync("./sim/baselines.json"))[1];
+  const result = evaluateTrack(horizon, "cruiser");
+  assert.equal(result.failedBuilds, 0);
+  assert.ok(result.trials.every(tr => !tr.error));
+  assert.ok(result.meanDist > 10);
 });
 
 test("stall flags are off where a steep climb is expected", () => {
@@ -148,4 +149,48 @@ test("search baselines and the no-example prompt replay exactly", async t => {
     assert.throws(() => verify(run));
   }
   await assert.rejects(main(["--search", "random", "--provider", "openai", "--out", out]), /Invalid protocol/);
+});
+
+const flight = (design, track, throwSpec, extra = {}) => {
+  const t = TRACKS[track], sheet = paper(design, t.options);
+  return fly(sheet.b, { sheet, dt: 0.001, ceilingM: t.ceilingM, ...t.flight, ...throwSpec, ...extra }).at(-1);
+};
+const { entry: needle } = compileSubmission(sample);
+
+test("tracks share one aerodynamic calibration", () => {
+  for (const t of Object.values(TRACKS)) for (const k of Object.keys(AERO)) assert.ok(!(k in t.options), t.id + " sets " + k);
+});
+
+test("symmetric planes fly mirror-image paths in calm air and mirrored winds", () => {
+  const throwSpec = { speed: 12, angle: 10 };
+  assert.ok(Math.abs(flight(needle, "crosswind", { ...throwSpec, wind: 0 }).pos[1]) < 1e-9);
+  const left = flight(needle, "crosswind", { ...throwSpec, wind: -2.5 }), right = flight(needle, "crosswind", { ...throwSpec, wind: 2.5 });
+  assert.ok(Math.abs(left.pos[1] + right.pos[1]) < 1e-9);
+  assert.ok(Math.abs(left.pos[0] - right.pos[0]) < 1e-9);
+});
+
+test("the 1 ms benchmark step is within 2% of a converged trajectory", () => {
+  const coarse = flight(needle, "cruiser", { speed: 11, angle: 12 }).pos[0];
+  const fine = flight(needle, "cruiser", { speed: 11, angle: 12 }, { dt: 0.000125 }).pos[0];
+  assert.ok(Math.abs(coarse - fine) / fine < 0.02, `${coarse} vs ${fine}`);
+});
+
+test("flight distance changes smoothly with sub-micron fold changes", () => {
+  const horizon = JSON.parse(fs.readFileSync("./sim/baselines.json"))[1];
+  const nudged = nm => ({ ...horizon, actions: horizon.actions.map((a, i) => i === 0 ? { ...a, offset: a.offset + nm * 1e-9 } : a) });
+  const d = nm => flight(nudged(nm), "cruiser", { speed: 11, angle: 12 }).pos[0];
+  assert.ok(Math.abs(d(100) - d(10)) < 0.01);
+});
+
+test("added air mass is symmetric, positive and a sizable fraction of the sheet mass", () => {
+  const sheet = paper(needle, TRACKS.cruiser.options);
+  const A = sheet.added;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) assert.ok(Math.abs(A[i][j] - A[j][i]) < 1e-15);
+  assert.ok(A[2][2] > 0.1 * sheet.b.mass && A[2][2] < sheet.b.mass);
+});
+
+test("judge anchors match the stored calibration", () => {
+  const { tracks } = JSON.parse(fs.readFileSync("./bench/calibration.json"));
+  for (const [id, { anchors }] of Object.entries(tracks))
+    assert.deepEqual([TRACKS[id].dartRef, TRACKS[id].champRef], anchors, id);
 });

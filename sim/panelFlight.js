@@ -55,18 +55,55 @@ export function loads(b, v, w, report = false, model = {}) {
   }
   return { F, M, detail, tip };
 }
+// Steady wind in world axes (forward, right, down). A number is a crosswind toward +y.
+export const windVector = (wind) => (Array.isArray(wind) ? wind : [0, wind, 0]);
+// Gaussian elimination with partial pivoting for the 6x6 rigid-body system.
+function solve6(A, b) {
+  const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let piv = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+    [M[c], M[piv]] = [M[piv], M[c]];
+    for (let r = c + 1; r < n; r++) {
+      const f = M[r][c] / M[c][c];
+      for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  const x = Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) {
+    let v = M[r][n];
+    for (let k = r + 1; k < n; k++) v -= M[r][k] * x[k];
+    x[r] = v / M[r][r];
+  }
+  return x;
+}
 function rate(b, s, wind, model, response) {
   const [x, y, z, u, v, w, a, i, j, k, p, q, r] = s;
   const R = transform([a, i, j, k]),
-    omega = [p, q, r];
-  const {
-    F,
-    M,
-    tip = 0,
-  } = response ?? loads(b, transpose(R, [u, v - wind, w]), omega, false, model);
-  const acc = mul(apply(R, F), 1 / b.mass);
-  acc[2] += 9.81;
-  const spin = apply(b.inv, sub(M, cross(omega, apply(b.I, omega))));
+    omega = [p, q, r],
+    W = windVector(wind);
+  const vr = transpose(R, [u - W[0], v - W[1], w - W[2]]);
+  const { F, M, tip = 0, added } = response ?? loads(b, vr, omega, false, model);
+  let acc, spin;
+  if (added) {
+    // Body-axis equations in the wind frame with the added air mass on the acceleration side only.
+    // The quasi-steady patch loads already carry the steady potential-flow forces and moments,
+    // so the velocity-coupled added-mass terms (Munk moment) are left out to avoid counting them twice.
+    const m = b.mass, gB = transpose(R, [0, 0, 9.81 * m]);
+    const f = sub(add(F, gB), mul(cross(omega, vr), m));
+    const mo = sub(M, cross(omega, apply(b.I, omega)));
+    const sys = added.map((row, r6) => row.map((val, c6) =>
+      val + (r6 < 3 && c6 < 3 ? (r6 === c6 ? m : 0) : r6 >= 3 && c6 >= 3 ? b.I[r6 - 3][c6 - 3] : 0)));
+    const sol = solve6(sys, [...f, ...mo]);
+    const wb = transpose(R, W);
+    // vr changes as dvb/dt + w x wb in body axes, and the world acceleration is R (dvb/dt + w x vb).
+    acc = apply(R, add(sub(sol.slice(0, 3), cross(omega, wb)), cross(omega, add(vr, wb))));
+    spin = sol.slice(3);
+  } else {
+    acc = mul(apply(R, F), 1 / b.mass);
+    acc[2] += 9.81;
+    spin = apply(b.inv, sub(M, cross(omega, apply(b.I, omega))));
+  }
   return {
     tip,
     k: [
@@ -100,10 +137,13 @@ export function fly(
     dt = 0.005,
     maxTime = 10,
     ceilingM = Infinity,
+    restitution = 0.2,
+    friction = 0.3,
     model = {},
     sheet = null,
   } = {},
 ) {
+  const W = windVector(wind);
   const theta = ((angle + offset) * rad) / 2,
     phi = (bank * rad) / 2;
   let s = [
@@ -125,23 +165,29 @@ export function fly(
   for (let i = 0; i * dt <= maxTime; i++) {
     const rot = transform(s.slice(6, 10));
     const flex = sheet?.q.slice();
-    const aero = sheet?.flow(
-      transpose(rot, [s[3], s[4] - wind, s[5]]),
-      s.slice(10, 13),
-      dt,
+    // The sheet advances its flex and pressure state in two half steps, so the midpoint stage
+    // below sees loads evaluated at the midpoint state. That keeps the rigid body second order.
+    const airflow = (state, h) => sheet?.flow(
+      transpose(transform(state.slice(6, 10)), [state[3] - W[0], state[4] - W[1], state[5] - W[2]]),
+      state.slice(10, 13),
+      h,
       false,
       null,
-      -s[2],
+      -state[2],
     );
-    const { k, tip } = rate(b, s, wind, model, aero);
-    let clearance = -s[2], top = -s[2];
+    const aero = airflow(s, dt / 2);
+    let { k, tip } = rate(b, s, wind, model, aero);
+    let clearance = -s[2], top = -s[2], highest = [0, 0, 0];
     if (sheet) {
       for (const { r, B, skin } of sheet.coords) {
         let z = 0;
         for (let j = 0; j < B.length; j++) z += B[j] * flex[j];
         const altitude = -s[2] - dot(rot[2], r) - rot[2][2] * z;
         clearance = Math.min(clearance, altitude - skin);
-        top = Math.max(top, altitude + skin);
+        if (altitude + skin > top) {
+          top = altitude + skin;
+          highest = [r[0], r[1], r[2] + z];
+        }
       }
     } else
       for (const p of b.points) {
@@ -161,11 +207,16 @@ export function fly(
     };
     if (!Number.isFinite(clearance + top)) throw Error("Non-finite trajectory");
     if (top >= ceilingM) {
-      const prev = path.at(-1);
-      const end = prev ? interpolate(prev, point, (ceilingM - prev.top) / (top - prev.top)) : point;
-      end.ceilingHit = true;
-      path.push(end);
-      return path;
+      // Contact with the ceiling: move the sheet back below it and apply an inelastic impulse with
+      // Coulomb friction at the highest point. The flight continues, so the outcome changes
+      // smoothly with how hard the plane strikes rather than ending the flight at first touch.
+      const excess = top - ceilingM;
+      s[2] += excess;
+      point.pos = s.slice(0, 3);
+      point.top = ceilingM;
+      point.clearance = clearance - excess;
+      if (ceilingImpulse(b, s, rot, highest, restitution, friction)) point.ceilingHit = true;
+      ({ k } = rate(b, s, wind, model, aero));
     }
     if (i && clearance <= 0) {
       const prev = path.at(-1);
@@ -180,9 +231,28 @@ export function fly(
     }
     path.push(point);
 
-    s = step(s, rate(b, step(s, k, dt * 0.5), wind, model, aero).k, dt);
+    const mid = step(s, k, dt * 0.5);
+    s = step(s, rate(b, mid, wind, model, airflow(mid, dt / 2)).k, dt);
   }
   throw Error(`No touchdown in ${maxTime} s`);
+}
+// Returns true if the contact point was moving up into the ceiling.
+function ceilingImpulse(b, s, R, rc, e, mu) {
+  const V = s.slice(3, 6), omega = s.slice(10, 13);
+  const vc = add(V, apply(R, cross(omega, rc)));
+  if (vc[2] >= 0) return false; // World z is down: separating or resting.
+  const n = [0, 0, 1], nb = transpose(R, n);
+  const k = 1 / b.mass + dot(nb, cross(apply(b.inv, cross(rc, nb)), rc));
+  const jn = (-(1 + e) * vc[2]) / k;
+  const vt = [vc[0], vc[1], 0], speedT = Math.hypot(...vt);
+  const jt = speedT > 1e-9 ? Math.min(mu * jn, speedT * b.mass) : 0;
+  const J = add(mul(n, jn), speedT > 1e-9 ? mul(vt, -jt / speedT) : [0, 0, 0]);
+  const dV = mul(J, 1 / b.mass), dW = apply(b.inv, cross(rc, transpose(R, J)));
+  for (let i = 0; i < 3; i++) {
+    s[3 + i] += dV[i];
+    s[10 + i] += dW[i];
+  }
+  return true;
 }
 function interpolate(a, b, u) {
   const mix = (x, y) => x + (y - x) * u;

@@ -55,12 +55,15 @@ test("point mass obeys the parallel axis theorem and affects flight", () => {
   assert.ok(Math.abs(distance(aft) - distance(front)) > 0.01);
 });
 
-test("ceiling stops the flight at the highest paper point, in positive altitude", () => {
+test("the ceiling deflects the plane without ending the flight", () => {
   const sheet = paper(entry, TRACKS.ceiling_cap.options);
-  const end = fly(sheet.b, { sheet, angle: 45, speed: 15, ceilingM: 2.8, dt: 0.001 }).at(-1);
-  assert.equal(end.ceilingHit, true);
-  assert.ok(Math.abs(end.top - 2.8) < 1e-10);
-  assert.ok(-end.pos[2] < 2.8 && -end.pos[2] > 2.5);
+  const path = fly(sheet.b, { sheet, angle: 45, speed: 15, ceilingM: 2.8, dt: 0.001 });
+  const first = path.findIndex(p => p.ceilingHit);
+  assert.ok(first > 0 && first < path.length - 50);
+  assert.ok(path.every(p => p.top <= 2.8 + 1e-9));
+  const open = paper(entry, TRACKS.ceiling_cap.options);
+  const free = fly(open.b, { sheet: open, angle: 45, speed: 15, dt: 0.001 });
+  assert.ok(Math.max(...free.map(p => p.top)) > 2.8);
 });
 
 test("offline provider fixture checks selection, independent context, tool budget and replay", async t => {
