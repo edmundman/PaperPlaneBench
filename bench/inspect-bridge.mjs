@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspectGeometry } from "./schema.js";
-import { judgeSubmission, CORE_TRACKS, ALL_TRACKS, TRACKS } from "./judge.js";
+import { judgeSubmission, CORE_TRACKS, ALL_TRACKS, TRACKS, stockFor } from "./judge.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -22,7 +22,7 @@ if (req.cmd === "prompt") {
   const prompt = fs.readFileSync(path.join(__dirname, "prompt.md"), "utf8");
   process.stdout.write(JSON.stringify({ ok: true, prompt, tracks: TRACKS }));
 } else if (req.cmd === "inspect") {
-  const out = inspectGeometry(req.design);
+  const out = inspectGeometry(req.design, { microns: stockFor(req.tracks ?? CORE_TRACKS) });
   process.stdout.write(JSON.stringify(out));
 } else if (req.cmd === "judge") {
   const tracks =

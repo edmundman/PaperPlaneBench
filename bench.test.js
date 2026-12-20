@@ -54,8 +54,8 @@ test("PaperPlaneBench scores all 7 tracks (3 core + 4 challenges) with aero tele
   assert.equal(res.ok, true);
   assert.equal(Object.keys(res.tracks).length, 7);
   assert.ok(res.tracks.cruiser.meanDist > 5);
-  assert.ok(typeof res.tracks.cruiser.staticMarginMm === "number");
-  assert.ok(typeof res.tracks.cruiser.glideRatio === "number");
+  assert.ok(typeof res.tracks.cruiser.cgAreaOffsetMm === "number");
+  assert.ok(typeof res.tracks.cruiser.rangeToPeakRatio === "number");
   assert.ok(res.tracks.tail_payload.massG > res.tracks.cruiser.massG);
   assert.ok(res.tracks.humid_thin.massG < res.tracks.cruiser.massG);
   assert.ok(Array.isArray(res.tracks.cruiser.samplePath));

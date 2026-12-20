@@ -99,6 +99,7 @@ export function fly(
     height = 1.6,
     dt = 0.005,
     maxTime = 10,
+    ceilingM = Infinity,
     model = {},
     sheet = null,
   } = {},
@@ -133,22 +134,21 @@ export function fly(
       -s[2],
     );
     const { k, tip } = rate(b, s, wind, model, aero);
-    let clearance = -s[2];
+    let clearance = -s[2], top = -s[2];
     if (sheet) {
       for (const { r, B, skin } of sheet.coords) {
         let z = 0;
         for (let j = 0; j < B.length; j++) z += B[j] * flex[j];
-        clearance = Math.min(
-          clearance,
-          -s[2] - dot(rot[2], r) - rot[2][2] * z - skin,
-        );
+        const altitude = -s[2] - dot(rot[2], r) - rot[2][2] * z;
+        clearance = Math.min(clearance, altitude - skin);
+        top = Math.max(top, altitude + skin);
       }
     } else
-      for (const p of b.points)
-        clearance = Math.min(
-          clearance,
-          -s[2] - dot(rot[2], p) - rot[2][2] * dz(b.mode, p[1], tip),
-        );
+      for (const p of b.points) {
+        const altitude = -s[2] - dot(rot[2], p) - rot[2][2] * dz(b.mode, p[1], tip);
+        clearance = Math.min(clearance, altitude);
+        top = Math.max(top, altitude);
+      }
     const point = {
       t: i * dt,
       pos: s.slice(0, 3),
@@ -157,7 +157,16 @@ export function fly(
       tip,
       flex,
       clearance,
+      top,
     };
+    if (!Number.isFinite(clearance + top)) throw Error("Non-finite trajectory");
+    if (top >= ceilingM) {
+      const prev = path.at(-1);
+      const end = prev ? interpolate(prev, point, (ceilingM - prev.top) / (top - prev.top)) : point;
+      end.ceilingHit = true;
+      path.push(end);
+      return path;
+    }
     if (i && clearance <= 0) {
       const prev = path.at(-1);
       const end = interpolate(
@@ -173,7 +182,7 @@ export function fly(
 
     s = step(s, rate(b, step(s, k, dt * 0.5), wind, model, aero).k, dt);
   }
-  throw Error("No touchdown in 10 s");
+  throw Error(`No touchdown in ${maxTime} s`);
 }
 function interpolate(a, b, u) {
   const mix = (x, y) => x + (y - x) * u;
@@ -185,6 +194,7 @@ function interpolate(a, b, u) {
     pos: a.pos.map((x, i) => mix(x, b.pos[i])),
     q: mul(q, 1 / Math.hypot(...q)),
     speed: mix(a.speed, b.speed),
+    top: mix(a.top, b.top),
     clearance: mix(a.clearance, b.clearance),
   };
 }

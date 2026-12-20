@@ -100,12 +100,12 @@ function inverse(m) {
 export function geometry(input) {
   // Aircraft axes forward, right, down. The top edge of A4 is forward.
   return input.d
-    ? panels(input.d).map((l) => l.points.map(([x, y, z]) => [-z, x, -y]))
+    ? panels(input.d).map((l) => l.points.map(([x, y, z]) => [0.1485 - z, x, -y]))
     : replay(input.actions, input.landscape)
         .at(-1)
         .map((f) => f.map(([x, y, z]) => [-y, x, -z]));
 }
-export function frameFrom(polys, cell = 0.05, gsm = 80) {
+export function frameFrom(polys, cell = 0.05, gsm = 80, payload) {
   const rhoS = gsm / 1000;
   const samples = [];
   for (const poly of polys)
@@ -123,6 +123,17 @@ export function frameFrom(polys, cell = 0.05, gsm = 80) {
   }
   if (Math.abs(mass - 0.06237 * rhoS) > 1e-8 * (gsm / 80))
     throw Error("A4 mass mismatch");
+  // Point mass on the folded sheet's longitudinal axis, from the sheet origin.
+  // Include it before computing the inertia tensor and centring aerodynamic patches.
+  if (payload) {
+    const { xBodyM, massKg } = payload;
+    if (!Number.isFinite(xBodyM) || !Number.isFinite(massKg) || massKg <= 0)
+      throw new RangeError("Invalid payload");
+    const point = [xBodyM, 0, 0];
+    samples.push([point, massKg]);
+    cg = add(cg, mul(point, massKg));
+    mass += massKg;
+  }
   cg = mul(cg, 1 / mass);
   const I = [zero(), zero(), zero()];
   for (const [p, m] of samples) {
@@ -208,5 +219,5 @@ export function frameFrom(polys, cell = 0.05, gsm = 80) {
     points,
   };
 }
-export const airframe = (input, cell, gsm = 80) =>
-  frameFrom(geometry(input), cell, gsm);
+export const airframe = (input, cell, gsm = 80, payload) =>
+  frameFrom(geometry(input), cell, gsm, payload);

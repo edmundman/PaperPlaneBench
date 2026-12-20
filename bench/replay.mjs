@@ -1,0 +1,76 @@
+// Recompute a saved v4 session without any network requests.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { manifest } from "./experiments.mjs";
+import { judgeSubmission } from "./judge.js";
+import { evaluateReferences } from "./runner.js";
+
+export function verify(run) {
+  const local = manifest();
+  for (const key of ["version", "simHash", "hashes", "prompt", "tracks", "seeds"])
+    assert.deepEqual(run[key], local[key], key + " differs from installed protocol");
+  if (JSON.stringify(run.runtime) !== JSON.stringify(local.runtime))
+    console.warn("Different runtime, comparing outputs exactly", run.runtime, local.runtime);
+  assert.ok(!run.config.incomplete && run.entries.length, "Incomplete session");
+  const tracks = run.config.tracks;
+  let refs;
+  for (const row of run.entries) {
+    const meta = { model: row.model };
+    if (row.isReference) {
+      refs ??= evaluateReferences(tracks);
+      // Historical reference IDs are not unique. Match against the frozen design name.
+      const matches = refs.filter(r => r.entry.name === row.entry.name);
+      assert.equal(matches.length, 1, "Unknown or ambiguous reference design");
+      assert.deepEqual(row, JSON.parse(JSON.stringify(matches[0])), row.entry.name + " differs");
+      continue;
+    }
+    if (row.selectedTurn) {
+      assert.equal(row.history.length, run.config.budget.turns);
+      let best;
+      for (const turn of row.history) {
+        const dev = judgeSubmission(turn.reply, { tracks, meta, quick: true, keepSamplePath: run.config.condition === "vision" });
+        assert.deepEqual(turn.tracks, JSON.parse(JSON.stringify(dev.tracks)));
+        if (run.config.condition === "vision" && turn.ok && turn.turn < row.history.length)
+          assert.ok(turn.imageBase64?.startsWith("iVBOR"), "Missing PNG feedback");
+        assert.equal(turn.feedback, dev.feedback);
+        assert.equal(turn.compositeScore, dev.compositeScore);
+        assert.equal(turn.ok, dev.ok);
+        if (!best || turn.compositeScore > best.compositeScore || (!best.ok && turn.ok)) best = turn;
+      }
+      assert.equal(best.turn, row.selectedTurn);
+      assert.equal(best.reply, row.finalRaw);
+    }
+    if (row.trace) {
+      const calls = row.trace.flatMap(step => step.tools);
+      assert.equal(calls.length, row.usage.toolCalls);
+      assert.ok(calls.length <= run.config.budget.tools);
+      let best = null, score = -1;
+      for (const call of calls) {
+        const design = call.args?.design || call.args;
+        if (call.name === "submit_final") assert.deepEqual(row.finalRaw, design);
+        if (call.name !== "simulate_plane") continue;
+        const dev = judgeSubmission(design, { tracks, meta, quick: true });
+        assert.equal(dev.feedback, call.result.feedback);
+        if (dev.ok && dev.compositeScore > score) { best = design; score = dev.compositeScore; }
+      }
+      if (row.selection === "development") assert.deepEqual(row.finalRaw, best);
+    }
+    if (row.code === "NO_SUBMISSION") {
+      assert.equal(row.finalRaw, null);
+      assert.equal(row.compositeScore, 0);
+      continue;
+    }
+    const result = judgeSubmission(row.finalRaw, { tracks, meta });
+    for (const [key, value] of Object.entries(JSON.parse(JSON.stringify(result))))
+      assert.deepEqual(row[key], value, row.model + " differs on " + key);
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (!process.argv[2]) throw Error("Pass one or more saved run JSON files");
+  for (const file of process.argv.slice(2)) {
+    verify(JSON.parse(fs.readFileSync(file)));
+    console.log("Verified", file);
+  }
+}

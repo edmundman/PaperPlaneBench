@@ -5,6 +5,7 @@ const js = (
   await build({
     entryPoints: ["viewer/app.js"],
     bundle: true,
+    loader: { ".md": "text" },
     write: false,
     minify: true,
   })

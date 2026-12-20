@@ -1,11 +1,12 @@
 # UK AISI `inspect_ai` Integration for PaperPlaneBench
 
+This adapter uses the v4 judge but has a separate message budget and final-answer policy. Report it separately from the Node matrix.
 Run **PaperPlaneBench** directly inside [Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) using the exact same deterministic Node origami validator and realistic flexible-paper flight simulator (`bench/inspect-bridge.mjs`).
 
 ## Install
 ```bash
 pip install inspect-ai
-npm install
+npm ci
 ```
 
 ## Run Evaluations

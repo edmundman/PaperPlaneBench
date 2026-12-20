@@ -119,6 +119,9 @@ export function compileSubmission(raw, meta = {}) {
   let elevonReflexBoost = 0;
 
   const pushAndApply = (act) => {
+    if (actions.length >= LIMITS.maxFolds) throw Error("TOO_MANY_FOLDS:Maximum 12 expanded folds");
+    if (act.type !== "keel" && (act.angle === 0 || Math.abs(act.angle) > 180))
+      throw Error("INVALID_ANGLE:Use a nonzero angle within [-180, 180]");
     actions.push(act);
     liveSheet = fold(liveSheet, act, 1);
   };
@@ -131,7 +134,7 @@ export function compileSubmission(raw, meta = {}) {
       const scope = f.scope === "wings_only" ? "wings_only" : undefined;
 
       if (f.type === "keel") {
-        keelCount++;
+        if (++keelCount > 1) throw Error("MULTIPLE_KEELS:Use exactly one keel");
         const hMm = num(f.height_mm ?? (f.height != null ? f.height * 1000 : NaN), `folds[${i}].height_mm`);
         const nMm = f.nose_height_mm != null
           ? num(f.nose_height_mm, `folds[${i}].nose_height_mm`)
@@ -246,7 +249,7 @@ export function compileSubmission(raw, meta = {}) {
     return { ok: false, code, error: `Origami geometry failed: ${msg}` };
   }
 
-  const audit = foldAudit(actions, 102, LIMITS.maxLayers, 4, landscape);
+  const audit = foldAudit(actions, meta.microns ?? 102, LIMITS.maxLayers, 4, landscape);
   const entry = {
     id: meta.id || (Math.abs(hashString(name + JSON.stringify(actions))) % 900000) + 10000,
     name,
@@ -277,8 +280,8 @@ export function compileSubmission(raw, meta = {}) {
  * Geometry inspector tool for Agentic LLMs: returns exact current bounds, wingspan,
  * chord, area, aspect ratio, mass, and static margin without spending a flight sim.
  */
-export function inspectGeometry(raw) {
-  const compiled = compileSubmission(raw);
+export function inspectGeometry(raw, meta = {}) {
+  const compiled = compileSubmission(raw, meta);
   if (!compiled.ok) return { ok: false, code: compiled.code, error: compiled.error };
   const b = airframe(compiled.entry);
   const bounds = sheetBounds(compiled.sheet);
@@ -301,7 +304,7 @@ export function inspectGeometry(raw) {
     lengthMm: +(b.spans[0] * 1000).toFixed(0),
     areaCm2: +(b.area * 1e4).toFixed(0),
     aspectRatio: +b.ar.toFixed(2),
-    staticMarginMm,
+    cgAreaOffsetMm: staticMarginMm,
   };
 }
 

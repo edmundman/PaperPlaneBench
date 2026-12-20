@@ -1,6 +1,6 @@
 // CLI wrapper: `node bench/cli-judge.js path/to/plane.json [--track all|core|cruiser|ceiling_cap|...]`
 import fs from "node:fs";
-import { judgeSubmission, CORE_TRACKS, ALL_TRACKS, TRACKS } from "./judge.js";
+import { judgeSubmission, CORE_TRACKS, ALL_TRACKS } from "./judge.js";
 
 const file = process.argv[2];
 if (!file) {
@@ -10,7 +10,7 @@ if (!file) {
 const trackIdx = process.argv.indexOf("--track");
 const arg = trackIdx > 0 && process.argv[trackIdx + 1] ? process.argv[trackIdx + 1] : "all";
 const tracks =
-  arg === "all" ? ALL_TRACKS : arg === "core" ? CORE_TRACKS : arg.split(",").filter((t) => TRACKS[t]);
+  arg === "all" ? ALL_TRACKS : arg === "core" ? CORE_TRACKS : arg.split(",");
 
 const raw = fs.readFileSync(file, "utf8");
 const res = judgeSubmission(raw, { tracks });

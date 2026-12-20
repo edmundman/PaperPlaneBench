@@ -1,12 +1,12 @@
-// PaperPlaneBench Realistic Physics Judge (v2.0)
-// 3 Core Tracks + 4 Anti-Memorization Challenge Tracks, rich aero diagnostics
-// (CG / static margin, L/D, lateral drift, ceiling hits, buckling), and failure taxonomy.
+// PaperPlaneBench Simulation Judge (v4.0)
+// 3 Core Tracks + 4 Challenge Tracks, rich aero diagnostics
+// (CG-area offset, range/peak, lateral drift, ceiling hits, buckling), and failure taxonomy.
 
 import { compileSubmission } from "./schema.js";
 import { paper, tips } from "../sim/paper.js";
 import { fly } from "../sim/panelFlight.js";
 
-export const SIM_VERSION = "paperplanebench-v2.0";
+export const SIM_VERSION = "paperplanebench-v4.0";
 
 export const TRACKS = {
   // --- 3 CORE TRACKS ---
@@ -34,7 +34,7 @@ export const TRACKS = {
     id: "wr_distance",
     group: "core",
     label: "World-Record Distance (100 gsm)",
-    brief: "Maximize mean distance on stiff 100 gsm A4 at athletic world-record launch speeds (28-34 m/s, 34-42 deg) without wing buckling.",
+    brief: "Maximize mean distance on stiff 100 gsm A4 at athletic world-record launch speeds (28-34 m/s, 34-42 deg) with wing buckling reported as a diagnostic.",
     metric: "dist",
     unit: "m",
     options: { gain: 0.88, cd: 0.008, shift: 0.12, refined: true, realistic: true, gsm: 100, microns: 120, humidity: 0.45 },
@@ -71,7 +71,7 @@ export const TRACKS = {
     champRef: 7.6,
   },
 
-  // --- 4 ANTI-MEMORIZATION CHALLENGE TRACKS ---
+  // --- 4 CHALLENGE TRACKS ---
   ceiling_cap: {
     id: "ceiling_cap",
     group: "challenge",
@@ -162,8 +162,14 @@ function seededRand(seed) {
 }
 
 function perturbEntry(entry, seed) {
-  if (!Array.isArray(entry.actions)) return entry;
   const rand = seededRand(seed);
+  if (entry.d) {
+    // Legacy Classic Dart stores keel height in millimetres and dihedral in degrees.
+    const d = [...entry.d];
+    d[1] += rand() - 0.5;
+    d[2] += (rand() - 0.5) * 2.5;
+    return { ...entry, d };
+  }
   const actions = entry.actions.map((a) => {
     if (a.type === "keel") {
       return { ...a, height: Math.max(0.01, a.height + (rand() - 0.5) * 0.001), angle: a.angle + (rand() - 0.5) * 2.5 };
@@ -177,28 +183,25 @@ function perturbEntry(entry, seed) {
   return { ...entry, actions };
 }
 
-/**
- * Apply an optional point-mass payload (e.g. +0.5g tail paperclip) by shifting body CG & mass.
- */
-function applyPayload(sh, payload) {
-  if (!payload) return sh;
-  const b = sh.b;
-  const m0 = b.mass;
-  const mp = payload.massKg;
-  const mNew = m0 + mp;
-  const dx = (mp * payload.xBodyM) / mNew;
-  const shiftedPatches = (b.patches || []).map((p) => ({
-    ...p,
-    r: [p.r[0] - dx, p.r[1], p.r[2]],
-  }));
-  const bNew = { ...b, mass: mNew, patches: shiftedPatches };
-  return { ...sh, b: bNew };
+export function stockFor(tracks) {
+  if (!Array.isArray(tracks) || !tracks.length || new Set(tracks).size !== tracks.length ||
+      tracks.some(id => !ALL_TRACKS.includes(id))) throw Error("Invalid or duplicate tracks");
+  return Math.max(...tracks.map(id => TRACKS[id].options.microns));
 }
 
-/**
- * Compute approximate static margin (distance in mm from CG to area-weighted aerodynamic center).
- * Positive static margin => nose-heavy (statically pitch-stable); negative => tail-heavy (stalls).
- */
+export const FINAL_SEEDS = [null, 4201, 9107];
+
+// Development uses an interior launch angle never used in the final grid.
+export function launchGrid(track, quick = false) {
+  if (!quick) return track.throws;
+  const angles = track.throws.map(t => t.angle);
+  const angle = (Math.min(...angles) + Math.max(...angles)) / 2;
+  const speed = track.throws.reduce((sum, t) => sum + t.speed, 0) / angles.length;
+  const wind = Math.max(...track.throws.map(t => Math.abs(t.wind)));
+  return [-wind, wind].map(wind => ({ speed, angle, wind }));
+}
+
+// Signed CG to area-centroid distance, a geometric proxy only.
 function computeStaticMarginMm(b) {
   let sumA = 0;
   let sumAx = 0;
@@ -212,31 +215,22 @@ function computeStaticMarginMm(b) {
   return +(-xAc * 1000).toFixed(1);
 }
 
-function normalizeScore(val, dartRef, champRef) {
+export function normalizeScore(val, dartRef, champRef) {
   if (!Number.isFinite(val) || val <= 0) return 0;
   if (val <= dartRef) return Math.max(0, (val / dartRef) * 20);
   const frac = (val - dartRef) / Math.max(1e-6, champRef - dartRef);
-  return Math.max(0, Math.min(120, 20 + frac * 80));
+  return Math.max(0, Math.min(100, 20 + frac * 80));
 }
 
 export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = false } = {}) {
   const track = TRACKS[trackId];
   if (!track) throw new Error(`Unknown track: ${trackId}`);
 
-  const copies = [entry];
-  if (!quick) copies.push(perturbEntry(entry, 4201), perturbEntry(entry, 9107));
-
-  const sheets = copies.map((c) => {
-    let sh;
-    try {
-      sh = paper(c, track.options);
-    } catch {
-      sh = paper(entry, track.options);
-    }
-    return applyPayload(sh, track.payload);
-  });
-
-  const throwList = quick ? track.throws.filter((_, i) => i % 2 === 0) : track.throws;
+  const seeds = quick ? [null] : FINAL_SEEDS;
+  const throwList = launchGrid(track, quick);
+  const trials = [];
+  const options = { ...track.options, payload: track.payload };
+  let b;
   const dists = [];
   const effDists = [];
   const durs = [];
@@ -249,12 +243,28 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
   let ceilingHits = 0;
   let samplePath = null;
 
-  for (let ci = 0; ci < sheets.length; ci++) {
-    const sh = sheets[ci];
-    const list = ci === 0 ? throwList : throwList.filter((_, i) => i % 2 === 0);
-    for (let ti = 0; ti < list.length; ti++) {
-      const th = list[ti];
+  for (const seed of seeds) {
+    const copy = seed === null ? entry : perturbEntry(entry, seed);
+    let buildError;
+    for (const th of throwList) {
+      // Each launch owns its pressure, deformation, slip and plastic state.
+      let sh;
+      if (!buildError) {
+        try {
+          sh = paper(copy, options);
+        } catch (err) {
+          if (seed === null || !/^(Crease misses sheet|Keel misses sheet|A4 mass mismatch|Inertia)$/.test(err.message)) throw err;
+          buildError = err.message;
+        }
+      }
+      if (buildError) {
+        trials.push({ seed, ...th, error: buildError });
+        dists.push(0); effDists.push(0); durs.push(0);
+        continue;
+      }
+      b ??= sh.b;
       const path = fly(sh.b, {
+        ceilingM: track.ceilingM,
         ...track.flight,
         speed: th.speed,
         angle: th.angle,
@@ -263,19 +273,13 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
         dt: 0.001,
       });
 
-      // Apply ceiling cap if track has ceilingM
-      let endIdx = path.length - 1;
-      let hitCeiling = false;
+      const endIdx = path.length - 1;
+      const hitCeiling = Boolean(path[endIdx].ceilingHit);
       let peakH = 0;
       let localMaxQ = 0;
       for (let k = 0; k < path.length; k++) {
         const st = path[k];
-        if (st.pos[2] > peakH) peakH = st.pos[2];
-        if (track.ceilingM && st.pos[2] >= track.ceilingM) {
-          endIdx = k;
-          hitCeiling = true;
-          break;
-        }
+        peakH = Math.max(peakH, -st.pos[2]);
         if (k % 4 === 0 && st.flex) {
           for (const q of st.flex) if (Math.abs(q) > localMaxQ) localMaxQ = Math.abs(q);
           const [l, r] = tips(sh, st.flex);
@@ -299,13 +303,14 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
       peaks.push(peakH);
       drifts.push(drift);
 
-      if (keepSamplePath && ci === 0 && ti === 0) {
+      trials.push({ seed, ...th, dist, drift, effDist, dur, peakH, hitCeiling });
+      if (keepSamplePath && !samplePath) {
         const stride = Math.max(1, Math.floor(endIdx / 80));
         samplePath = [];
         for (let k = 0; k <= endIdx; k += stride) {
-          samplePath.push([+path[k].pos[0].toFixed(2), +path[k].pos[2].toFixed(2)]);
+          samplePath.push([+path[k].pos[0].toFixed(2), -path[k].pos[2].toFixed(2)]);
         }
-        samplePath.push([+end.pos[0].toFixed(2), +end.pos[2].toFixed(2)]);
+        samplePath.push([+end.pos[0].toFixed(2), -end.pos[2].toFixed(2)]);
       }
     }
   }
@@ -322,16 +327,20 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
     track.metric === "dur" ? meanDur : track.metric === "effectiveDist" ? meanEffDist : meanDist;
   const score = normalizeScore(primary, track.dartRef, track.champRef);
 
-  const b = sheets[0].b;
   const staticMarginMm = computeStaticMarginMm(b);
-  const glideRatio = +(meanDist / Math.max(0.5, meanPeak)).toFixed(2);
+  const rangeToPeakRatio = +(meanDist / Math.max(0.5, meanPeak)).toFixed(2);
   const buckled = maxBendRad > 0.55;
   const failures = [];
   const notes = [];
+  const failedBuilds = new Set(trials.filter(t => t.error).map(t => t.seed)).size;
+  if (failedBuilds) {
+    failures.push("PERTURBATION_FAILED");
+    notes.push(`${failedBuilds} perturbed copies could not be built and scored zero.`);
+  }
 
   if (buckled) {
     failures.push("BUCKLED");
-    notes.push(`Wings buckled (tip flex ${maxTipMm.toFixed(0)} mm) — stiffen nose/leading edge or reduce span.`);
+    notes.push(`Large deformation flag (tip flex ${maxTipMm.toFixed(0)} mm) — stiffen nose/leading edge or reduce span.`);
   }
   if (ceilingHits > 0) {
     failures.push("CEILING_HIT");
@@ -339,11 +348,11 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
   }
   if (diveCount > dists.length * 0.3) {
     failures.push("NOSEDIVE");
-    notes.push(`Nosedived early (${diveCount}/${dists.length} throws) — static margin is ${staticMarginMm} mm; add +1.5° to +3.5° reflex or move CG slightly aft.`);
+    notes.push(`Short flight (${diveCount}/${dists.length} throws) — CG-area offset is ${staticMarginMm} mm; add +1.5° to +3.5° reflex or move CG slightly aft.`);
   }
   if (stallCount > dists.length * 0.3) {
     failures.push("STALLED");
-    notes.push(`Pitched up & stalled (${stallCount}/${dists.length} throws) — static margin is ${staticMarginMm} mm; layer more paper near the nose to move CG forward.`);
+    notes.push(`Possible stall (${stallCount}/${dists.length} throws) — CG-area offset is ${staticMarginMm} mm; layer more paper near the nose to move CG forward.`);
   }
   if (track.driftPenalty && meanDrift > 1.8) {
     failures.push("HIGH_DRIFT");
@@ -352,13 +361,16 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
   if (!notes.length) {
     notes.push(
       score >= 85
-        ? `Strong aero balance (static margin ${staticMarginMm} mm, L/D≈${glideRatio}).`
-        : `Stable flight (static margin ${staticMarginMm} mm, L/D≈${glideRatio}); refine aspect ratio & reflex trim.`,
+        ? `Strong aero balance (CG-area offset ${staticMarginMm} mm, Range/peak=${rangeToPeakRatio}).`
+        : `Stable flight (CG-area offset ${staticMarginMm} mm, Range/peak=${rangeToPeakRatio}); refine aspect ratio & reflex trim.`,
     );
   }
 
   return {
     trackId,
+    split: quick ? "development" : "final",
+    trials,
+    failedBuilds,
     label: track.label,
     metric: track.metric,
     unit: track.unit,
@@ -370,8 +382,8 @@ export function evaluateTrack(entry, trackId, { quick = false, keepSamplePath = 
     meanPeak: +meanPeak.toFixed(2),
     meanDrift: +meanDrift.toFixed(2),
     ceilingHits,
-    glideRatio,
-    staticMarginMm,
+    rangeToPeakRatio,
+    cgAreaOffsetMm: staticMarginMm,
     score: +score.toFixed(1),
     maxTipMm: +maxTipMm.toFixed(1),
     buckled,
@@ -389,7 +401,7 @@ export function judgeSubmission(
   raw,
   { tracks = CORE_TRACKS, meta = {}, quick = false, keepSamplePath = false } = {},
 ) {
-  const compiled = compileSubmission(raw, meta);
+  const compiled = compileSubmission(raw, { ...meta, microns: stockFor(tracks) });
   if (!compiled.ok) {
     return {
       ok: false,
@@ -425,7 +437,7 @@ export function judgeSubmission(
           : `${r.meanDist}m mean (${r.bestDist}m best)`;
     const flags = r.failures.length ? ` [${r.failures.join(",")}]` : "";
     lines.push(
-      `- ${r.label}: ${main} → ${r.score}/100 | StaticMargin ${r.staticMarginMm}mm · L/D≈${r.glideRatio} · Flex ${r.maxTipMm}mm${flags} | ${r.diagnostics.join(" ")}`,
+      `- ${r.label}: ${main} → ${r.score}/100 | CG-area offset ${r.cgAreaOffsetMm}mm · Range/peak=${r.rangeToPeakRatio} · Flex ${r.maxTipMm}mm${flags} | ${r.diagnostics.join(" ")}`,
     );
   }
 

@@ -1,6 +1,6 @@
 {
   "name": "paperplanebench",
-  "version": "1.0.0",
+  "version": "4.0.0",
   "type": "module",
   "description": "PaperPlaneBench — Barebones realistic flexible-paper airplane simulator, LLM spatial/aerodynamic benchmark, and 3D race visualizer.",
   "scripts": {
@@ -10,7 +10,9 @@
     "export-svg": "node bench/cli-svg.js",
     "figures": "node bench/make-figures.mjs",
     "build": "node build.js",
-    "record-video": "node bench/record-race.mjs"
+    "record-video": "node bench/record-race.mjs",
+    "replay": "node bench/replay.mjs",
+    "probes": "node paper/probes.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

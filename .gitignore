@@ -6,3 +6,4 @@ bench/.frames-tmp/
 __pycache__/
 *.pyc
 .DS_Store
+runs/

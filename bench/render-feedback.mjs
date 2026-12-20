@@ -1,9 +1,6 @@
 // 3-View Multimodal Visual Feedback Renderer (Crease Pattern + 3D Folded View + Trajectory)
 // Produces a compact SVG (or PNG data URL via Playwright when --vision is enabled) for MLLMs.
 
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { replay } from "../sim/sheet.js";
 import { TRACKS } from "./judge.js";
 
@@ -101,15 +98,7 @@ export function buildFeedbackSvg(entry, trackResult) {
  */
 export async function renderFeedbackPngBase64(entry, trackResult) {
   const svg = buildFeedbackSvg(entry, trackResult);
-  const __dirname = path.dirname(fileURLToPath(import.meta.url));
-  let chromium;
-  try {
-    ({ chromium } = await import("playwright"));
-  } catch {
-    const alt = path.resolve(__dirname, "../../work/node_modules/playwright/index.mjs");
-    if (fs.existsSync(alt)) ({ chromium } = await import(alt));
-    else return null;
-  }
+  const { chromium } = await import("playwright");
   const browser = await chromium.launch({ args: ["--no-sandbox"] });
   try {
     const page = await browser.newPage({ viewport: { width: 900, height: 320 } });

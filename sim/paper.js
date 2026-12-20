@@ -112,7 +112,7 @@ export function paper(design, options = {}, clamped = false, cell = 0.025) {
   const rhScale = real
     ? Math.max(0.45, Math.min(1.25, 1 - 0.55 * (params.humidity - 0.45)))
     : 1;
-  const b = airframe(design, cell, gsm),
+  const b = airframe(design, cell, gsm, params.payload),
     L = b.spans[1] / 2,
     C = Math.max(0.05, b.spans[0]),
     mac = b.area / b.spans[1];

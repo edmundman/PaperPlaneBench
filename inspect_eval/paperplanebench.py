@@ -45,22 +45,23 @@ def _call_bridge(payload: dict[str, Any]) -> dict[str, Any]:
         check=False,
     )
     if proc.returncode != 0:
-        return {"ok": False, "code": "BRIDGE_ERROR", "error": proc.stderr.strip() or "Node bridge failed"}
+        raise RuntimeError(proc.stderr.strip() or "Node bridge failed")
     return json.loads(proc.stdout)
 
 
 @tool
 def inspect_geometry():
-    """Validate a paper airplane JSON design and inspect its 3D bounds, ply count, wingspan, and static margin."""
+    """Validate a paper airplane JSON design and inspect its 3D bounds, ply count, wingspan, and CG-area offset."""
 
-    async def execute(design_json: str) -> str:
+    async def execute(design_json: str, track: str = "cruiser") -> str:
         """
         Validate a paper airplane JSON spec without running flight simulation.
 
         Args:
             design_json: JSON string matching the PaperPlaneBench schema.
+            track: Track ID for stock thickness.
         """
-        res = _call_bridge({"cmd": "inspect", "design": design_json})
+        res = _call_bridge({"cmd": "inspect", "design": design_json, "tracks": [track]})
         return json.dumps(res, indent=2)
 
     return execute
@@ -72,7 +73,7 @@ def simulate_plane():
 
     async def execute(design_json: str, track: str = "cruiser") -> str:
         """
-        Simulate a paper airplane JSON spec on a track and return score, distance/duration, static margin, flex, and diagnostics.
+        Simulate a paper airplane JSON spec on a track and return score, distance/duration, CG-area offset, flex, and diagnostics.
 
         Args:
             design_json: JSON string matching the PaperPlaneBench schema.
@@ -104,8 +105,8 @@ def paperplane_scorer() -> Scorer:
             }
         )
         raw_score = float(res.get("compositeScore", 0.0))
-        # Inspect metrics are conventionally in [0, 1] (1.0 == 100/100 RL reference)
-        norm_val = min(1.2, max(0.0, raw_score / 100.0))
+        # Inspect metrics are conventionally in [0, 1] (1.0 == 100/100 score cap)
+        norm_val = min(1.0, max(0.0, raw_score / 100.0))
         return Score(
             value=norm_val,
             answer=res.get("entry", {}).get("name") if res.get("ok") else f"FAIL:{res.get('code')}",
@@ -146,13 +147,18 @@ def _build_samples(track_ids: list[str], generalist: bool = False) -> MemoryData
     return MemoryDataset(samples, name="PaperPlaneBench")
 
 
+def _track_ids(group: str) -> list[str]:
+    ids = list(TRACK_DESCRIPTIONS)
+    return {"core": ids[:3], "all": ids, "challenges": ids[3:]}[group]
+
+
 @task
 def paperplanebench_zeroshot(tracks: str = "core") -> Task:
     """Zero-Shot PaperPlaneBench task (1 turn, no tools)."""
-    tids = list(TRACK_DESCRIPTIONS.keys()) if tracks == "all" else ["cruiser", "wr_distance", "hang_time"]
+    tids = _track_ids(tracks)
     sys_prompt = PROMPT_PATH.read_text(encoding="utf-8")
     return Task(
-        dataset=_build_samples(tids, generalist=(tracks == "all")),
+        dataset=_build_samples(tids, generalist=True),
         solver=[system_message(sys_prompt), generate()],
         scorer=paperplane_scorer(),
     )
@@ -161,7 +167,7 @@ def paperplanebench_zeroshot(tracks: str = "core") -> Task:
 @task
 def paperplanebench_agentic(tracks: str = "core", max_messages: int = 24) -> Task:
     """Agentic Specialist PaperPlaneBench task with live `inspect_geometry` & `simulate_plane` tools."""
-    tids = list(TRACK_DESCRIPTIONS.keys()) if tracks == "all" else ["cruiser", "wr_distance", "hang_time"]
+    tids = _track_ids(tracks)
     sys_prompt = (
         PROMPT_PATH.read_text(encoding="utf-8")
         + "\n\n## Engineering Sandbox Tools\nUse `inspect_geometry` and `simulate_plane` to run controlled ablations, then output ONLY your final optimized JSON plane."
@@ -177,4 +183,4 @@ def paperplanebench_agentic(tracks: str = "core", max_messages: int = 24) -> Tas
 @task
 def paperplanebench_challenges() -> Task:
     """4 Anti-Memorization Challenge Tracks (ceiling_cap, crosswind, tail_payload, humid_thin)."""
-    return paperplanebench_agentic(tracks="all")
+    return paperplanebench_agentic(tracks="challenges")

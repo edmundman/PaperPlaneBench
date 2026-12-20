@@ -1,6 +1,6 @@
 # PaperPlaneBench — Paper Airplane Design Challenge
 
-Design a hand-foldable paper airplane from a single flat sheet of A4 paper. Your design is folded sequentially in an exact 3D origami engine and flown in a realistic flexible-paper aerodynamics simulator (wing bending, buckling, Blasius skin friction, camber/reflex/washout hand-shaping, ground effect, and crosswinds).
+Design a hand-foldable paper airplane from a single flat sheet of A4 paper. Your design is folded sequentially in an 3D origami engine and flown in a flexible-paper aerodynamics simulator (wing bending, buckling, Blasius skin friction, camber/reflex/washout hand-shaping, ground effect, and crosswinds).
 
 ## Coordinate System (millimetres)
 - **Portrait A4 (`"landscape": false`)**: `x ∈ [-105, +105] mm`, `y ∈ [-148.5, +148.5] mm`.
@@ -11,7 +11,7 @@ Design a hand-foldable paper airplane from a single flat sheet of A4 paper. Your
 1. **Valid JSON** matching the schema below.
 2. **Maximum 12 expanded folds** (`mirror: true` and symmetric relative folds count as 2 folds).
 3. **Mandatory pinchable center keel**: Include one `"type": "keel"` fold with `height_mm ∈ [12, 45]` mm, `nose_height_mm ∈ [0, height_mm]`, `dihedral_deg ∈ [-30, +45]`. Put flat `180°` nose/wing folds *before* the keel, and 3D winglets/elevons *after* the keel.
-4. **Hand-foldable stack**: Maximum `10` overlapping layers (`ply`) at any crease, minimum flap width `≥ 5 mm` (avoid tiny micro-slivers on thick stacks), and every crease must intersect the current sheet cleanly.
+4. **Hand-foldable stack**: Maximum `10` overlapping layers (`ply`) at any crease, minimum non-keel flap depth `≥ 6 mm` and at least 4 times stack thickness for flat folds or 6 times for other folds (76 µm humid, 120 µm record, 102 µm otherwise, checked at the thickest requested stock). Leave at least 20 mm of wing at the keel (avoid tiny micro-slivers on thick stacks), and every crease must intersect the current sheet cleanly.
 5. **Realistic hand shaping**: `camber ∈ [-3, +5]` deg, `reflex ∈ [-2, +6]` deg (use `reflex` for trailing-edge up-elevator trim!), `washout_deg ∈ [-8, +8]` deg (positive twists wingtips nose-down to prevent tip stall), `sealed` (`true` = sealed spine).
 
 ## Fold Primitives (Mix & Match Freely!)

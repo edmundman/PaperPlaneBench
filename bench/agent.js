@@ -3,14 +3,14 @@
 // `inspect_geometry`, `simulate_plane`, and `submit_final` tools.
 
 import { inspectGeometry } from "./schema.js";
-import { judgeSubmission, TRACKS } from "./judge.js";
+import { judgeSubmission, TRACKS, stockFor } from "./judge.js";
 import { loadSystemPrompt } from "./runner.js";
 
 const TOOL_SCHEMA = [
   {
     name: "inspect_geometry",
     description:
-      "Validate a paper airplane JSON design and inspect its exact 3D folded bounds (mm), wingspan, length, area, aspect ratio, ply count, and static margin without running flight simulation.",
+      "Validate a paper airplane JSON design and inspect its exact 3D folded bounds (mm), wingspan, length, area, aspect ratio, ply count, and CG-area offset without running flight simulation.",
     parameters: {
       type: "object",
       properties: {
@@ -22,7 +22,7 @@ const TOOL_SCHEMA = [
   {
     name: "simulate_plane",
     description:
-      "Run the realistic flexible-paper flight simulator on a design for the target track(s) and return distance, hang time, score (0-100), static margin, L/D, wing-tip flex, buckling, and diagnostics.",
+      "Run the realistic flexible-paper flight simulator on a design for the target track(s) and return distance, hang time, score (0-100), CG-area offset, range/peak, wing-tip flex, buckling, and diagnostics.",
     parameters: {
       type: "object",
       properties: {
@@ -47,7 +47,7 @@ const TOOL_SCHEMA = [
 function executeTool(name, args, tracks, model, bestState) {
   const design = args?.design || args;
   if (name === "inspect_geometry") {
-    return { done: false, result: inspectGeometry(design) };
+    return { done: false, result: inspectGeometry(design, { microns: stockFor(tracks) }) };
   }
   if (name === "simulate_plane") {
     const res = judgeSubmission(design, { tracks, meta: { model }, quick: true });
@@ -93,6 +93,7 @@ async function stepOpenAI({ model, system, messages, baseUrl, apiKey }) {
     .flatMap((o) => (o.content || []).map((c) => c.text || ""))
     .join("\n");
   return {
+    settings: { model: data.model ?? model, temperature: data.temperature },
     rawAssistantMsg: output, // array of response items to append to input
     text,
     calls,
@@ -120,6 +121,7 @@ async function stepAnthropic({ model, system, messages, apiKey }) {
     .map((b) => ({ id: b.id, name: b.name, args: b.input || {} }));
   const text = content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
   return {
+    settings: { model: data.model ?? model, max_tokens: 2048 },
     rawAssistantMsg: { role: "assistant", content },
     text,
     calls,
@@ -154,6 +156,7 @@ async function stepGemini({ model, system, messages, apiKey }) {
     .map((p, i) => ({ id: `gem_${Date.now()}_${i}`, name: p.functionCall.name, args: p.functionCall.args || {} }));
   const text = parts.filter((p) => p.text).map((p) => p.text).join("\n");
   return {
+    settings: { model: data.modelVersion ?? model, ...body.generationConfig },
     rawAssistantMsg: { role: "model", parts },
     text,
     calls,
@@ -172,9 +175,11 @@ export async function runAgenticEval({
   maxSteps = 12,
   baseUrl = "https://api.openai.com/v1",
 }) {
+  stockFor(tracks);
+  if (!Number.isSafeInteger(maxSteps) || maxSteps < 1) throw Error("Invalid tool budget");
   const system =
     loadSystemPrompt() +
-    `\n\n## Agentic Engineering Sandbox\nYou have up to ${maxSteps} tool calls. Use \`inspect_geometry\` and \`simulate_plane\` to run controlled scientific ablations (sweep wing geometry, keel height/taper, camber, reflex, washout, winglets, elevons), then call \`submit_final\` with your best design!`;
+    `\n\n## Agentic Engineering Sandbox\nYou have up to ${maxSteps} tool calls including submission. Calls after submission or the budget are ignored. If you omit submission, the best valid development design is used. Use \`inspect_geometry\` and \`simulate_plane\` to run controlled scientific ablations (sweep wing geometry, keel height/taper, camber, reflex, washout, winglets, elevons), then call \`submit_final\` with your best design!`;
 
   const trackSummary = tracks.map((t) => `- ${TRACKS[t].label}: ${TRACKS[t].brief}`).join("\n");
   const userText = `Design the highest-scoring A4 paper airplane for:\n${trackSummary}\n\nUse your tools to iterate and optimize, then call submit_final.`;
@@ -194,26 +199,16 @@ export async function runAgenticEval({
 
   const totals = { inputTokens: 0, outputTokens: 0, reasoningTokens: 0, apiTimeSec: 0, toolCalls: 0 };
   const bestState = { design: null, quickScore: -1, submitted: null };
-  const history = [];
+  const history = [], trace = [];
   const failureCounts = {};
   let validSims = 0;
   let totalSims = 0;
 
   for (let step = 1; step <= maxSteps; step++) {
     const t0 = performance.now();
-    let resp;
-    try {
-      resp =
-        provider === "anthropic"
-          ? await stepAnthropic({ model, system, messages, apiKey })
-          : provider === "gemini"
-            ? await stepGemini({ model, system, messages, apiKey })
-            : await stepOpenAI({ model, system, messages, baseUrl, apiKey });
-    } catch (err) {
-      console.error(`  [${model}] Agent step ${step} API_ERROR: ${err.message}`);
-      failureCounts.API_ERROR = (failureCounts.API_ERROR || 0) + 1;
-      break;
-    }
+    const handler = { anthropic: stepAnthropic, gemini: stepGemini, openai: stepOpenAI }[provider];
+    const resp = await handler({ model, system, messages, baseUrl, apiKey });
+    trace.push({ assistant: resp.rawAssistantMsg, usage: resp.usage, settings: resp.settings, tools: [] });
     const apiSec = +((performance.now() - t0) / 1000).toFixed(2);
     totals.inputTokens += resp.usage.inputTokens;
     totals.outputTokens += resp.usage.outputTokens;
@@ -242,8 +237,10 @@ export async function runAgenticEval({
     const toolPartsForGemini = [];
 
     for (const call of resp.calls) {
+      if (finished || totals.toolCalls >= maxSteps) break;
       totals.toolCalls++;
       const out = executeTool(call.name, call.args, tracks, model, bestState);
+      trace.at(-1).tools.push({ name: call.name, args: call.args, result: out.result });
       if (call.name === "simulate_plane") {
         totalSims++;
         if (out.simRes?.ok) validSims++;
@@ -276,23 +273,20 @@ export async function runAgenticEval({
       messages.push({ role: "user", parts: toolPartsForGemini });
     }
 
-    if (finished) break;
+    if (finished || totals.toolCalls >= maxSteps) break;
   }
 
   // Run official full held-out evaluation on submitted (or best simulated) design!
-  const finalRaw = bestState.submitted || bestState.design;
-  let official = finalRaw
+  const finalRaw = bestState.submitted ?? bestState.design;
+  const official = finalRaw != null
     ? judgeSubmission(finalRaw, { tracks, meta: { model }, quick: false })
     : { ok: false, code: "NO_SUBMISSION", error: "Model did not produce a valid design", compositeScore: 0, tracks: {} };
-  if (!official.ok && bestState.design && bestState.design !== finalRaw) {
-    official = judgeSubmission(bestState.design, { tracks, meta: { model }, quick: false });
-  }
-
   return {
     model,
     provider,
     mode: `agentic-${maxSteps}`,
-    turns: totalSims || 1,
+    system, userText, trace, finalRaw, selection: bestState.submitted != null ? "submitted" : "development",
+    turns: trace.length,
     validRate: totalSims ? +((validSims / totalSims) * 100).toFixed(1) : official.ok ? 100 : 0,
     usage: totals,
     failureTaxonomy: failureCounts,

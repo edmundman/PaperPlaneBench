@@ -1,23 +1,13 @@
-// PaperPlaneBench Multi-Provider Runner & Leaderboard Builder (v2.0)
-// Supports:
-//   - Folder mode (zero API keys): node bench/runner.js --dir bench/submissions
-//   - Live API mode (Zero-Shot or N-Turn Iterative, Generalist or Specialist, Text or --vision Multimodal):
-//       node bench/runner.js --provider openai --model gpt-6.3-astra --turns 5 --mode specialist --vision
-//       node bench/runner.js --provider anthropic --model claude-opus-5-5 --turns 5 --tracks all
-//       node bench/runner.js --provider gemini --model gemini-4-carbon --turns 5 --tracks core
-
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { judgeSubmission, evaluateTrack, TRACKS, CORE_TRACKS, ALL_TRACKS, SIM_VERSION } from "./judge.js";
+import { judgeSubmission, evaluateTrack, TRACKS, CORE_TRACKS, ALL_TRACKS, stockFor } from "./judge.js";
 import { renderFeedbackPngBase64 } from "./render-feedback.mjs";
 import baselines from "../sim/baselines.json" with { type: "json" };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROMPT_PATH = path.join(__dirname, "prompt.md");
-const RESULTS_PATH = path.join(__dirname, "results.json");
-const PALETTE = ["#6366f1", "#ec4899", "#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#14b8a6", "#f43f5e"];
 
 export function loadSystemPrompt() {
   return fs.readFileSync(PROMPT_PATH, "utf8");
@@ -26,9 +16,9 @@ export function loadSystemPrompt() {
 export function computeSimHash() {
   const hash = crypto.createHash("sha256");
   const simDir = path.resolve(__dirname, "../sim");
-  const files = [...fs.readdirSync(simDir).filter((f) => f.endsWith(".js")).sort().map((f) => path.join(simDir, f)), path.join(__dirname, "judge.js"), path.join(__dirname, "schema.js")];
-  for (const f of files) hash.update(fs.readFileSync(f));
-  return hash.digest("hex").slice(0, 12);
+  const files = [...fs.readdirSync(simDir).filter((f) => f.endsWith(".js") && f !== "field.js").sort().map((f) => path.join(simDir, f)), path.join(__dirname, "judge.js"), path.join(__dirname, "schema.js")];
+  for (const f of files) hash.update(path.basename(f) + "\0").update(fs.readFileSync(f));
+  return hash.digest("hex");
 }
 
 async function callOpenAI({ model, messages, baseUrl = "https://api.openai.com/v1", apiKey }) {
@@ -40,16 +30,18 @@ async function callOpenAI({ model, messages, baseUrl = "https://api.openai.com/v
       body: JSON.stringify(body),
     });
   };
+  let temperature = 0.4;
   let res = await send(true);
   if (res.status === 400) {
     const txt = await res.text();
-    if (/temperature/i.test(txt)) res = await send(false);
+    if (/temperature/i.test(txt)) { temperature = null; res = await send(false); }
     else throw new Error(`OpenAI API 400: ${txt}`);
   }
   if (!res.ok) throw new Error(`OpenAI API ${res.status}: ${await res.text()}`);
   const data = await res.json();
   const u = data.usage || {};
   return {
+    settings: { model: data.model ?? model, temperature, fingerprint: data.system_fingerprint },
     text: data.choices?.[0]?.message?.content || "",
     usage: {
       inputTokens: u.prompt_tokens || 0,
@@ -81,6 +73,7 @@ async function callAnthropic({ model, system, messages, apiKey }) {
   const data = await res.json();
   const u = data.usage || {};
   return {
+    settings: { model: data.model ?? model, max_tokens: 2048, temperature: null },
     text: data.content?.map((c) => c.text || "").join("\n") || "",
     usage: {
       inputTokens: u.input_tokens || 0,
@@ -112,6 +105,7 @@ async function callGemini({ model, system, messages, apiKey }) {
   const data = await res.json();
   const u = data.usageMetadata || {};
   return {
+    settings: { model: data.modelVersion ?? model, ...body.generationConfig },
     text: data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") || "",
     usage: {
       inputTokens: u.promptTokenCount || 0,
@@ -148,7 +142,11 @@ export async function runIterativeEval({
   baseUrl,
   tracks = CORE_TRACKS,
   vision = false,
+  independent = false,
 }) {
+  stockFor(tracks);
+  if (!Number.isSafeInteger(turns) || turns < 1 || (independent && vision))
+    throw Error("Invalid turn count or feedback condition");
   const system = loadSystemPrompt();
   const trackSummary = tracks.map((t) => `- ${TRACKS[t].label}: ${TRACKS[t].brief}`).join("\n");
   const messages = [
@@ -166,7 +164,8 @@ export async function runIterativeEval({
         : process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error(`Missing API key env var for provider "${provider}"`);
 
-  let best = null;
+  let best = null, selectedTurn;
+  const initialPrompt = messages[0].content;
   const history = [];
   const failureCounts = {};
   let validTurns = 0;
@@ -175,20 +174,10 @@ export async function runIterativeEval({
   for (let turn = 1; turn <= turns; turn++) {
     console.log(`[${model}] Turn ${turn}/${turns}${vision ? " (vision)" : ""}...`);
     const t0 = performance.now();
-    let reply = "", usage = { inputTokens: 0, outputTokens: 0, reasoningTokens: 0 };
-    try {
-      const resp = await sendTurn({ provider, model, system, messages, baseUrl, apiKey });
-      reply = resp.text;
-      usage = resp.usage;
-    } catch (err) {
-      console.error(`  → API_ERROR on Turn ${turn}: ${err.message}`);
-      failureCounts.API_ERROR = (failureCounts.API_ERROR || 0) + 1;
-      history.push({ turn, ok: false, code: "API_ERROR", error: err.message, compositeScore: 0 });
-      break;
-    }
+    const { text: reply, usage, settings } = await sendTurn({ provider, model, system, messages, baseUrl, apiKey });
     const apiSec = +((performance.now() - t0) / 1000).toFixed(2);
     const tSim = performance.now();
-    const res = judgeSubmission(reply, { tracks, meta: { model }, keepSamplePath: vision });
+    const res = judgeSubmission(reply, { tracks, meta: { model }, quick: true, keepSamplePath: vision });
     const simSec = +((performance.now() - tSim) / 1000).toFixed(2);
 
     totals.inputTokens += usage.inputTokens;
@@ -204,7 +193,7 @@ export async function runIterativeEval({
     }
 
     history.push({
-      turn,
+      turn, reply, settings, feedback: res.feedback, tracks: res.tracks,
       ok: res.ok,
       code: res.code || null,
       compositeScore: res.compositeScore,
@@ -217,14 +206,19 @@ export async function runIterativeEval({
       `  → ${res.ok ? `OK ${res.compositeScore}/100 (${res.entry.name})` : `FAIL ${res.code}`} [${apiSec}s · in:${usage.inputTokens} out:${usage.outputTokens}${usage.reasoningTokens ? ` think:${usage.reasoningTokens}` : ""}]`,
     );
 
-    if (!best || res.compositeScore > best.compositeScore || (!best.ok && res.ok)) best = res;
+    if (!best || res.compositeScore > best.compositeScore || (!best.ok && res.ok)) {
+      best = res;
+      selectedTurn = turn;
+    }
 
-    if (turn < turns) {
+    if (turn < turns && !independent) {
       messages.push({ role: "assistant", content: reply });
       let imageBase64 = null;
       if (vision && res.ok) {
         const firstTrack = res.tracks[tracks[0]];
         imageBase64 = await renderFeedbackPngBase64(res.entry, firstTrack);
+        if (!imageBase64) throw Error("Vision feedback unavailable");
+        history.at(-1).imageBase64 = imageBase64;
       }
       messages.push({
         role: "user",
@@ -237,13 +231,15 @@ export async function runIterativeEval({
   return {
     model,
     provider,
-    mode: `${turns > 1 ? `iterative-${turns}` : "zero-shot"}${vision ? "+vision" : ""}`,
+    mode: turns === 1 ? "zero-shot" : independent ? `independent-${turns}` : `iterative-${turns}${vision ? "+vision" : "-text"}`,
+    initialPrompt, selectedTurn,
+    finalRaw: history[selectedTurn - 1].reply,
     turns,
     validRate: +((validTurns / turns) * 100).toFixed(1),
     usage: totals,
     failureTaxonomy: failureCounts,
     history,
-    ...best,
+    ...judgeSubmission(history[selectedTurn - 1].reply, { tracks, meta: { model } }),
   };
 }
 
@@ -270,123 +266,6 @@ export function evaluateReferences(tracks = ALL_TRACKS) {
   });
 }
 
-export function saveLeaderboard(entries) {
-  const sorted = [...entries].sort((a, b) => b.compositeScore - a.compositeScore);
-  const payload = {
-    version: SIM_VERSION,
-    simHash: computeSimHash(),
-    updatedAt: new Date().toISOString(),
-    tracks: Object.fromEntries(
-      ALL_TRACKS.map((id) => [id, { label: TRACKS[id].label, group: TRACKS[id].group, unit: TRACKS[id].unit }]),
-    ),
-    prompt: loadSystemPrompt(),
-    entries: sorted,
-  };
-  fs.writeFileSync(RESULTS_PATH, JSON.stringify(payload, null, 2));
-  console.log(`Saved ${sorted.length} entries to bench/results.json (simHash=${payload.simHash})`);
-  return payload;
-}
-
-const isCli =
-  typeof process !== "undefined" &&
-  process.argv[1] &&
-  import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/"));
-
-if (isCli) {
-  const args = process.argv.slice(2);
-  const getArg = (flag, def = null) => {
-    const i = args.indexOf(flag);
-    return i >= 0 && args[i + 1] ? args[i + 1] : def;
-  };
-  const dir = getArg("--dir");
-  const provider = getArg("--provider");
-  const model = getArg("--model");
-  const baseUrl = getArg("--base-url", "https://api.openai.com/v1");
-  const turns = Number(getArg("--turns", "1"));
-  const mode = getArg("--mode", "generalist"); // generalist | specialist
-  const vision = args.includes("--vision");
-  const trackArg = getArg("--tracks", "all");
-  const tracks =
-    trackArg === "all"
-      ? ALL_TRACKS
-      : trackArg === "core"
-        ? CORE_TRACKS
-        : trackArg.split(",").filter((t) => TRACKS[t]);
-
-  let existing = [];
-  if (fs.existsSync(RESULTS_PATH) && !args.includes("--fresh")) {
-    try {
-      existing = JSON.parse(fs.readFileSync(RESULTS_PATH, "utf8")).entries.filter((e) => !e.isReference);
-    } catch {}
-  }
-
-  const results = [...evaluateReferences(tracks), ...existing];
-
-  if (dir) {
-    const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      const raw = fs.readFileSync(path.join(dir, f), "utf8");
-      const label = f.replace(/\.json$/i, "");
-      const res = judgeSubmission(raw, { tracks, meta: { model: label, color: PALETTE[i % PALETTE.length] } });
-      const idx = results.findIndex((x) => !x.isReference && x.model === label);
-      const record = {
-        isReference: false,
-        model: label,
-        provider: "submission",
-        mode: "zero-shot",
-        validRate: res.ok ? 100 : 0,
-        failureTaxonomy: res.ok ? {} : { [res.code]: 1 },
-        ...res,
-      };
-      if (idx >= 0) results[idx] = record;
-      else results.push(record);
-      console.log(`[submission] ${label}: ${res.ok ? `${res.compositeScore}/100 (${res.entry.name})` : `FAIL ${res.code}`}`);
-    }
-  } else if (provider && model) {
-    if (mode === "specialist") {
-      // Run one specialized plane per track and aggregate composite score!
-      const perTrack = {};
-      let sum = 0;
-      let firstEntry = null;
-      const taxonomy = {};
-      for (const tid of tracks) {
-        console.log(`\n--- Specialist Track: ${tid} ---`);
-        const r = await runIterativeEval({ provider, model, turns, baseUrl, tracks: [tid], vision });
-        if (r.tracks?.[tid]) perTrack[tid] = r.tracks[tid];
-        sum += r.compositeScore;
-        if (!firstEntry && r.ok) firstEntry = r.entry;
-        for (const [k, v] of Object.entries(r.failureTaxonomy || {})) taxonomy[k] = (taxonomy[k] || 0) + v;
-      }
-      const record = {
-        isReference: false,
-        ok: Boolean(firstEntry),
-        model,
-        provider,
-        mode: `specialist-${turns}${vision ? "+vision" : ""}`,
-        compositeScore: +(sum / tracks.length).toFixed(1),
-        entry: firstEntry,
-        tracks: perTrack,
-        failureTaxonomy: taxonomy,
-      };
-      results.push(record);
-    } else {
-      const record = await runIterativeEval({ provider, model, turns, baseUrl, tracks, vision });
-      const idx = results.findIndex((x) => !x.isReference && x.model === model && x.mode === record.mode);
-      if (idx >= 0) results[idx] = { isReference: false, ...record };
-      else results.push({ isReference: false, ...record });
-    }
-  }
-
-  const out = saveLeaderboard(results);
-  console.log(`\n=== PAPERPLANEBENCH LEADERBOARD (${tracks.length} tracks · simHash=${out.simHash}) ===`);
-  for (const r of out.entries) {
-    const c = r.tracks?.cruiser ? `${r.tracks.cruiser.meanDist}m` : "—";
-    const w = r.tracks?.wr_distance ? `${r.tracks.wr_distance.meanDist}m` : "—";
-    const h = r.tracks?.hang_time ? `${r.tracks.hang_time.meanDur}s` : "—";
-    const ce = r.tracks?.ceiling_cap ? `${r.tracks.ceiling_cap.meanDist}m` : "—";
-    console.log(
-      `${String(r.compositeScore).padStart(5)} / 100 | ${r.model.padEnd(22)} | ${(r.ok ? r.entry.name : "FAIL:" + r.code).padEnd(22)} | Cru ${c} · WR ${w} · Hang ${h} · Ceil ${ce}`,
-    );
-  }
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  import("./experiments.mjs").then(({ main }) => main(process.argv.slice(2)));
 }

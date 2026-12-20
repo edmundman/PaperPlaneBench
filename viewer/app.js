@@ -1,4 +1,5 @@
 // PaperPlaneBench Interactive Leaderboard + 3D Plane Inspector + 3D Race Arena
+import currentPrompt from "../bench/prompt.md";
 import resultsData from "../bench/results.json" with { type: "json" };
 import { TRACKS, ALL_TRACKS, judgeSubmission } from "../bench/judge.js";
 import { buildPrintableSvg } from "../bench/export-svg.js";
@@ -10,7 +11,7 @@ import { field } from "../sim/field.js";
 
 const $ = (id) => document.getElementById(id);
 if (resultsData.simHash && $("simBadge")) {
-  $("simBadge").textContent = `Realistic Flexible Paper · ${resultsData.simHash}`;
+  $("simBadge").textContent = `Historical scores · ${resultsData.simHash}`;
 }
 
 const PRESETS = {
@@ -46,11 +47,11 @@ let focus = 0;
 let gain = 1;
 
 function allRecords() {
-  return [...customRecords, ...(resultsData.entries || [])];
+  return resultsData.entries || [];
 }
 
 function flyableRecords() {
-  return allRecords().filter((e) => e.ok && e.entry);
+  return [...customRecords, ...allRecords()].filter((e) => e.ok && e.entry);
 }
 
 function trackVal(rec, key) {
@@ -238,7 +239,7 @@ function renderBoardTable() {
         : String(r.mode || "").includes("agentic")
           ? "AGENTIC"
           : String(r.mode || "").includes("iterative")
-            ? "ITER+VIS"
+            ? (r.mode.includes("vision") ? "ITER+VIS" : "ITER+TEXT")
             : "ZERO-SHOT";
       const pillCls = r.isReference ? "pill" : mLabel === "AGENTIC" ? "pill win" : "pill llm";
       const tag = `<span class="${pillCls}">${mLabel}</span>`;
@@ -319,7 +320,7 @@ $("pv3d").addEventListener("pointermove", (e) => {
 $("pv3d").addEventListener("pointerup", () => (pvDrag = null));
 
 $("insRaceBtn").onclick = () => {
-  const targetName = selectedRec?.entry?.name;
+  const targetName = (selectedRec?.specialistPlanes?.[trackId] ?? selectedRec?.entry)?.name;
   showTab("race");
   const idx = runs.findIndex((r) => r.name === targetName);
   if (idx >= 0) {
@@ -360,18 +361,13 @@ function syncSliders() {
 function simulate(preview = true) {
   stop();
   const tr = TRACKS[trackId];
-  $("tag").textContent = `REALISTIC FLEXIBLE PAPER  /  ${tr.label.toUpperCase()}`;
-  const planes = flyableRecords().map((r) => r.entry);
+  $("tag").textContent = `V4 PREVIEW  /  ${tr.label.toUpperCase()}`;
+  const planes = flyableRecords().map((r) => r.specialistPlanes ? r.specialistPlanes[trackId] : r.entry).filter(Boolean);
 
   runs = planes.map((r) => {
-    let sh = paper(r, tr.options);
-    if (tr.payload) {
-      const b = sh.b;
-      const m0 = b.mass, mp = tr.payload.massKg, mNew = m0 + mp;
-      const dx = (mp * tr.payload.xBodyM) / mNew;
-      sh = { ...sh, b: { ...b, mass: mNew, patches: (b.patches || []).map((p) => ({ ...p, r: [p.r[0] - dx, p.r[1], p.r[2]] })) } };
-    }
-    let path = fly(sh.b, {
+    const sh = paper(r, { ...tr.options, payload: tr.payload });
+    const path = fly(sh.b, {
+      ceilingM: tr.ceilingM,
       ...tr.flight,
       speed: launch.speed,
       angle: launch.angle,
@@ -379,52 +375,6 @@ function simulate(preview = true) {
       sheet: sh,
       dt: 0.001,
     });
-    if (tr.ceilingM) {
-      const hit = path.findIndex((st) => st.pos[2] >= tr.ceilingM);
-      if (hit >= 0) {
-        const pre = path.slice(0, hit + 1);
-        const st0 = pre[pre.length - 1];
-        // Realistic ceiling bonk + tumble/fall to the floor!
-        const fall = [];
-        let x = st0.pos[0], y = st0.pos[1], z = tr.ceilingM;
-        let vx = (st0.vel?.[0] ?? 4) * 0.22;
-        let vy = (st0.vel?.[1] ?? 0) * 0.35;
-        let vz = -0.8;
-        let tFall = st0.t;
-        const dtF = 0.02;
-        const q0 = st0.q || [1, 0, 0, 0];
-        let step = 0;
-        while (z > 0.02 && step < 180) {
-          step++;
-          tFall += dtF;
-          vx *= 0.94;
-          vy *= 0.94;
-          vz = Math.max(-3.6, vz - 7.5 * dtF); // flutter drag-limited fall
-          x += vx * dtF;
-          y += vy * dtF;
-          z = Math.max(0, z + vz * dtF);
-          // Nose-down tumble quaternion perturbation
-          const a = Math.min(1.4, step * 0.06);
-          const ca = Math.cos(a * 0.5), sa = Math.sin(a * 0.5);
-          const q = [
-            q0[0] * ca - q0[2] * sa,
-            q0[1] * ca + q0[3] * sa,
-            q0[2] * ca + q0[0] * sa,
-            q0[3] * ca - q0[1] * sa,
-          ];
-          const qn = Math.hypot(...q) || 1;
-          fall.push({
-            ...st0,
-            t: tFall,
-            pos: [x, y, z],
-            vel: [vx, vy, vz],
-            speed: Math.hypot(vx, vy, vz),
-            q: q.map((v) => v / qn),
-          });
-        }
-        path = [...pre, ...fall];
-      }
-    }
     return { ...r, b: sh.b, sheet: sh, path, end: path.at(-1) };
   });
 
@@ -536,7 +486,7 @@ for (const k of ["speed", "angle", "wind"]) {
 
 $("copyPrompt").onclick = async () => {
   try {
-    await navigator.clipboard.writeText(resultsData.prompt || "");
+    await navigator.clipboard.writeText(currentPrompt);
     $("copyPrompt").textContent = "Copied ✓";
     setTimeout(() => ($("copyPrompt").textContent = "Copy prompt"), 1500);
   } catch {}

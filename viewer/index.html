@@ -132,13 +132,13 @@
   <div class="boardMain">
     <div class="hero">
       <div>
-        <h1>Frontier LLM Aerodynamics Leaderboard</h1>
-        <p>7 realistic flexible-paper tracks · 5 iterative turns + 3-view visual feedback · Click any row to inspect its 3D plane &amp; crease pattern.</p>
+        <h1>Archived model results</h1>
+        <p>Pre-v4 scores mix different tasks and budgets. Specialists used separate designs per track. Live races use v4.</p>
       </div>
       <div class="filters">
         <button class="chip on" data-filter="all">All</button>
         <button class="chip" data-filter="agentic">Agentic Specialist</button>
-        <button class="chip" data-filter="iterative">Iterative + Vision</button>
+        <button class="chip" data-filter="iterative">Iterative</button>
         <button class="chip" data-filter="zero-shot">Zero-Shot</button>
         <button class="chip" data-filter="ref">Baselines</button>
       </div>
@@ -147,7 +147,7 @@
       <table>
         <thead>
           <tr>
-            <th>#</th>
+            <th>Row</th>
             <th>Model</th>
             <th>Plane</th>
             <th class="num" data-sort="composite">Score ▼</th>
@@ -250,7 +250,7 @@
       <div class="row"><h2>Test LLM JSON Live</h2><button id="copyPrompt" class="ghost">Copy prompt</button></div>
       <input id="modelName" type="text" placeholder="Model (e.g. gpt-6.3-astra / claude-opus-5-5 / gemini-4-carbon)">
       <textarea id="jsonInput" rows="3" placeholder="Paste plane JSON here..."></textarea>
-      <button id="judgeBtn" class="primary">Judge &amp; Add to Race</button>
+      <button id="judgeBtn" class="primary">Preview v4 development flight</button>
       <div id="judgeOut"></div>
     </div>
   </aside>
