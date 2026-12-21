@@ -85,18 +85,16 @@ PWM_CUT_H = 39.5                # Panel cutout height
 PWM_BEZEL_L = 79.0
 PWM_BEZEL_H = 43.0
 PWM_DEPTH = 26.0
-SWITCH_CUT_L = 19.5             # Standard KCD1 SPST rocker switch cutout
-SWITCH_CUT_H = 13.0
-CONSOLE_W = 128.0               # Along X (fits PWM + KCD1 switch side-by-side)
+CONSOLE_W = 98.0                # Compact width centered on the QWORK PWM (push-button RUN/STOP built in!)
 CONSOLE_D = 54.0                # Along +Y (from base edge Y=+76 to Y=+130)
 CONSOLE_H = 52.0                # Low-profile so 0/6/12/38/73 engraved ticks & wingnut stay unobstructed!
-CONSOLE_CX = 2.0                # Shifted slightly forward away from the rear quadrant arc
+CONSOLE_CX = 10.0               # Shifted forward away from the rear quadrant arc
 CONSOLE_WALL = 3.2
 CONSOLE_TILT_DEG = 30.0         # Ergonomic upward-angled faceplate
 
 
 def build_control_console() -> Solid:
-    """Build Part 4: Bolt-on sloped Control Console Pod on +Y side (same side as pitch dial & wingnut)."""
+    """Build Part 4: Bolt-on sloped Control Console Pod on +Y side (QWORK PWM with built-in RUN/STOP)."""
     y_back = BASE_W / 2.0       # +76.0 mm (flush against +Y edge of Base_Stand)
     y_front = y_back + CONSOLE_D  # +130.0 mm
     y_mid = (y_back + y_front) / 2.0
@@ -140,28 +138,21 @@ def build_control_console() -> Solid:
             z_dir=(0.0, n_y, n_z),
         )
 
-        # 4. Panel cutout for QWORK 79×43 mm Digital PWM controller (right side when facing console)
+        # 4. Centered panel cutout for QWORK 79×43 mm Digital PWM controller
         with BuildSketch(face_plane) as pwm_cut:
-            with Locations((16.0, 0.0)):
-                Rectangle(PWM_CUT_L, PWM_CUT_H)
+            Rectangle(PWM_CUT_L, PWM_CUT_H)
         extrude(amount=-12.0, mode=Mode.SUBTRACT)
 
-        # 5. Panel cutout for KCD1 SPST main power rocker switch (left side when facing console)
-        with BuildSketch(face_plane) as sw_cut:
-            with Locations((-42.0, 0.0)):
-                Rectangle(SWITCH_CUT_L, SWITCH_CUT_H)
-        extrude(amount=-12.0, mode=Mode.SUBTRACT)
-
-        # 6. Rear 12×12 mm cable grommet notch for 12V 10A brick DC input (on -X side near bottom)
+        # 5. Side 12×12 mm cable grommet notch for 12V 10A brick DC input (on -X side near bottom)
         with Locations((CONSOLE_CX - CONSOLE_W / 2.0, y_mid - 8.0, 6.0)):
             Box(CONSOLE_WALL * 3.0, 12.0, 12.0, mode=Mode.SUBTRACT)
 
-        # 7. Cable pass-through notch on -Y back wall for motor wires heading straight under Base_Stand
+        # 6. Cable pass-through notch on -Y back wall for motor wires heading straight under Base_Stand
         with Locations((CONSOLE_CX, y_back, 10.0)):
             Box(22.0, CONSOLE_WALL * 3.0, 14.0, mode=Mode.SUBTRACT)
 
-        # 8. Two M3 mounting holes on back edge aligning with Base_Stand side edge
-        for sx in (-46.0, 46.0):
+        # 7. Two M3 mounting holes on back edge aligning with Base_Stand side edge
+        for sx in (-34.0, 34.0):
             with Locations((CONSOLE_CX + sx, y_back + 3.0, 4.0)):
                 Cylinder(radius=1.7, height=12.0, mode=Mode.SUBTRACT)
 
@@ -172,20 +163,17 @@ def build_control_console() -> Solid:
 
 
 def build_reference_electronics(face_plane: Plane):
-    """Build visual reference models for the QWORK Digital PWM controller + red KCD1 rocker switch."""
-    # QWORK 5135 Digital PWM bezel (79×43×3mm) + rear aluminum body (76×39×24mm) + rotary knob
+    """Build visual reference model for the QWORK Digital PWM controller (centered, built-in RUN/STOP knob)."""
     with BuildPart() as bp_pwm:
         with BuildSketch(face_plane) as bez:
-            with Locations((16.0, 0.0)):
-                Rectangle(PWM_BEZEL_L, PWM_BEZEL_H)
+            Rectangle(PWM_BEZEL_L, PWM_BEZEL_H)
         extrude(amount=3.0)
         with BuildSketch(face_plane) as body:
-            with Locations((16.0, 0.0)):
-                Rectangle(PWM_CUT_L - 1.0, PWM_CUT_H - 1.0)
+            Rectangle(PWM_CUT_L - 1.0, PWM_CUT_H - 1.0)
         extrude(amount=-24.0)
-        # Rotary encoder knob (right side of bezel)
+        # Rotary encoder knob (right side of bezel — press for RUN/STOP)
         with BuildSketch(face_plane.offset(3.0)) as ksk:
-            with Locations((38.0, 0.0)):
+            with Locations((22.0, 0.0)):
                 Circle(radius=7.5)
         extrude(amount=14.0)
     pwm = bp_pwm.part
@@ -195,28 +183,14 @@ def build_reference_electronics(face_plane: Plane):
     # Red digital LED display accent bar on PWM faceplate
     with BuildPart() as bp_led:
         with BuildSketch(face_plane.offset(3.05)) as lsk:
-            with Locations((4.0, 2.0)):
+            with Locations((-12.0, 2.0)):
                 Rectangle(36.0, 16.0)
         extrude(amount=0.8)
     led = bp_led.part
     led.label = "PWM_LED_Display"
     led.color = Color(0.92, 0.12, 0.10)
 
-    # KCD1 Red Power Rocker Switch
-    with BuildPart() as bp_sw:
-        with BuildSketch(face_plane) as sbez:
-            with Locations((-42.0, 0.0)):
-                Rectangle(21.0, 15.0)
-        extrude(amount=3.0)
-        with BuildSketch(face_plane.offset(3.0)) as srock:
-            with Locations((-42.0, 0.0)):
-                Rectangle(15.0, 10.0)
-        extrude(amount=5.0)
-    sw = bp_sw.part
-    sw.label = "Power_Switch_KCD1"
-    sw.color = Color(0.86, 0.16, 0.14)
-
-    return pwm, led, sw
+    return pwm, led
 
 
 def build_motor_carriage() -> Solid:
@@ -601,9 +575,9 @@ for test_deg in (0.0, 6.0, 12.0, 38.0, 73.0):
     assert inter_vol < 1.0, f"Base/Carriage collision at {test_deg} deg: {inter_vol:.2f} mm^3"
     assert c_pose.bounding_box().min.Z > BASE_THICK + 2.0, f"Carriage hits base plate at {test_deg} deg"
 
-# Build bolt-on sloped Control Console + reference QWORK PWM & KCD1 switch
+# Build bolt-on sloped Control Console + reference QWORK PWM controller
 console, console_face_plane = build_control_console()
-pwm_ref, led_ref, sw_ref = build_reference_electronics(console_face_plane)
+pwm_ref, led_ref = build_reference_electronics(console_face_plane)
 
 # Export print-ready STLs seated flat at Z = 0.0!
 out_dir = os.path.dirname(os.path.abspath(__file__))
@@ -619,7 +593,7 @@ export_stl(carriage_print, os.path.join(out_dir, "launcher_deck.stl"))
 # 4. Control_Console: already flat on Z = 0.0 (hollow open bottom, ZERO supports!)
 export_stl(console, os.path.join(out_dir, "control_console.stl"))
 
-children = [base, carriage, cover, motor_l, motor_r, wheel_l, wheel_r, pivot_bolt, lock_bolt, console, pwm_ref, led_ref, sw_ref]
+children = [base, carriage, cover, motor_l, motor_r, wheel_l, wheel_r, pivot_bolt, lock_bolt, console, pwm_ref, led_ref]
 bolt6_json = os.path.join(out_dir, "bolt6_mesh.json")
 if os.path.exists(bolt6_json):
     bolt6 = build_bolt6_fitcheck(bolt6_json).moved(pitch_loc)

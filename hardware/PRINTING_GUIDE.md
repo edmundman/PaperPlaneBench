@@ -7,7 +7,7 @@ All 4 printable parts fit on any standard `220 × 220 mm` bed (Ender 3, Bambu A1
 | :--- | :--- | :--- | :--- | :--- |
 | `base_stand.stl` | `190 × 152 × 128` | Flat on base plate (as exported) | **None** | PLA or PETG, `0.2 mm` layer, `4` walls, `20%` gyroid |
 | `wing_deck_cover.stl` | `176 × 136 × 3.5` | Flat on bed (as exported — 2 symmetric plates) | **None** | PLA or PETG, `0.2 mm` layer, `4` walls, `100%` solid |
-| `control_console.stl` | `128 × 54 × 56` | Flat on open bottom (as exported) | **None** | PLA or PETG, `0.2 mm` layer, `3–4` walls, `20%` gyroid |
+| `control_console.stl` | `98 × 54 × 52` | Flat on open bottom (as exported) | **None** | PLA or PETG, `0.2 mm` layer, `3–4` walls, `20%` gyroid |
 | `motor_carriage.stl` | `176 × 136 × 68.5` | Upright (as exported) | **Tree / Normal** (touching build plate only, under flat motor plate) | PETG or PLA+, `0.2 mm` layer, `4` walls, `25%` gyroid |
 
 *(Tip: `base_stand.stl` has `0`, `6`, `12`, `38`, `73` engraved `1.0 mm` deep into the right tower face — hit the recessed numbers with a white paint marker or Sharpie after printing for instant high-contrast readability!)*
