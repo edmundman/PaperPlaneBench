@@ -152,7 +152,7 @@ async function callGemini({ model, system, messages, apiKey, maxOutputTokens }) 
   };
 }
 
-async function sendTurn({ provider, model, system, messages, baseUrl, apiKey, maxOutputTokens }) {
+export async function sendTurn({ provider, model, system, messages, baseUrl, apiKey, maxOutputTokens }) {
   if (provider === "anthropic") return callAnthropic({ model, system, messages, apiKey, maxOutputTokens });
   if (provider === "gemini") return callGemini({ model, system, messages, apiKey, maxOutputTokens });
   const oaiMsgs = [

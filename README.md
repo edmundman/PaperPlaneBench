@@ -33,6 +33,10 @@ A **generalist** submits one design for the selected tracks. A **specialist** st
 | tail_payload | 0.5 g point mass 80 mm aft of sheet centre | distance (m) | 14.3, 21.4 |
 | humid_thin | 60 gsm, 85% relative humidity | distance (m) | 11.6, 22.5 |
 
+## Launcher tasks
+
+Two extra tasks use a simulation of the [machine launcher](hardware/SHOPPING_LIST_AND_BUILD_GUIDE.md): tune its angle and power for a fixed Classic Dart, or design a plane together with its launch settings. They are scored separately from the tracks above. See [bench/LAUNCHER.md](bench/LAUNCHER.md).
+
 ## Model experiments
 
 These commands make paid API requests. Set `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` for the chosen provider. Set `MODEL` to a model identifier and `N` to the planned number of replicate blocks. Vision uses the lockfile's Playwright Chromium.
