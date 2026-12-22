@@ -27,7 +27,6 @@ img,video{display:block;max-width:100%}
 video{width:100%;height:auto;aspect-ratio:16/9;background:var(--sky);object-fit:cover}
 .band{padding:clamp(48px,6vw,88px) max(16px,calc((100% - 1240px)/2),4vw)}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:28px}
-.head p{order:1;flex:1 0 100%;max-width:72ch;color:var(--soft)}
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px 24px;height:60px;padding:0 max(16px,calc((100% - 1240px)/2),4vw);background:#fff}
 nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
 nav a:first-child{margin-right:auto;font-weight:800;font-stretch:112%;font-size:19px}
@@ -35,21 +34,20 @@ nav a:hover,.head a:hover{text-decoration:underline}
 .hero{position:relative;background:var(--sky)}
 .hero video{height:min(56.25vw,calc(100vh - 60px));min-height:480px;aspect-ratio:auto;object-position:50% 60%}
 .hero div{position:absolute;top:clamp(24px,4vw,56px);left:max(16px,calc((100% - 1240px)/2),4vw);max-width:min(620px,48%)}
-.hero p{font-size:19px;margin:14px 0 22px;max-width:36ch}
-.hero .btn{margin:0 8px 8px 0}
+.hero p{font-size:19px;margin:0}
+.hero .btn{margin:24px 8px 0 0}
 .btn{display:inline-block;min-height:46px;padding:10px 20px;border:2px solid var(--ink);border-radius:6px;background:var(--ink);color:#fff;font:600 16px/22px Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .btn.line{background:#fff;color:var(--ink)}
 .btn:hover{background:var(--orange);border-color:var(--orange);color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
 .wide{grid-column:1/-1}
 article video{border-radius:6px;cursor:pointer}
-.cap{display:flex;justify-content:space-between;gap:20px;padding-top:14px}
-.cap h3+p{color:var(--soft);margin-top:4px}
+.cap{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-top:14px}
 .best{text-align:right;font-size:15px;color:var(--soft);flex:none;max-width:45%}
-.best b{display:block;color:var(--ink);font-size:32px;line-height:1;font-stretch:112%;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.best b{color:var(--ink);font-size:32px;line-height:1;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
 .sub{margin:64px 0 24px;font-size:clamp(26px,2.6vw,34px)}
 .orange{background:var(--orange)}
-.orange :is(p,.cap h3+p,.best){color:var(--ink)}
+.orange .best{color:var(--ink)}
 .tune{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 40px;align-items:center;margin-top:40px;padding:clamp(18px,3vw,36px);background:#fff;border-radius:6px}
 .tune svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;shape-rendering:crispEdges}
 .key{font-size:15px;color:var(--soft);margin-top:8px}
@@ -59,7 +57,6 @@ article video{border-radius:6px;cursor:pointer}
 .tune input{display:block;width:100%;height:36px;accent-color:var(--orange)}
 iframe{display:block;width:100%;height:780px;border:1px solid var(--line);border-radius:6px;background:#fff}
 .sky{background:var(--sky)}
-.sky .head p{color:var(--ink)}
 .planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .planes a{background:#fff;border-radius:6px;padding:12px 20px 18px;text-decoration:none}
 .planes a:hover h3{text-decoration:underline}
@@ -68,9 +65,6 @@ iframe{display:block;width:100%;height:780px;border:1px solid var(--line);border
 .code{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .code div{display:flex;flex-direction:column;align-items:start;gap:12px}
 pre{width:100%;flex:1;overflow-x:auto;padding:18px;border-radius:6px;background:var(--ink);color:#fff;font:14px/1.6 ui-monospace,Menlo,monospace}
-details{margin-top:48px;border-top:1px solid var(--line);padding-top:18px}
-summary{cursor:pointer;font-weight:600;padding:8px 0}
-details img{width:100%;margin-top:20px}
 footer{background:var(--ink);color:#fff}
 footer.band{padding-block:36px}
 footer p{max-width:80ch}
@@ -101,11 +95,10 @@ iframe{height:640px}
 <header class="hero">
   <div>
     <h1>AI models fold paper planes. We throw them.</h1>
-    <p>One A4 sheet, nine tasks, and a simulator where the paper bends.</p>
     <a class="btn" href="#tasks">See the tasks</a>
-    <a class="btn line" href="app.html?v=8">Fly them in 3D</a>
+    <a class="btn line" href="app.html?v=9">Fly them in 3D</a>
   </div>
-  <video src="clips/hero.mp4?v=8" poster="clips/hero.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six paper planes racing down a marked field"></video>
+  <video src="clips/hero.mp4?v=9" poster="clips/hero.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six paper planes racing down a marked field"></video>
 </header>
 
 <main>
@@ -113,39 +106,38 @@ iframe{height:640px}
   <div class="head">
     <h2>Seven ways to throw a plane</h2>
     <button class="btn line" id="motion" type="button">Pause videos</button>
-    <p>Each clip is one throw, the same for every plane. The big number is the best average so far over all scored throws. “Search” planes were found by a computer search, not designed by a model.</p>
   </div>
   <div class="grid">
       <article class="wide">
-        <video src="clips/wr_distance.mp4?v=8" poster="clips/wr_distance.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six planes in a long-distance throw"></video>
-        <div class="cap"><div><h3>Go far</h3><p>Heavy paper, thrown at over 100 km/h.</p></div><p class="best"><b>57.4 m</b>Search: thin paper</p></div>
+        <video src="clips/wr_distance.mp4?v=9" poster="clips/wr_distance.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six planes in a long-distance throw"></video>
+        <div class="cap"><h3>Go far</h3><p class="best">Best <b>57.4 m</b></p></div>
       </article>
       <article>
-        <video src="clips/cruiser.mp4?v=8" poster="clips/cruiser.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes in an everyday throw; one flies backwards"></video>
-        <div class="cap"><div><h3>Fly straight</h3><p>A normal sheet and a normal throw.</p></div><p class="best"><b>16.2 m</b>Nakamura Lock</p></div>
+        <video src="clips/cruiser.mp4?v=9" poster="clips/cruiser.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes in an everyday throw; one flies backwards"></video>
+        <div class="cap"><h3>Fly straight</h3><p class="best">Best <b>16.2 m</b></p></div>
       </article>
       <article>
-        <video src="clips/hang_time.mp4?v=8" poster="clips/hang_time.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes thrown steeply upward"></video>
-        <div class="cap"><div><h3>Stay up</h3><p>Thrown almost straight up. Seconds count, not metres.</p></div><p class="best"><b>7.4 s</b>Search: hang time</p></div>
+        <video src="clips/hang_time.mp4?v=9" poster="clips/hang_time.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes thrown steeply upward"></video>
+        <div class="cap"><h3>Stay up</h3><p class="best">Best <b>7.4 s</b></p></div>
       </article>
   </div>
   <h3 class="sub">Then we make it awkward</h3>
   <div class="grid">
       <article>
-        <video src="clips/ceiling_cap.mp4?v=8" poster="clips/ceiling_cap.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes flying under a red ceiling"></video>
-        <div class="cap"><div><h3>Low ceiling</h3><p>There’s a roof at 2.8 m.</p></div><p class="best"><b>19.5 m</b>Horizon</p></div>
+        <video src="clips/ceiling_cap.mp4?v=9" poster="clips/ceiling_cap.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes flying under a red ceiling"></video>
+        <div class="cap"><h3>Low ceiling</h3><p class="best">Best <b>19.5 m</b></p></div>
       </article>
       <article>
-        <video src="clips/crosswind.mp4?v=8" poster="clips/crosswind.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes blown sideways by wind"></video>
-        <div class="cap"><div><h3>Crosswind</h3><p>2.5 m/s from the side. Drift costs you.</p></div><p class="best"><b>15.9 m</b>Search: crosswind</p></div>
+        <video src="clips/crosswind.mp4?v=9" poster="clips/crosswind.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes blown sideways by wind"></video>
+        <div class="cap"><h3>Crosswind</h3><p class="best">Best <b>15.9 m</b></p></div>
       </article>
       <article>
-        <video src="clips/tail_payload.mp4?v=8" poster="clips/tail_payload.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes carrying a paperclip"></video>
-        <div class="cap"><div><h3>Paperclip</h3><p>Half a gram clipped on the tail.</p></div><p class="best"><b>16.6 m</b>Search: payload</p></div>
+        <video src="clips/tail_payload.mp4?v=9" poster="clips/tail_payload.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes carrying a paperclip"></video>
+        <div class="cap"><h3>Paperclip</h3><p class="best">Best <b>16.6 m</b></p></div>
       </article>
       <article>
-        <video src="clips/humid_thin.mp4?v=8" poster="clips/humid_thin.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes made of thin damp paper"></video>
-        <div class="cap"><div><h3>Damp paper</h3><p>Thin, soggy sheets that buckle.</p></div><p class="best"><b>20.6 m</b>Search: distance</p></div>
+        <video src="clips/humid_thin.mp4?v=9" poster="clips/humid_thin.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes made of thin damp paper"></video>
+        <div class="cap"><h3>Damp paper</h3><p class="best">Best <b>20.6 m</b></p></div>
       </article>
   </div>
 </section>
@@ -153,25 +145,23 @@ iframe{height:640px}
 <section class="band orange" id="launcher">
   <div class="head">
     <h2>Now give it a machine</h2>
-    <p>Two spinning wheels fire the plane. The model picks the angle and power, gets six test settings, then has to commit.</p>
   </div>
   <div class="grid">
       <article>
-        <video src="clips/launcher_dart.mp4?v=8" poster="clips/launcher_dart.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing three darts at 20, 33 and 40 percent power"></video>
-        <div class="cap"><div><h3>Tune it</h3><p>Same classic dart every time. Only the settings change.</p></div><p class="best"><b>16.9 m</b>Average at 12°, 32.5%</p></div>
+        <video src="clips/launcher_dart.mp4?v=9" poster="clips/launcher_dart.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing three darts at 20, 33 and 40 percent power"></video>
+        <div class="cap"><h3>Aim the launcher</h3><p class="best">Best <b>16.9 m</b></p></div>
       </article>
       <article>
-        <video src="clips/launcher_design.mp4?v=8" poster="clips/launcher_design.jpg?v=8" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing four different planes at their own settings"></video>
-        <div class="cap"><div><h3>Design for it</h3><p>Bring your own plane and your own settings.</p></div><p class="best"><b>50.4 m</b>Search: thin paper</p></div>
+        <video src="clips/launcher_design.mp4?v=9" poster="clips/launcher_design.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing four different planes at their own settings"></video>
+        <div class="cap"><h3>Aim it and build the plane</h3><p class="best">Best <b>50.4 m</b></p></div>
       </article>
   </div>
   <div class="tune">
     <div><svg id="heat" viewBox="0 0 640 448" role="img" aria-label="Map of dart distance for every launcher angle and power"></svg>
-    <p class="key">Angle up, power across. Darker flies further, up to 19.7 m.</p></div>
+    <p class="key">Angle up, power across. Darker flies further.</p></div>
     <div>
       <h3>More power isn’t more distance</h3>
       <output id="dist" for="ang pow"></output>
-      <p>Past about 35% the dart loops. This is one clean shot per setting, so a lucky spot may not repeat.</p>
       <label for="ang">Angle <span id="angV"></span></label>
       <input id="ang" type="range" min="0" max="25" value="4">
       <label for="pow">Power <span id="powV"></span></label>
@@ -183,29 +173,27 @@ iframe{height:640px}
 <section class="band" id="leaderboard">
   <div class="head">
     <h2>Leaderboard</h2>
-    <a class="btn line" href="app.html?v=8">Open full screen</a>
-    <p>No model has an official score on the current version yet. Rows marked ARCHIVED are older model designs, flown again.</p>
+    <a class="btn line" href="app.html?v=9">Open full screen</a>
   </div>
-  <iframe src="app.html?v=8" title="Leaderboard and 3D arena" loading="lazy"></iframe>
+  <iframe src="app.html?v=9" title="Leaderboard and 3D arena" loading="lazy"></iframe>
 </section>
 
 <section class="band sky" id="planes">
   <div class="head">
     <h2>Fold one yourself</h2>
-    <p>Print the A4 sheet, follow the creases, throw it.</p>
   </div>
   <div class="planes">
-    <a href="planes/suzanne.pdf?v=8"><img src="planes/suzanne-3d.svg?v=8" alt="" loading="lazy"><h3>Suzanne</h3><p>The 2012 distance record holder. 6 folds, PDF.</p></a>
-    <a href="planes/apex100.pdf?v=8"><img src="planes/apex100-3d.svg?v=8" alt="" loading="lazy"><h3>Apex-100</h3><p>Trained to go far. 9 folds, PDF.</p></a>
-    <a href="planes/horizon.pdf?v=8"><img src="planes/horizon-3d.svg?v=8" alt="" loading="lazy"><h3>Horizon</h3><p>Best under the low ceiling. 10 folds, PDF.</p></a>
-    <a href="planes/search_payload.pdf?v=8"><img src="planes/search_payload-3d.svg?v=8" alt="" loading="lazy"><h3>Search: payload</h3><p>Best with the paperclip. 7 folds, PDF.</p></a>
-    <a href="planes/broad_glider.pdf?v=8"><img src="planes/broad_glider-3d.svg?v=8" alt="" loading="lazy"><h3>Broad Glider</h3><p>Designed by gpt-6.2-sol. 4 folds, PDF.</p></a>
-    <a href="planes/cloud9.pdf?v=8"><img src="planes/cloud9-3d.svg?v=8" alt="" loading="lazy"><h3>Cloud-9</h3><p>Unstable, but it tries. 9 folds, PDF.</p></a>
+    <a href="planes/suzanne.pdf?v=9"><img src="planes/suzanne-3d.svg?v=9" alt="" loading="lazy"><h3>Suzanne</h3><p>6 folds</p></a>
+    <a href="planes/apex100.pdf?v=9"><img src="planes/apex100-3d.svg?v=9" alt="" loading="lazy"><h3>Apex-100</h3><p>9 folds</p></a>
+    <a href="planes/horizon.pdf?v=9"><img src="planes/horizon-3d.svg?v=9" alt="" loading="lazy"><h3>Horizon</h3><p>10 folds</p></a>
+    <a href="planes/search_payload.pdf?v=9"><img src="planes/search_payload-3d.svg?v=9" alt="" loading="lazy"><h3>Search: payload</h3><p>7 folds</p></a>
+    <a href="planes/broad_glider.pdf?v=9"><img src="planes/broad_glider-3d.svg?v=9" alt="" loading="lazy"><h3>Broad Glider</h3><p>4 folds</p></a>
+    <a href="planes/cloud9.pdf?v=9"><img src="planes/cloud9-3d.svg?v=9" alt="" loading="lazy"><h3>Cloud-9</h3><p>9 folds</p></a>
   </div>
 </section>
 
 <section class="band" id="run">
-  <div class="head"><h2>Test your model</h2><p>Runs with <a href="https://github.com/UKGovernmentBEIS/inspect_ai">inspect_ai</a>.</p></div>
+  <div class="head"><h2>Test your model</h2></div>
   <div class="code">
     <div><pre id="cmd">git clone https://github.com/edmundman/PaperPlaneBench.git
 cd PaperPlaneBench
@@ -221,19 +209,11 @@ inspect eval \
   url   = {https://edmundman.github.io/PaperPlaneBench/}
 }</pre><button class="btn line" type="button" data-copy="bib">Copy citation</button></div>
   </div>
-  <details>
-    <summary>Charts from the old version</summary>
-    <p>Made with an earlier simulator and rules, so they don’t compare with anything above.</p>
-    <img src="figures/fig1_modes.svg?v=2" alt="Scores by mode" loading="lazy">
-    <img src="figures/fig2_cost.svg?v=2" alt="Cost against score" loading="lazy">
-    <img src="figures/fig3_taxonomy.svg?v=2" alt="Types of failure" loading="lazy">
-    <img src="figures/fig4_gallery.svg?v=2" alt="Archived designs" loading="lazy">
-  </details>
 </section>
 </main>
 
 <footer class="band">
-  <p>Everything here is simulated. The aerodynamics agree with a reference wing code and published flat-plate data, but haven’t been checked against real throws yet. <a href="https://github.com/edmundman/PaperPlaneBench">Code and method on GitHub</a></p>
+  <p>All flights are simulated. <a href="https://github.com/edmundman/PaperPlaneBench">See how it works</a></p>
 </footer>
 
 <script>

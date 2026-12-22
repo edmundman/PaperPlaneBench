@@ -5,14 +5,23 @@ import { TRACKS, ALL_TRACKS, judgeSubmission } from "../bench/judge.js";
 import { buildPrintableSvg } from "../bench/export-svg.js";
 import { replay } from "../sim/sheet.js";
 import { panels } from "../sim/model.js";
-import { paper, tips } from "../sim/paper.js";
+import { paper } from "../sim/paper.js";
 import { fly, sample } from "../sim/panelFlight.js";
 import { field } from "../sim/field.js";
 
 const $ = (id) => document.getElementById(id);
-if (resultsData.simHash && $("simBadge")) {
-  $("simBadge").textContent = `${resultsData.version} · sim ${resultsData.simHash.slice(0, 12)}`;
-}
+if (window.self !== window.top) document.body.classList.add("embed"); // The site already shows the name.
+
+// Plain names for visitors; the full labels stay in the data.
+const MAKERS = { "RL Baseline": "Trained by us", "Human Baseline": "Classic", "World-Record Ref": "Record plane", "Real-world record": "Record plane", "Search baseline": "Computer search" };
+const SEARCH_NAMES = { wr_distance: "distance", hang_time: "hang time", crosswind: "crosswind", tail_payload: "payload", humid_thin: "thin paper" };
+const TASKS = { cruiser: "Fly straight", wr_distance: "Go far", hang_time: "Stay up", ceiling_cap: "Low ceiling", crosswind: "Crosswind", tail_payload: "Paperclip", humid_thin: "Damp paper" };
+const maker = (rec) => MAKERS[rec.model] ?? rec.model;
+const planeName = (name = "") => {
+  if (!name.startsWith("Search best: ")) return name.replace(/ \(RL .*\)$/, "").replace(/ \(Collins.*\)$/, "");
+  const id = ALL_TRACKS.find((t) => TRACKS[t].label.startsWith(name.slice(13)));
+  return `Search: ${SEARCH_NAMES[id] ?? name.slice(13)}`;
+};
 
 const PRESETS = {
   cruiser: { speed: 11, angle: 12, wind: 0 },
@@ -149,8 +158,8 @@ function renderInspector(rec) {
   const ok = Boolean(rec.ok && rec.entry);
   const hasGeom = Boolean(rec.entry && Array.isArray(rec.entry.actions) && rec.entry.actions.length);
   const e = rec.entry || { name: `FAILED: ${rec.code || "INVALID"}`, color: "#ef4444" };
-  $("insModel").textContent = `${rec.model} · ${rec.mode || "baseline"}`;
-  $("insName").textContent = ok ? e.name : `${e.name} (DISQUALIFIED)`;
+  $("insModel").textContent = maker(rec);
+  $("insName").textContent = ok ? planeName(e.name) : `${e.name} (couldn’t be folded)`;
   $("insScore").textContent = `${(rec.compositeScore || 0).toFixed(1)}/100`;
 
   // Crease pattern SVG preview (even for failed fold-audit planes!)
@@ -174,20 +183,11 @@ function renderInspector(rec) {
     pills.push(
       `<span class="pill">${e.landscape ? "Landscape A4" : "Portrait A4"}</span>`,
       `<span class="pill">${e.actions ? e.actions.length : 5} folds</span>`,
-      `<span class="pill">${e.maxLayers || 6} ply max</span>`,
-      `<span class="pill">${e.keelMm || 20}mm keel</span>`,
     );
-  }
-  if (rec.validRate != null && !rec.isReference) {
-    pills.push(`<span class="pill ${rec.validRate > 0 ? "win" : ""}">${rec.validRate}% valid</span>`);
-  }
-  if (rec.usage?.apiTimeSec) {
-    const totTok = (rec.usage.inputTokens || 0) + (rec.usage.outputTokens || 0) + (rec.usage.reasoningTokens || 0);
-    pills.push(`<span class="pill llm">${rec.usage.apiTimeSec}s · ${(totTok / 1000).toFixed(1)}k tok</span>`);
   }
   $("insMeta").innerHTML = pills.join("");
   $("insReason").textContent = ok
-    ? e.reasoning || (rec.isReference ? "Reference benchmark baseline plane." : "No reasoning notes provided.")
+    ? e.reasoning || ""
     : `DISQUALIFIED [${rec.code}]: ${rec.error || rec.feedback || "Failed physical validation."}` + (e.reasoning ? `\n\nModel notes: ${e.reasoning}` : "");
 
   // Iterative Turn Chart
@@ -209,7 +209,7 @@ function renderInspector(rec) {
     ? ALL_TRACKS.map((tid) => {
         const tr = rec.tracks?.[tid];
         if (!tr) return "";
-        return `<div class="tCard"><span>${tr.score}</span><small>${TRACKS[tid].label.split(" (")[0]}</small><strong>${fmtTrack(rec, tid)}</strong></div>`;
+        return `<div class="tCard"><span>${tr.score}</span><small>${TASKS[tid]}</small><strong>${fmtTrack(rec, tid)}</strong></div>`;
       }).join("")
     : "";
 
@@ -223,9 +223,6 @@ function renderBoardTable() {
     .filter((r) => {
       if (filterMode === "all") return true;
       if (filterMode === "ref") return r.isReference;
-      if (filterMode === "agentic") return !r.isReference && String(r.mode || "").includes("agentic");
-      if (filterMode === "iterative") return !r.isReference && String(r.mode || "").includes("iterative");
-      if (filterMode === "zero-shot") return !r.isReference && String(r.mode || "").includes("zero-shot");
       return !r.isReference;
     })
     .sort((a, b) => trackVal(b, sortKey) - trackVal(a, sortKey));
@@ -236,29 +233,16 @@ function renderBoardTable() {
     .map((r, i) => {
       const sel = r === selectedRec ? "sel" : "";
       const ref = r.isReference ? "ref" : "";
-      const mLabel = r.provider === "search"
-        ? "SEARCH"
-        : r.provider === "record"
-        ? "RECORD"
-        : r.isReference
-        ? "REF"
-        : String(r.mode || "").includes("agentic")
-          ? "AGENTIC"
-          : String(r.mode || "").includes("iterative")
-            ? (r.mode.includes("vision") ? "ITER+VIS" : "ITER+TEXT")
-            : "ZERO-SHOT";
-      const pillCls = r.isReference ? "pill" : mLabel === "AGENTIC" ? "pill win" : "pill llm";
-      const tag = `<span class="${pillCls}">${mLabel}</span>` +
-        (r.archived ? ` <span class="pill" title="Pre-v4 design flown again with the current simulator; not a v4 result. Archived score ${r.archivedComposite}" style="background:#f1f5f9;color:#64748b">ARCHIVED</span>` : "");
+      const tag = r.archived ? '<span class="pill">earlier round</span>' : "";
       const pct = Math.min(100, Math.round(r.compositeScore));
       const dotCol = r.ok && r.entry ? r.entry.color || "#6366f1" : "#ef4444";
       const planeCell = r.ok && r.entry
-        ? r.entry.name
-        : `${r.entry?.name ? r.entry.name + " " : ""}<span class="pill" style="background:#fef2f2;color:#dc2626">FAIL: ${r.code || "INVALID"}</span>`;
+        ? planeName(r.entry.name)
+        : `${r.entry?.name ? r.entry.name + " " : ""}<span class="pill" style="background:#fef2f2;color:#dc2626">couldn’t be folded</span>`;
       return (
         `<tr data-idx="${i}" class="${sel} ${ref}">` +
         `<td class="num">${i + 1}</td>` +
-        `<td><div class="mcell"><span class="dot" style="background:${dotCol}"></span><strong>${r.model}</strong> ${tag}</div></td>` +
+        `<td><div class="mcell"><span class="dot" style="background:${dotCol}"></span><strong>${maker(r)}</strong> ${tag}</div></td>` +
         `<td>${planeCell}</td>` +
         `<td class="num"><div class="scoreBar"><div class="barTrack"><div class="barFill" style="width:${pct}%"></div></div><strong>${(r.compositeScore || 0).toFixed(1)}</strong></div></td>` +
         ALL_TRACKS.map((tid) => `<td class="num">${fmtTrack(r, tid)}</td>`).join("") +
@@ -327,7 +311,7 @@ $("pv3d").addEventListener("pointermove", (e) => {
 $("pv3d").addEventListener("pointerup", () => (pvDrag = null));
 
 $("insRaceBtn").onclick = () => {
-  const targetName = (selectedRec?.specialistPlanes?.[trackId] ?? selectedRec?.entry)?.name;
+  const targetName = planeName((selectedRec?.specialistPlanes?.[trackId] ?? selectedRec?.entry)?.name);
   showTab("race");
   let idx = runs.findIndex((r) => r.name === targetName);
   if (idx < 0) {
@@ -372,7 +356,7 @@ function syncSliders() {
 function simulate(preview = true) {
   stop();
   const tr = TRACKS[trackId];
-  $("tag").textContent = `V4 PREVIEW  /  ${tr.label.toUpperCase()}`;
+  $("title").textContent = TASKS[trackId];
   const planes = flyableRecords().map((r) => r.specialistPlanes ? r.specialistPlanes[trackId] : r.entry).filter(Boolean);
 
   runs = planes.map((r) => {
@@ -386,7 +370,7 @@ function simulate(preview = true) {
       sheet: sh,
       dt: 0.001,
     });
-    return { ...r, b: sh.b, sheet: sh, path, end: path.at(-1) };
+    return { ...r, name: planeName(r.name), b: sh.b, sheet: sh, path, end: path.at(-1) };
   });
 
   duration = Math.max(0.1, ...runs.map((r) => r.end.t));
@@ -419,12 +403,6 @@ function paint() {
   if (!scene) return;
   scene.render(t);
   const live = runs.map((r) => sample(r.path, t));
-  if (runs[focus]) {
-    const [l, r] = tips(runs[focus].sheet, live[focus].flex);
-    $("flexMeter").textContent =
-      `${runs[focus].name} · Tip flex L ${l.toFixed(1)} mm / R ${r.toFixed(1)} mm` +
-      (gain > 1 ? ` (visual ×${gain})` : "");
-  }
   const order = live.map((_, i) => i).sort((a, b) => live[b].pos[0] - live[a].pos[0]);
   const done = t >= duration - 1e-4;
   runs.forEach((r, i) => {
@@ -440,7 +418,7 @@ function paint() {
   $("seek").value = Math.round((10000 * t) / duration);
   $("resultText").textContent = done && runs.length > 1
     ? `${runs[order[0]].name} wins at ${live[order[0]].pos[0].toFixed(1)} m (+${(live[order[0]].pos[0] - live[order[1]].pos[0]).toFixed(1)} m over ${runs[order[1]].name}).`
-    : `Same release for all ${runs.length} planes · Realistic flexible paper · Click a plane to chase.`;
+    : "";
 }
 
 function play() {
