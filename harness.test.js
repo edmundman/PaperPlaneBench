@@ -7,7 +7,7 @@ import { judgeSubmission, evaluateTrack, TRACKS } from "./bench/judge.js";
 import { paper, AERO } from "./sim/paper.js";
 import { fly } from "./sim/panelFlight.js";
 import { compileSubmission } from "./bench/schema.js";
-import { loadSystemPrompt, runIterativeEval, SAMPLING } from "./bench/runner.js";
+import { postDroppingRejected, loadSystemPrompt, runIterativeEval, SAMPLING } from "./bench/runner.js";
 import { main } from "./bench/experiments.mjs";
 import { runMatrix } from "./bench/run-paper-matrix.mjs";
 import { summarize } from "./bench/summarize.mjs";
@@ -93,7 +93,7 @@ test("the matrix continues after an API failure and resumes only the missing ses
   let calls = 0, failAt = 7; // first call of the text arm in block 1
   t.mock.method(globalThis, "fetch", async () => {
     calls++;
-    if (calls === failAt) return new Response("overloaded", { status: 500 });
+    if (calls === failAt) return new Response("forbidden", { status: 403 });
     return Response.json({ choices: [{ message: { content: "{}" }, finish_reason: "stop" }] });
   });
   const args = ["--provider", "openai", "--model", "fixture", "--repeats", "1", "--out", out, "--tracks", "ceiling_cap"];
@@ -110,6 +110,18 @@ test("the matrix continues after an API failure and resumes only the missing ses
   assert.equal(report.conditions.text.infrastructureFailures, 1);
   assert.equal(report.differences["text minus independent"].missingPairs, 0);
   assert.throws(() => summarize([...runs, runs.find(r => r.config.condition === "text" && !r.config.incomplete)]), /Duplicate/);
+});
+
+test("transient API errors are retried, exhausted quotas are not", async t => {
+  t.mock.method(globalThis, "setTimeout", (fn) => { queueMicrotask(fn); });
+  const replies = [new Response("overloaded", { status: 529 }), new Response("slow down", { status: 429 }), Response.json({ done: true })];
+  let calls = 0;
+  const { data } = await postDroppingRejected("API", {}, async () => replies[calls++]);
+  assert.equal(data.done, true);
+  assert.equal(calls, 3);
+  calls = 0;
+  await assert.rejects(postDroppingRejected("API", {}, async () => { calls++; return new Response("insufficient_quota", { status: 429 }); }), /429/);
+  assert.equal(calls, 1);
 });
 
 test("raw feedback omits heuristic advice but keeps measurements and flags", () => {

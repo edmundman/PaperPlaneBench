@@ -39,11 +39,32 @@ export function apiKeyFor(provider) {
 
 const mentions = (text, key) => (key === "thinkingConfig" ? /thinking/i : new RegExp(key, "i")).test(text);
 
-// Retry a 400 without each optional parameter the error names. Anything else is fatal.
+// Wait out rate limits, overload and dropped connections. An exhausted quota is not transient.
+const RETRY_DELAYS = [5, 15, 45, 90];
+async function sendWithRetry(label, send) {
+  for (let attempt = 0; ; attempt++) {
+    const last = attempt === RETRY_DELAYS.length;
+    let res, reason;
+    try {
+      res = await send();
+      if (![408, 409, 429, 500, 502, 503, 504, 529].includes(res.status) || last) return res;
+      if (/insufficient_quota|billing|credit balance/i.test(await res.clone().text())) return res;
+      reason = res.status;
+    } catch (error) {
+      if (last) throw error;
+      reason = error.cause?.code ?? error.message;
+    }
+    const wait = Math.min(120, Math.max(RETRY_DELAYS[attempt], Number(res?.headers.get("retry-after")) || 0));
+    console.log(`  ${label}: ${reason}, retrying in ${wait}s`);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+  }
+}
+
+// Retry a 400 without each optional parameter the error names. Other client errors are fatal.
 export async function postDroppingRejected(label, optional, send) {
   const params = { ...optional };
   for (;;) {
-    const res = await send(params);
+    const res = await sendWithRetry(label, () => send(params));
     if (res.ok) return { data: await res.json(), params };
     const text = await res.text();
     const key = res.status === 400 && Object.keys(params).find((k) => mentions(text, k));

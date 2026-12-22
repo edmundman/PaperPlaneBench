@@ -34,7 +34,7 @@ const PRESETS = {
 };
 
 let customRecords = [];
-let filterMode = "all";
+let filterMode = "ai";
 let sortKey = "composite";
 let selectedRec = null;
 
@@ -59,7 +59,7 @@ function allRecords() {
   return resultsData.entries || [];
 }
 
-// The arena races the references, search designs and the top archived designs, plus any plane
+// The arena races the references, search designs and the top model designs, plus any plane
 // the user pasted or selected, so the field stays readable.
 function flyableRecords() {
   return [...customRecords, ...allRecords().filter((r) => r.inRace || r === selectedRec)].filter((e) => e.ok && e.entry);
@@ -67,12 +67,14 @@ function flyableRecords() {
 
 function trackVal(rec, key) {
   if (key === "composite") return rec.compositeScore || 0;
+  if (key === "dart" || key === "design") return rec.launcher?.[key]?.distance ?? -1;
   const tr = rec.tracks?.[key];
   if (!tr) return -1;
   return tr.metric === "dur" ? tr.meanDur : tr.metric === "effectiveDist" ? tr.meanEffDist : tr.meanDist;
 }
 
 function fmtTrack(rec, key) {
+  if (key === "dart" || key === "design") return rec.launcher?.[key] ? `${rec.launcher[key].distance.toFixed(1)}m` : "—";
   const tr = rec.tracks?.[key];
   if (!tr) return "—";
   if (tr.metric === "dur") return `${tr.meanDur.toFixed(1)}s`;
@@ -158,7 +160,7 @@ function renderInspector(rec) {
   const ok = Boolean(rec.ok && rec.entry);
   const hasGeom = Boolean(rec.entry && Array.isArray(rec.entry.actions) && rec.entry.actions.length);
   const e = rec.entry || { name: `FAILED: ${rec.code || "INVALID"}`, color: "#ef4444" };
-  $("insModel").textContent = maker(rec);
+  $("insModel").textContent = maker(rec) + (rec.complete === false ? " (incomplete)" : "");
   $("insName").textContent = ok ? planeName(e.name) : `${e.name} (invalid fold)`;
   $("insScore").textContent = `${(rec.compositeScore || 0).toFixed(1)}/100`;
 
@@ -213,6 +215,15 @@ function renderInspector(rec) {
       }).join("")
     : "";
 
+  // Mean score for each way of asking, with every session counted.
+  const METHODS = { "zero-shot": "One try", independent: "5 tries, no feedback", text: "5 tries, feedback", vision: "5 tries, feedback + image" };
+  $("insMethods").innerHTML = rec.scores
+    ? "<h3>Score by method</h3>" + Object.entries(METHODS).filter(([k]) => rec.scores[k]?.length).map(([k, label]) => {
+        const m = rec.scores[k].reduce((a, b) => a + b, 0) / rec.scores[k].length;
+        return `<div class="method" title="Rounds: ${rec.scores[k].join(", ")}"><span>${label}</span><i style="width:${Math.max(1, m)}%"></i><strong>${m.toFixed(1)}</strong></div>`;
+      }).join("")
+    : "";
+
   $("insRaceBtn").disabled = !ok;
   $("insSvgBtn").disabled = !(ok && Array.isArray(e.actions));
   renderBoardTable();
@@ -233,7 +244,6 @@ function renderBoardTable() {
     .map((r, i) => {
       const sel = r === selectedRec ? "sel" : "";
       const ref = r.isReference ? "ref" : "";
-      const tag = r.archived ? '<span class="pill">earlier round</span>' : "";
       const pct = Math.min(100, Math.round(r.compositeScore));
       const dotCol = r.ok && r.entry ? r.entry.color || "#6366f1" : "#ef4444";
       const planeCell = r.ok && r.entry
@@ -241,11 +251,11 @@ function renderBoardTable() {
         : `${r.entry?.name ? r.entry.name + " " : ""}<span class="pill" style="background:#fef2f2;color:#dc2626">invalid fold</span>`;
       return (
         `<tr data-idx="${i}" class="${sel} ${ref}">` +
-        `<td class="num">${i + 1}</td>` +
-        `<td><div class="mcell"><span class="dot" style="background:${dotCol}"></span><strong>${maker(r)}</strong> ${tag}</div></td>` +
-        `<td>${planeCell}</td>` +
+        `<td class="num">${r.complete === false ? "–" : list.slice(0, i + 1).filter((x) => x.complete !== false).length}</td>` +
+        `<td><div class="mcell"><span class="dot" style="background:${dotCol}"></span><strong>${maker(r)}</strong>${r.complete === false ? ` <span class="pill" title="${r.scores.text.length} of ${resultsData.rounds} rounds finished">incomplete</span>` : ""}</div></td>` +
+        `<td class="plane">${planeCell}</td>` +
         `<td class="num"><div class="scoreBar"><div class="barTrack"><div class="barFill" style="width:${pct}%"></div></div><strong>${(r.compositeScore || 0).toFixed(1)}</strong></div></td>` +
-        ALL_TRACKS.map((tid) => `<td class="num">${fmtTrack(r, tid)}</td>`).join("") +
+        [...ALL_TRACKS, "dart", "design"].map((tid) => `<td class="num">${fmtTrack(r, tid)}</td>`).join("") +
         `</tr>`
       );
     })
@@ -311,7 +321,7 @@ $("pv3d").addEventListener("pointermove", (e) => {
 $("pv3d").addEventListener("pointerup", () => (pvDrag = null));
 
 $("insRaceBtn").onclick = () => {
-  const targetName = planeName((selectedRec?.specialistPlanes?.[trackId] ?? selectedRec?.entry)?.name);
+  const targetName = selectedRec?.isReference ? planeName(selectedRec.entry?.name) : selectedRec?.model;
   showTab("race");
   let idx = runs.findIndex((r) => r.name === targetName);
   if (idx < 0) {
@@ -357,7 +367,7 @@ function simulate(preview = true) {
   stop();
   const tr = TRACKS[trackId];
   $("title").textContent = TASKS[trackId];
-  const planes = flyableRecords().map((r) => r.specialistPlanes ? r.specialistPlanes[trackId] : r.entry).filter(Boolean);
+  const planes = flyableRecords().map((r) => ({ ...r.entry, label: r.isReference ? planeName(r.entry.name) : r.model }));
 
   runs = planes.map((r) => {
     const sh = paper(r, { ...tr.options, payload: tr.payload });
@@ -370,7 +380,7 @@ function simulate(preview = true) {
       sheet: sh,
       dt: 0.001,
     });
-    return { ...r, name: planeName(r.name), b: sh.b, sheet: sh, path, end: path.at(-1) };
+    return { ...r, name: r.label, b: sh.b, sheet: sh, path, end: path.at(-1) };
   });
 
   duration = Math.max(0.1, ...runs.map((r) => r.end.t));
@@ -508,5 +518,5 @@ $("judgeBtn").onclick = () => {
 };
 
 // Boot on Leaderboard tab
-renderInspector(allRecords().find((r) => !r.isReference) || allRecords()[0]);
+renderInspector(allRecords().filter((r) => !r.isReference).sort((a, b) => b.compositeScore - a.compositeScore)[0] || allRecords()[0]);
 window.addEventListener("resize", renderPreview3D);

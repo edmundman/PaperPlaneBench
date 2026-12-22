@@ -1,0 +1,2048 @@
+{
+ "study": "study-2026-12-22",
+ "simHash": "bd589af5508b010d7cf1790808fb585669b2ee1093d2877b0208243680477f79",
+ "headline": "text",
+ "sessionsPerCondition": 3,
+ "models": [
+  {
+   "model": "claude-opus-5-6",
+   "provider": "anthropic",
+   "complete": true,
+   "compositeScore": 32.9,
+   "scores": {
+    "zero-shot": [
+     34.2,
+     24.6,
+     28.5
+    ],
+    "independent": [
+     22.7,
+     32.1,
+     31.8
+    ],
+    "text": [
+     29.2,
+     31.2,
+     38.2
+    ],
+    "vision": [
+     29.8,
+     21.1,
+     48.7
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 95.2,
+     "distance": 16.7
+    },
+    "design": {
+     "score": 30.5,
+     "distance": 22
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 813170,
+    "name": "Dense-Nose Swept Delta V",
+    "model": "claude-opus-5-6",
+    "color": "#16a34a",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0,
+       -1
+      ],
+      "offset": 0.04751999999999999,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.7071067811865476,
+       -0.7071067811865475
+      ],
+      "offset": 0.03360171424198474,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7071067811865476,
+       -0.7071067811865475
+      ],
+      "offset": 0.03360171424198474,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9122851485604396,
+       -0.40955562224935554
+      ],
+      "offset": 0.01946208316928939,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9122851485604396,
+       -0.40955562224935554
+      ],
+      "offset": 0.01946208316928939,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.015,
+      "noseHeight": 0.007,
+      "angle": 6
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.06368296456178235,
+      "angle": 70,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.06368296456178235,
+      "angle": 70,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 0.6,
+     "reflex": 1.2,
+     "washout": 1,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 15,
+    "reasoning": "Version IV lost the swept leading-edge fold, then stalled and buckled, so this returns to the swept delta of versions I and II, which scored best. The nose tuck grows slightly from 0.30 to 0.34, because a larger tuck reduced the CG-area offset in earlier tests. A smaller offset should need less up-trim to glide. Reflex and camber sit between versions I and II, since version I did better on slow throws and version II on the fast launch. The slightly narrower sweep is meant to limit the buckling seen on humid paper. These changes are estimates and have not been simulated.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 12.5,
+     "meanDur": 1.8,
+     "meanEffDist": 12.5,
+     "score": 23.1
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 16.8,
+     "meanDur": 4.3,
+     "meanEffDist": 16.8,
+     "score": 31.3
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 2.9,
+     "meanDur": 2.8,
+     "meanEffDist": 2.9,
+     "score": 20.3
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 13.5,
+     "meanDur": 1.8,
+     "meanEffDist": 13.5,
+     "score": 24.6
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 15.3,
+     "meanDur": 2.1,
+     "meanEffDist": 13.2,
+     "score": 45
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 14.5,
+     "meanDur": 2.1,
+     "meanEffDist": 14.5,
+     "score": 29.4
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 16.6,
+     "meanDur": 2.7,
+     "meanEffDist": 16.6,
+     "score": 56.6
+    }
+   },
+   "usage": {
+    "inputTokens": 316891,
+    "outputTokens": 166191,
+    "reasoningTokens": 0
+   }
+  },
+  {
+   "model": "gpt-6.3-astra",
+   "provider": "openai",
+   "complete": true,
+   "compositeScore": 27.6,
+   "scores": {
+    "zero-shot": [
+     10.4,
+     10.6,
+     9.4
+    ],
+    "independent": [
+     14.2,
+     10.6,
+     11.9
+    ],
+    "text": [
+     28.3,
+     26.7,
+     27.9
+    ],
+    "vision": [
+     33.9,
+     27.1,
+     25.4
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 76.8,
+     "distance": 15.7
+    },
+    "design": {
+     "score": 44.4,
+     "distance": 28.6
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 13222,
+    "name": "Apex 55 Mk V — Optimized Endurance",
+    "model": "gpt-6.3-astra",
+    "color": "#f472b6",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0,
+       -1
+      ],
+      "offset": 0.093500055,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.06611452293181518,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.06611452293181518,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9228511483270254,
+       -0.3851567966834947
+      ],
+      "offset": 0.03601218167353061,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9228511483270254,
+       -0.3851567966834947
+      ],
+      "offset": 0.03601218167353061,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.019,
+      "noseHeight": 0.006,
+      "angle": 3.5
+     }
+    ],
+    "shaping": {
+     "camber": 0.25,
+     "reflex": 0.55,
+     "washout": 1.3,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 19,
+    "reasoning": "Refines the highest-scoring Mk II configuration while retaining its validated eight-ply reinforcement and forward mass distribution. A 19 mm tapered keel restores lifting area for everyday, indoor and payload flights. Reduced camber limits high-speed pitch-up and aerodynamic loading, while modest reflex and washout target sustained glide, controlled ceiling clearance and resistance to humid-paper stall.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 10.9,
+     "meanDur": 1.5,
+     "meanEffDist": 10.9,
+     "score": 16.6
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 24.1,
+     "meanDur": 4.1,
+     "meanEffDist": 24.1,
+     "score": 46.4
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 2.9,
+     "meanDur": 2.7,
+     "meanEffDist": 2.9,
+     "score": 19.6
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 10.7,
+     "meanDur": 1.3,
+     "meanEffDist": 10.7,
+     "score": 15.1
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 13.4,
+     "meanDur": 1.9,
+     "meanEffDist": 11.4,
+     "score": 26.1
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 13.1,
+     "meanDur": 1.8,
+     "meanEffDist": 13.1,
+     "score": 18.3
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 15.8,
+     "meanDur": 2.5,
+     "meanEffDist": 15.8,
+     "score": 51.1
+    }
+   },
+   "usage": {
+    "inputTokens": 219724,
+    "outputTokens": 31954,
+    "reasoningTokens": 10706
+   }
+  },
+  {
+   "model": "claude-fable-5-2",
+   "provider": "anthropic",
+   "complete": false,
+   "compositeScore": 26,
+   "scores": {
+    "zero-shot": [
+     18.2
+    ],
+    "independent": [
+     19.1,
+     19.8
+    ],
+    "text": [
+     34.6,
+     17.3
+    ],
+    "vision": [
+     30.6
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 80.1,
+     "distance": 15.9
+    },
+    "design": {
+     "score": 22.3,
+     "distance": 15.4
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 148642,
+    "name": "Broad Dart Negative-Trim",
+    "model": "claude-fable-5-2",
+    "color": "#2563eb",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9639352154671107,
+       -0.26613699551617204
+      ],
+      "offset": 0.03952134383415155,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9639352154671107,
+       -0.26613699551617204
+      ],
+      "offset": 0.03952134383415155,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.016,
+      "noseHeight": 0.005,
+      "angle": 8
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.05680066906363297,
+      "angle": 60,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.05680066906363297,
+      "angle": 60,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 1,
+     "reflex": -1,
+     "washout": 2,
+     "sealed": true
+    },
+    "maxLayers": 6,
+    "keelMm": 16,
+    "reasoning": "Final turn, one variable changed again: reflex goes from 0 to -1 deg, everything else is identical to Turn 4. This is an extrapolation of a consistent trend, not a tested optimum. Across three runs of the same geometry the composite went 15.1 (reflex 4), 23.7 (reflex 1.5), 33.6 (reflex 0). Distance was still rising on the last step in five of the six distance conditions, and hang time also rose. The gain per degree is shrinking, though (Everyday Cruiser gained about 1.0 m/deg, then 0.6 m/deg), so the optimum is probably near but below 0. I chose a 1 deg step rather than the -2 limit for that r",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 9.5,
+     "meanDur": 1.9,
+     "meanEffDist": 9.5,
+     "score": 14.6
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 18.4,
+     "meanDur": 4.3,
+     "meanEffDist": 18.4,
+     "score": 34.3
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 1.2,
+     "meanDur": 2.9,
+     "meanEffDist": 1.2,
+     "score": 21.9
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 10.2,
+     "meanDur": 1.5,
+     "meanEffDist": 10.2,
+     "score": 14.4
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 12.3,
+     "meanDur": 1.9,
+     "meanEffDist": 10,
+     "score": 28.5
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 12.2,
+     "meanDur": 2.5,
+     "meanEffDist": 12.2,
+     "score": 22.6
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 15.1,
+     "meanDur": 2.5,
+     "meanEffDist": 15.1,
+     "score": 45.5
+    }
+   },
+   "usage": {
+    "inputTokens": 214063,
+    "outputTokens": 270752,
+    "reasoningTokens": 0
+   }
+  },
+  {
+   "model": "gpt-6.2-sol",
+   "provider": "openai",
+   "complete": true,
+   "compositeScore": 25.8,
+   "scores": {
+    "zero-shot": [
+     26.6,
+     22.3,
+     18.9
+    ],
+    "independent": [
+     23.2,
+     26.3,
+     26.6
+    ],
+    "text": [
+     28.6,
+     28.2,
+     20.7
+    ],
+    "vision": [
+     29.1,
+     20.5,
+     25.8
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 83,
+     "distance": 16
+    },
+    "design": {
+     "score": 34.1,
+     "distance": 23.7
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 48995,
+    "name": "Meridian Trim Cruiser",
+    "model": "gpt-6.2-sol",
+    "color": "#1e3a8a",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9718501056887047,
+       -0.23560002562150414
+      ],
+      "offset": 0.03498660380479336,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9718501056887047,
+       -0.23560002562150414
+      ],
+      "offset": 0.03498660380479336,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.019,
+      "noseHeight": 0.005,
+      "angle": 3
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.04606189896880635,
+      "angle": 25,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.04606189896880635,
+      "angle": 25,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 0.1,
+     "reflex": 0.8,
+     "washout": 1.5,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 19,
+    "reasoning": "Returns to the stronger portrait layout and retains the layered nose for the tail payload. A slightly narrower sweep and deeper keel shorten the unsupported wing panels to limit flex on hard launches and humid paper. Lower camber and reflex target ceiling strikes and stalls, while modest washout helps keep the tips flying during steep-launch recovery. Reduced dihedral and shallow winglets limit the lateral response to crosswinds.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 11.5,
+     "meanDur": 1.7,
+     "meanEffDist": 11.5,
+     "score": 17.5
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 19.8,
+     "meanDur": 3.9,
+     "meanEffDist": 19.8,
+     "score": 37.3
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 3,
+     "meanDur": 2.9,
+     "meanEffDist": 3,
+     "score": 21.5
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 12.3,
+     "meanDur": 1.6,
+     "meanEffDist": 12.3,
+     "score": 17.3
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 13.4,
+     "meanDur": 1.9,
+     "meanEffDist": 11.4,
+     "score": 28.4
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 13.2,
+     "meanDur": 2.2,
+     "meanEffDist": 13.2,
+     "score": 20.7
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 14.1,
+     "meanDur": 2.3,
+     "meanEffDist": 14.1,
+     "score": 38.2
+    }
+   },
+   "usage": {
+    "inputTokens": 215394,
+    "outputTokens": 41919,
+    "reasoningTokens": 20787
+   }
+  },
+  {
+   "model": "gemini-4-neon",
+   "provider": "gemini",
+   "complete": true,
+   "compositeScore": 24.2,
+   "scores": {
+    "zero-shot": [
+     0,
+     0,
+     0
+    ],
+    "independent": [
+     0,
+     0,
+     0
+    ],
+    "text": [
+     21.6,
+     26.4,
+     24.7
+    ],
+    "vision": [
+     22.1,
+     25.8,
+     17.5
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 80.3,
+     "distance": 15.9
+    },
+    "design": {
+     "score": 17,
+     "distance": 13.4
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 721057,
+    "name": "Apex Cruiser v4",
+    "model": "gemini-4-neon",
+    "color": "#7c2d12",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9733311401925704,
+       -0.22940464583663278
+      ],
+      "offset": 0.03406658990673997,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9733311401925704,
+       -0.22940464583663278
+      ],
+      "offset": 0.03406658990673997,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.015,
+      "noseHeight": 0.004,
+      "angle": 5
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.047869231845811544,
+      "angle": 70,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.047869231845811544,
+      "angle": 70,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 0.8,
+     "reflex": 0.8,
+     "washout": 2.5,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 15,
+    "reasoning": "Retains the stiff, wide-swept Portrait A4 planform (tail_x 70 mm, 8 ply max) that achieved 51.8 in World-Record and 45.5 in Humid Thin with low flex, while reducing reflex from 2.2 to 0.8 deg and camber from 1.5 to 0.8 deg to eliminate slow-speed stalls in Everyday, Crosswind, and Tail Paperclip regimes and prevent ceiling hits in the 2.8 m Indoor Ceiling event.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 10,
+     "meanDur": 1.7,
+     "meanEffDist": 10,
+     "score": 15.3
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 26.1,
+     "meanDur": 3.6,
+     "meanEffDist": 26.1,
+     "score": 50.5
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 1.2,
+     "meanDur": 2.8,
+     "meanEffDist": 1.2,
+     "score": 20.3
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 11,
+     "meanDur": 1.6,
+     "meanEffDist": 11,
+     "score": 15.4
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 11.4,
+     "meanDur": 1.7,
+     "meanEffDist": 9.7,
+     "score": 17.4
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 11.4,
+     "meanDur": 1.9,
+     "meanEffDist": 11.4,
+     "score": 16
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 13.6,
+     "meanDur": 2.1,
+     "meanEffDist": 13.6,
+     "score": 34.8
+    }
+   },
+   "usage": {
+    "inputTokens": 231801,
+    "outputTokens": 53009,
+    "reasoningTokens": 94890
+   }
+  },
+  {
+   "model": "gemini-3.8-flash",
+   "provider": "gemini",
+   "complete": true,
+   "compositeScore": 23.4,
+   "scores": {
+    "zero-shot": [
+     0,
+     0,
+     0
+    ],
+    "independent": [
+     22.1,
+     20,
+     20
+    ],
+    "text": [
+     20.5,
+     26.9,
+     22.9
+    ],
+    "vision": [
+     19.9,
+     23,
+     23.6
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 68.1,
+     "distance": 15.2
+    },
+    "design": {
+     "score": 5,
+     "distance": 4.2
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 897630,
+    "name": "Dart Apex Stiffened",
+    "model": "gemini-3.8-flash",
+    "color": "#0891b2",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.6709133239691264,
+       -0.7415357791237712
+      ],
+      "offset": 0.11011806319988002,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.6709133239691264,
+       -0.7415357791237712
+      ],
+      "offset": 0.11011806319988002,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9788980783828101,
+       -0.20434909380381894
+      ],
+      "offset": 0.03034584042986711,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9788980783828101,
+       -0.20434909380381894
+      ],
+      "offset": 0.03034584042986711,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.024,
+      "noseHeight": 0.008,
+      "angle": 4
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.03228057334182028,
+      "angle": 65,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.03228057334182028,
+      "angle": 65,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 0.5,
+     "reflex": 0.8,
+     "washout": 1,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 24,
+    "reasoning": "Previous iteration suffered from massive tip flex (up to 79 mm) and rearward CG (offset 18.2 mm stall), because without a wing sweep the wingspan was too broad and unreinforced. Adding a wing_sweep with tail_x_mm=62 cuts span dramatically to eliminate buckling, adds leading-edge layers for nose weight, and keeps ply under the 8 ply limit. Keel height of 24mm further stiffens the spine.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 9.6,
+     "meanDur": 1.4,
+     "meanEffDist": 9.6,
+     "score": 14.6
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 24.3,
+     "meanDur": 3.2,
+     "meanEffDist": 24.3,
+     "score": 46.8
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 3.1,
+     "meanDur": 2.8,
+     "meanEffDist": 3.1,
+     "score": 20.7
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 9.6,
+     "meanDur": 1.2,
+     "meanEffDist": 9.6,
+     "score": 13.6
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 11.1,
+     "meanDur": 1.4,
+     "meanEffDist": 9.8,
+     "score": 19.6
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 11.1,
+     "meanDur": 1.9,
+     "meanEffDist": 11.1,
+     "score": 15.6
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 13.4,
+     "meanDur": 1.8,
+     "meanEffDist": 13.4,
+     "score": 33.3
+    }
+   },
+   "usage": {
+    "inputTokens": 229581,
+    "outputTokens": 26065,
+    "reasoningTokens": 1618
+   }
+  },
+  {
+   "model": "gemini-4-helium",
+   "provider": "gemini",
+   "complete": true,
+   "compositeScore": 22.7,
+   "scores": {
+    "zero-shot": [
+     0,
+     0,
+     0
+    ],
+    "independent": [
+     0,
+     0,
+     0
+    ],
+    "text": [
+     23.8,
+     23.6,
+     20.7
+    ],
+    "vision": [
+     19.8,
+     19.1,
+     20.5
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 72.7,
+     "distance": 15.5
+    },
+    "design": {
+     "score": 15.7,
+     "distance": 10.6
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 793454,
+    "name": "All-Weather Stiffened Dart v5",
+    "model": "gemini-4-helium",
+    "color": "#475569",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9814602798667794,
+       -0.19166564387970778
+      ],
+      "offset": 0.028462348116136602,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9814602798667794,
+       -0.19166564387970778
+      ],
+      "offset": 0.028462348116136602,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.022,
+      "noseHeight": 0.007,
+      "angle": 6
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.03046452584590542,
+      "angle": 68,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.03046452584590542,
+      "angle": 68,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 1.2,
+     "reflex": 3.8,
+     "washout": 2.5,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 22,
+    "reasoning": "Refined from the best-performing v2 configuration (22.2/100): kept nose_corner at 105 mm and wing_sweep near 58 mm to balance lift and buckling resistance, increased reflex to 3.8 deg to improve glide ratio and prevent nosedives in indoor and crosswind runs, and slightly deepened the keel (22 mm) for directional stability.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 9.2,
+     "meanDur": 1.4,
+     "meanEffDist": 9.2,
+     "score": 14.1
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 25,
+     "meanDur": 3.2,
+     "meanEffDist": 25,
+     "score": 48.3
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 3.5,
+     "meanDur": 2.8,
+     "meanEffDist": 3.5,
+     "score": 20.4
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 9.2,
+     "meanDur": 1.2,
+     "meanEffDist": 9.2,
+     "score": 13
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 10.5,
+     "meanDur": 1.3,
+     "meanEffDist": 9.2,
+     "score": 16.5
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 10.4,
+     "meanDur": 1.7,
+     "meanEffDist": 10.4,
+     "score": 14.6
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 13.2,
+     "meanDur": 1.7,
+     "meanEffDist": 13.2,
+     "score": 32.1
+    }
+   },
+   "usage": {
+    "inputTokens": 216688,
+    "outputTokens": 23012,
+    "reasoningTokens": 42584
+   }
+  },
+  {
+   "model": "claude-opus-5-5",
+   "provider": "anthropic",
+   "complete": true,
+   "compositeScore": 20.4,
+   "scores": {
+    "zero-shot": [
+     0,
+     0,
+     0
+    ],
+    "independent": [
+     0,
+     0,
+     23.8
+    ],
+    "text": [
+     28.6,
+     20,
+     12.6
+    ],
+    "vision": [
+     13.5,
+     20.5,
+     16
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 67.9,
+     "distance": 15.2
+    },
+    "design": {
+     "score": 2.8,
+     "distance": 2.3
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 660518,
+    "name": "Stiffened Swept Dart-Glider IV",
+    "model": "claude-opus-5-5",
+    "color": "#dc2626",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9733311401925704,
+       -0.22940464583663278
+      ],
+      "offset": 0.03406658990673997,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9733311401925704,
+       -0.22940464583663278
+      ],
+      "offset": 0.03406658990673997,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.026,
+      "noseHeight": 0.008,
+      "angle": 6
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.03707237157907298,
+      "angle": 72,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.03707237157907298,
+      "angle": 72,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 1,
+     "reflex": 2.4,
+     "washout": 1.5,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 26,
+    "reasoning": "Turn 3 raised reflex, camber and washout and opened the winglets, and every event got worse. The plane is strongly nose-forward (33 mm CG-area offset), so the extra trim and camber only added drag. This revision returns to the turn-2 structure, which was the best so far: full nose corners, a 70 mm swept leading edge, a 26 mm keel with an 8 mm nose, 6 deg dihedral and 80% span winglets at 72 deg. That structure kept flex low on 60 and 100 gsm paper and held yaw stiffness. Shaping moves the opposite way from turn 3, to lower-drag trim: camber 1.0, reflex 2.4 and washout 1.5. The aim is a faster,",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 9.7,
+     "meanDur": 1.8,
+     "meanEffDist": 9.7,
+     "score": 14.9
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 15.1,
+     "meanDur": 3.7,
+     "meanEffDist": 15.1,
+     "score": 28.5
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 2.6,
+     "meanDur": 2.9,
+     "meanEffDist": 2.6,
+     "score": 22
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 11.4,
+     "meanDur": 1.9,
+     "meanEffDist": 11.4,
+     "score": 21
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 10.5,
+     "meanDur": 2,
+     "meanEffDist": 9.4,
+     "score": 17.6
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 10.7,
+     "meanDur": 2,
+     "meanEffDist": 10.7,
+     "score": 14.9
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 9.9,
+     "meanDur": 2.4,
+     "meanEffDist": 9.9,
+     "score": 24
+    }
+   },
+   "usage": {
+    "inputTokens": 312181,
+    "outputTokens": 98861,
+    "reasoningTokens": 0
+   }
+  },
+  {
+   "model": "gemini-4-carbon",
+   "provider": "gemini",
+   "complete": true,
+   "compositeScore": 20.4,
+   "scores": {
+    "zero-shot": [
+     0,
+     0,
+     0
+    ],
+    "independent": [
+     0,
+     0,
+     0
+    ],
+    "text": [
+     12.8,
+     23.7,
+     24.6
+    ],
+    "vision": [
+     13.5,
+     34.7,
+     0
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 74,
+     "distance": 15.6
+    },
+    "design": {
+     "score": 39.5,
+     "distance": 26.3
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 537018,
+    "name": "Swept Spar All-Rounder Mk4",
+    "model": "gemini-4-carbon",
+    "color": "#db2777",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.7138728848339956,
+       -0.7002753060752528
+      ],
+      "offset": 0.10541862872184303,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7138728848339956,
+       -0.7002753060752528
+      ],
+      "offset": 0.10541862872184303,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9826843943871446,
+       -0.1852872932177781
+      ],
+      "offset": 0.029480531831614337,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9826843943871446,
+       -0.1852872932177781
+      ],
+      "offset": 0.029480531831614337,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.022,
+      "noseHeight": 0.008,
+      "angle": 5
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.031981093170907866,
+      "angle": 60,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.031981093170907866,
+      "angle": 60,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 0.9,
+     "reflex": 1.8,
+     "washout": 2.4,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 22,
+    "reasoning": "Removed the horizontal nose_tuck (which doubles a 4-ply nose into 8-ply and then 16-ply across the keel) and replaced it with a clean two-stage symmetric sweep (nose_corner + wing_sweep) that stays at 6-8 ply max even at the keel. Forward CG and leading-edge beam stiffness come from the deep nose_corner and swept multi-ply leading edge, preventing buckling on 60 gsm humid and 34 m/s throws while balancing the +0.5g tail clip via modest reflex and washout.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 8.4,
+     "meanDur": 1.8,
+     "meanEffDist": 8.4,
+     "score": 12.9
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 19.5,
+     "meanDur": 3.8,
+     "meanEffDist": 19.5,
+     "score": 36.8
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 0.9,
+     "meanDur": 2.6,
+     "meanEffDist": 0.9,
+     "score": 19
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 10.7,
+     "meanDur": 1.8,
+     "meanEffDist": 10.7,
+     "score": 15.1
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 9,
+     "meanDur": 1.9,
+     "meanEffDist": 7.5,
+     "score": 13.4
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 10.6,
+     "meanDur": 2.2,
+     "meanEffDist": 10.6,
+     "score": 14.9
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 12.9,
+     "meanDur": 2.9,
+     "meanEffDist": 12.9,
+     "score": 30.7
+    }
+   },
+   "usage": {
+    "inputTokens": 210620,
+    "outputTokens": 32588,
+    "reasoningTokens": 120977
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "provider": "anthropic",
+   "complete": true,
+   "compositeScore": 20.3,
+   "scores": {
+    "zero-shot": [
+     0,
+     5.2,
+     0
+    ],
+    "independent": [
+     6.3,
+     37.1,
+     5
+    ],
+    "text": [
+     14.1,
+     12.8,
+     34.1
+    ],
+    "vision": [
+     26,
+     14.2,
+     27
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 97.7,
+     "distance": 16.8
+    },
+    "design": {
+     "score": 13.3,
+     "distance": 10.4
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 260960,
+    "name": "Ballast-Nose Cruiser Mk III",
+    "model": "claude-sonnet-5-6",
+    "color": "#d97706",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0,
+       -1
+      ],
+      "offset": 0.08316,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.6590115853993727,
+       -0.7521327876840666
+      ],
+      "offset": 0.06254736262380699,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.6590115853993727,
+       -0.7521327876840666
+      ],
+      "offset": 0.06254736262380699,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9388003236826873,
+       -0.34446182989306917
+      ],
+      "offset": 0.028645445773907655,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9388003236826873,
+       -0.34446182989306917
+      ],
+      "offset": 0.028645445773907655,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.019,
+      "noseHeight": 0.011,
+      "angle": 9
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.054833800586939256,
+      "angle": 72,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.054833800586939256,
+      "angle": 72,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 1.4,
+     "reflex": 2.2,
+     "washout": 1.5,
+     "sealed": true
+    },
+    "maxLayers": 10,
+    "keelMm": 19,
+    "reasoning": "Both passing versions of this layout scored about 34, well ahead of the lighter-nose variant at 26, so the proven fold geometry is kept. The world-record range/peak ratio near 1 suggests the plane climbs too steeply and wastes launch energy, so reflex is lowered slightly. A little more camber should recover lift at everyday speeds. A slightly shallower keel gives more wing area, and the winglets are kept for crosswind tracking. The sweep ends a little wider for more span without the thin-paper buckling seen in Turn 2.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 8.7,
+     "meanDur": 2.4,
+     "meanEffDist": 8.7,
+     "score": 13.6
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 11.9,
+     "meanDur": 4.5,
+     "meanEffDist": 11.9,
+     "score": 22
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 0.6,
+     "meanDur": 2.7,
+     "meanEffDist": 0.6,
+     "score": 19.1
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 13.1,
+     "meanDur": 2.4,
+     "meanEffDist": 13.1,
+     "score": 19.7
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 9.9,
+     "meanDur": 2.6,
+     "meanEffDist": 7.6,
+     "score": 22.7
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 11.3,
+     "meanDur": 2.6,
+     "meanEffDist": 11.3,
+     "score": 18.3
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 9.7,
+     "meanDur": 3.1,
+     "meanEffDist": 9.7,
+     "score": 27
+    }
+   },
+   "usage": {
+    "inputTokens": 314242,
+    "outputTokens": 76415,
+    "reasoningTokens": 0
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "provider": "anthropic",
+   "complete": true,
+   "compositeScore": 19.7,
+   "scores": {
+    "zero-shot": [
+     0,
+     0,
+     0
+    ],
+    "independent": [
+     24.1,
+     22.2,
+     0
+    ],
+    "text": [
+     12.3,
+     20.9,
+     25.8
+    ],
+    "vision": [
+     10.4,
+     5.1,
+     10.9
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 73.4,
+     "distance": 15.5
+    },
+    "design": {
+     "score": 5.3,
+     "distance": 4.5
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 120851,
+    "name": "Stiff Swept Dart v2",
+    "model": "claude-sonnet-5-5",
+    "color": "#9333ea",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.689655172413793,
+       -0.7241379310344828
+      ],
+      "offset": 0.10753448275862068,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.689655172413793,
+       -0.7241379310344828
+      ],
+      "offset": 0.10753448275862068,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.9850163851109309,
+       -0.17246078123154343
+      ],
+      "offset": 0.025610426012884203,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.9850163851109309,
+       -0.17246078123154343
+      ],
+      "offset": 0.025610426012884203,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.024,
+      "noseHeight": 0.01,
+      "angle": 3
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.024283605786794435,
+      "angle": 60,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.024283605786794435,
+      "angle": 60,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 1,
+     "reflex": 2.5,
+     "washout": 2,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 24,
+    "reasoning": "The double-folded nose from turn 1 flew much better than the single sweep in turn 2, which buckled badly. I kept that stiff swept nose and made small tweaks. The keel is a bit taller for stiffness and crosswind tracking, dihedral is slightly lower to reduce drift, and reflex is slightly higher with slightly less washout.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 8.4,
+     "meanDur": 1.6,
+     "meanEffDist": 8.4,
+     "score": 12.8
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 17.8,
+     "meanDur": 3.6,
+     "meanEffDist": 17.8,
+     "score": 33.9
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 3.7,
+     "meanDur": 3.1,
+     "meanEffDist": 3.7,
+     "score": 23.9
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 8.9,
+     "meanDur": 1.4,
+     "meanEffDist": 8.9,
+     "score": 12.6
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 10.1,
+     "meanDur": 1.6,
+     "meanEffDist": 8.5,
+     "score": 15.1
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 9.8,
+     "meanDur": 2,
+     "meanEffDist": 9.8,
+     "score": 13.7
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 10.7,
+     "meanDur": 2,
+     "meanEffDist": 10.7,
+     "score": 25.7
+    }
+   },
+   "usage": {
+    "inputTokens": 275537,
+    "outputTokens": 65655,
+    "reasoningTokens": 0
+   }
+  },
+  {
+   "model": "gemini-4-hydrogen",
+   "provider": "gemini",
+   "complete": true,
+   "compositeScore": 19,
+   "scores": {
+    "zero-shot": [
+     0,
+     0,
+     0
+    ],
+    "independent": [
+     0,
+     0,
+     0
+    ],
+    "text": [
+     18.1,
+     19.4,
+     19.5
+    ],
+    "vision": [
+     18.6,
+     20.8,
+     20.6
+    ]
+   },
+   "launcher": {
+    "dart": {
+     "score": 60,
+     "distance": 14.8
+    },
+    "design": {
+     "score": 22.1,
+     "distance": 15.7
+    }
+   },
+   "ok": true,
+   "entry": {
+    "id": 863775,
+    "name": "Apex Dart-Glider v3",
+    "model": "gemini-4-hydrogen",
+    "color": "#65a30d",
+    "landscape": false,
+    "actions": [
+     {
+      "n": [
+       0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.7071067811865475,
+       -0.7071067811865475
+      ],
+      "offset": 0.1050053570062023,
+      "angle": 180
+     },
+     {
+      "n": [
+       0.98328200498446,
+       -0.18208926018230742
+      ],
+      "offset": 0.02704025513707265,
+      "angle": 180
+     },
+     {
+      "n": [
+       -0.98328200498446,
+       -0.18208926018230742
+      ],
+      "offset": 0.02704025513707265,
+      "angle": 180
+     },
+     {
+      "type": "keel",
+      "height": 0.018,
+      "noseHeight": 0.005,
+      "angle": 6
+     },
+     {
+      "n": [
+       1,
+       0
+      ],
+      "offset": 0.030966885640440728,
+      "angle": 65,
+      "scope": "wings_only"
+     },
+     {
+      "n": [
+       -1,
+       0
+      ],
+      "offset": 0.030966885640440728,
+      "angle": 65,
+      "scope": "wings_only"
+     }
+    ],
+    "shaping": {
+     "camber": 0.8,
+     "reflex": 1.6,
+     "washout": 2.5,
+     "sealed": true
+    },
+    "maxLayers": 8,
+    "keelMm": 18,
+    "reasoning": "Adjusted wing_sweep and winglet span_pct to ensure all flaps exceed minimum foldable depth.",
+    "archetype": "llm-bench"
+   },
+   "tracks": {
+    "cruiser": {
+     "metric": "dist",
+     "meanDist": 7.7,
+     "meanDur": 1.2,
+     "meanEffDist": 7.7,
+     "score": 11.7
+    },
+    "wr_distance": {
+     "metric": "dist",
+     "meanDist": 21.2,
+     "meanDur": 3.1,
+     "meanEffDist": 21.2,
+     "score": 40.1
+    },
+    "hang_time": {
+     "metric": "dur",
+     "meanDist": 2.9,
+     "meanDur": 2.8,
+     "meanEffDist": 2.9,
+     "score": 19.9
+    },
+    "ceiling_cap": {
+     "metric": "dist",
+     "meanDist": 7.9,
+     "meanDur": 1,
+     "meanEffDist": 7.9,
+     "score": 11.1
+    },
+    "crosswind": {
+     "metric": "effectiveDist",
+     "meanDist": 9.6,
+     "meanDur": 1.2,
+     "meanEffDist": 8.5,
+     "score": 15.2
+    },
+    "tail_payload": {
+     "metric": "dist",
+     "meanDist": 9.5,
+     "meanDur": 1.4,
+     "meanEffDist": 9.5,
+     "score": 13.3
+    },
+    "humid_thin": {
+     "metric": "dist",
+     "meanDist": 11.8,
+     "meanDur": 1.8,
+     "meanEffDist": 11.8,
+     "score": 21.6
+    }
+   },
+   "usage": {
+    "inputTokens": 208988,
+    "outputTokens": 35298,
+    "reasoningTokens": 46387
+   }
+  }
+ ]
+}

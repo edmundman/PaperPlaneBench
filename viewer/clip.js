@@ -17,7 +17,9 @@ const PLANES = {
   apex: ["Apex-100", "Apex-100", "#dc2626"],
   horizon: ["Horizon", "Horizon", "#0284c7"],
   cloud: ["Cloud-9", "Cloud-9", "#0d9488"],
-  bolt: ["Bolt 6", "Bolt 6 (GPT-6.3)", "#111827"],
+  opus: ["claude-opus-5-6", "Claude Opus 5.6", "#0f766e"],
+  gpt: ["gpt-6.3-astra", "GPT-6.3", "#111827"],
+  neon: ["gemini-4-neon", "Gemini 4 Neon", "#2563eb"],
   sWr: ["Search best: World-Record", "Search: distance", "#7c3aed"],
   sHang: ["Search best: Hang-Time", "Search: hang time", "#ca8a04"],
   sWind: ["Search best: Crosswind", "Search: crosswind", "#db2777"],
@@ -25,19 +27,19 @@ const PLANES = {
   sHumid: ["Search best: Humid", "Search: thin paper", "#ea580c"],
 };
 const CLIPS = {
-  cruiser: { planes: ["nakamura", "sWr", "dart", "suzanne", "cloud"], throw: { speed: 11, angle: 12, wind: 0 } },
-  wr_distance: { planes: ["sHumid", "sWr", "mach5", "bolt", "suzanne", "dart"], throw: { speed: 32, angle: 38, wind: 0 }, scale: 7 },
-  hang_time: { planes: ["sHang", "horizon", "sHumid", "bolt", "dart"], throw: { speed: 15, angle: 76, wind: 0.4 } },
-  ceiling_cap: { planes: ["horizon", "sWr", "nakamura", "dart", "mach5"], throw: { speed: 12, angle: 6, wind: 0 } },
-  crosswind: { planes: ["sWind", "mach5", "suzanne", "dart"], throw: { speed: 13, angle: 12, wind: 2.5 }, yaw: -0.75, elev: 0.34 },
-  tail_payload: { planes: ["sPay", "suzanne", "nakamura", "dart"], throw: { speed: 12, angle: 12, wind: 0 }, payload: true },
-  humid_thin: { planes: ["sHumid", "sWr", "apex", "mach5", "dart"], throw: { speed: 16, angle: 16, wind: 0 } },
+  cruiser: { planes: ["opus", "gpt", "neon", "nakamura", "dart"], throw: { speed: 11, angle: 12, wind: 0 } },
+  wr_distance: { planes: ["opus", "gpt", "neon", "sHumid", "suzanne", "dart"], throw: { speed: 32, angle: 38, wind: 0 }, scale: 7 },
+  hang_time: { planes: ["opus", "gpt", "neon", "sHang", "dart"], throw: { speed: 15, angle: 76, wind: 0.4 } },
+  ceiling_cap: { planes: ["opus", "gpt", "neon", "horizon", "dart"], throw: { speed: 12, angle: 6, wind: 0 } },
+  crosswind: { planes: ["opus", "gpt", "neon", "sWind", "dart"], throw: { speed: 13, angle: 12, wind: 2.5 }, yaw: -0.75, elev: 0.34 },
+  tail_payload: { planes: ["opus", "gpt", "neon", "sPay", "dart"], throw: { speed: 12, angle: 12, wind: 0 }, payload: true },
+  humid_thin: { planes: ["opus", "gpt", "neon", "sWr", "dart"], throw: { speed: 16, angle: 16, wind: 0 } },
   launcher_dart: { shots: [["dart", 12, 20, "20% power", "#0284c7"], ["dart", 12, 33, "33% power", "#16a34a"], ["dart", 12, 40, "40% power", "#dc2626"]] },
   launcher_design: { shots: [["sHumid", 37.5, 62.5], ["apex", 15, 50], ["mach5", 30, 45], ["dart", 12, 32.5]], scale: 6 },
 };
 const lookup = (key) => {
   const [prefix, label, color] = PLANES[key];
-  const rec = showcase.entries.find((e) => e.ok && e.entry.name.startsWith(prefix));
+  const rec = showcase.entries.find((e) => e.ok && (e.model === prefix || e.entry.name.startsWith(prefix)));
   return { ...rec, label, color };
 };
 

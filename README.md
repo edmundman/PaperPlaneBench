@@ -2,7 +2,7 @@
 
 PaperPlaneBench evaluates how language models design folded A4 planes under simulation feedback. A submission specifies sequential folds and shaping. A geometry validator checks the design before a flexible-paper simulator evaluates its flights.
 
-**Version 4 is a new scoring protocol.** No v4 model results have been published. The [archived leaderboard](bench/results.json), paper figures and LaTeX table describe earlier experiments. The website, videos and arena use the v4.2 simulator with reference, search, record and archived designs ([showcase](bench/showcase.json)). Since v4.2 wing lift comes from a per-design vortex lattice, checked against AeroSandbox and published flat-plate data in [bench/validation](bench/validation/README.md). See the [historical audit](paper/REVIEW.md) for limitations. The simulator has not been validated against measured flights.
+**Version 4 is a new scoring protocol.** Current model results are in [bench/leaderboard.json](bench/leaderboard.json): each score is the mean of three sessions with five proposals and written feedback. The [archived leaderboard](bench/results.json), paper figures and LaTeX table describe earlier experiments. The website, videos and arena use the v4.2 simulator with model, reference, search and record designs ([showcase](bench/showcase.json)). Since v4.2 wing lift comes from a per-design vortex lattice, checked against AeroSandbox and published flat-plate data in [bench/validation](bench/validation/README.md). See the [historical audit](paper/REVIEW.md) for limitations. The simulator has not been validated against measured flights.
 
 ## Reproduce a local evaluation
 
@@ -61,6 +61,7 @@ node bench/runner.js --search local --turns 5 --repeats "$N" --tracks all --out 
 
 - [Prompt and design schema](bench/prompt.md)
 - `npm run export-svg -- bench/submissions/sample-swept-needle.json` produces a printable A4 guide.
-- `node bench/make-showcase.mjs` rescores the reference planes, the calibration search designs, the real-world record designs in [`bench/records`](bench/records/README.md) and the archived model designs with the current simulator into `bench/showcase.json`. Archived designs are flown again for illustration only.
+- `node bench/make-showcase.mjs` rescores the reference planes, the calibration search designs, the real-world record designs in [`bench/records`](bench/records/README.md) with the current simulator, and adds the model results from `bench/leaderboard.json`, into `bench/showcase.json`.
+- `zsh bench/run-study.sh <name> <repeats> <provider:model> ...` runs every track and launcher task for a set of models (paid API calls, resumable). `node bench/make-leaderboard.mjs runs/<name>` turns the finished study into `bench/leaderboard.json`.
 - `npm run build` generates `dist/race.html` from the showcase (copy it to `docs/app.html` for the site). `node bench/make-pdfs.mjs` regenerates the gallery previews and fold guides, and `node bench/record-race.mjs --track <id> --out docs/<name>.mp4` re-records a race video. `npm run record-clips` re-records the site's task clips in `docs/clips/` (add task names to redo only some).
 - `npm run figures` regenerates legacy figures from the archive only.

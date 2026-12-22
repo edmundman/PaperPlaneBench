@@ -39,6 +39,7 @@
   tbody tr.ref { background: #fafbfc; color: #475569; }
   tbody tr.ref.sel { background: #fff5f0; color: var(--ink); }
   tbody td { padding: 9px 10px; vertical-align: middle; }
+  td.plane { min-width: 170px; }
   .mcell { white-space: nowrap; display: flex; align-items: center; gap: 8px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
   .pill { display: inline-block; font: 600 10px ui-monospace, monospace; padding: 2px 6px; border-radius: 5px; background: #f1f5f9; color: #475569; }
@@ -63,6 +64,11 @@
   .tCard small { display: block; font-size: 10.5px; color: var(--muted); }
   .tCard strong { font: 700 13px ui-monospace, monospace; }
   .tCard span { float: right; font: 700 11px ui-monospace, monospace; color: var(--orange); }
+  #insMethods:empty { display: none; }
+  #insMethods h3 { margin: 4px 0 8px; font-size: 13px; }
+  .method { display: grid; grid-template-columns: 150px 1fr 38px; align-items: center; gap: 8px; font-size: 12px; margin-top: 5px; }
+  .method i { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--orange); }
+  .method strong { text-align: right; }
   .turnsRow { display: flex; gap: 4px; align-items: flex-end; height: 42px; padding: 4px 6px; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; }
   .turnBar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; height: 100%; }
   .turnBar i { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; background: #6366f1; display: block; min-height: 3px; }
@@ -135,9 +141,9 @@
         <h1>Leaderboard</h1>
       </div>
       <div class="filters">
-        <button class="chip on" data-filter="all">All</button>
-        <button class="chip" data-filter="ai">AI models</button>
+        <button class="chip on" data-filter="ai">AI models</button>
         <button class="chip" data-filter="ref">Baselines</button>
+        <button class="chip" data-filter="all">All</button>
       </div>
     </div>
     <div class="tableCard">
@@ -155,6 +161,8 @@
             <th class="num" data-sort="crosswind">Wind</th>
             <th class="num" data-sort="tail_payload">Weight</th>
             <th class="num" data-sort="humid_thin">Humid</th>
+            <th class="num" data-sort="dart">Launcher aim</th>
+            <th class="num" data-sort="design">Launcher design</th>
           </tr>
         </thead>
         <tbody id="boardBody"></tbody>
@@ -180,6 +188,7 @@
       <div class="turnsRow" id="insTurns"></div>
     </div>
     <div class="trackGrid" id="insTracks"></div>
+    <div id="insMethods"></div>
     <div class="row" style="gap:8px;margin-top:auto">
       <button id="insRaceBtn" class="primary" style="flex:1">View in 3D</button>
       <button id="insSvgBtn" style="flex:1">Download template</button>

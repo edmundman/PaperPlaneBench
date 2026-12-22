@@ -1,7 +1,6 @@
 // Build bench/showcase.json for the site and 3D arena from the current simulator. No model calls.
-// It contains the reference planes, the best designs found by bench/calibrate.mjs, and the
-// archived model designs from bench/results.json flown again. The archived designs came from an
-// older prompt, budget and simulator, so their scores here are illustrations, not v4 results.
+// It contains the reference planes, the best designs found by bench/calibrate.mjs, real-world
+// record designs and the model results in bench/leaderboard.json.
 // Usage: node bench/make-showcase.mjs
 import fs from "node:fs";
 import os from "node:os";
@@ -23,9 +22,9 @@ function strip({ trials, samplePath, ...rest }) {
 async function main() {
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (f) => JSON.parse(fs.readFileSync(root + f, "utf8"));
-const baselines = read("sim/baselines.json"), calibration = read("bench/calibration.json"), archive = read("bench/results.json");
+const baselines = read("sim/baselines.json"), calibration = read("bench/calibration.json");
 const SEARCH_COLORS = ["#0891b2", "#7c3aed", "#ca8a04", "#db2777", "#16a34a", "#ea580c", "#475569"];
-const ARCHIVED_IN_RACE = 3;
+const MODELS_IN_RACE = 5;
 
 const queue = [], waiting = new Map();
 const workers = Array.from({ length: Math.max(1, Math.min(8, os.availableParallelism() - 3)) }, () => new Worker(new URL(import.meta.url)));
@@ -91,27 +90,18 @@ for (const file of recordFiles) {
   add(entries, { isReference: true, ok: true, model: "Real-world record", provider: "record", mode: "record-design", entry: planeFor("cruiser"), inRace: true }, planeFor);
 }
 
-const archived = [];
-for (const rec of archive.entries) {
-  if (rec.isReference) continue;
-  const base = { archived: true, archivedComposite: rec.compositeScore, model: rec.model, provider: rec.provider, mode: rec.mode, validRate: rec.validRate };
-  if (!rec.ok || !rec.entry) {
-    archived.push({ ...base, ok: false, code: rec.code, entry: rec.entry, tracks: {}, compositeScore: 0 });
-    continue;
-  }
-  const planes = rec.specialistPlanes;
-  add(archived, { ...base, ok: true, entry: rec.entry, ...(planes ? { specialistPlanes: planes } : {}) }, (id) => (planes ? planes[id] : rec.entry), Object.keys(rec.tracks));
-}
+// Current model results, already scored by the study (bench/make-leaderboard.mjs).
+const board = read("bench/leaderboard.json");
+if (board.simHash !== computeSimHash()) throw Error("bench/leaderboard.json is from another simulator version");
+const models = board.models.map((m, i) => ({ ...m, mode: board.headline, inRace: m.ok && i < MODELS_IN_RACE }));
 await Promise.all(pending);
 await Promise.all(workers.map((w) => w.terminate()));
-archived.sort((a, b) => b.compositeScore - a.compositeScore);
-archived.forEach((row, i) => (row.inRace = row.ok && i < ARCHIVED_IN_RACE));
-entries.push(...archived);
+entries.push(...models);
 
 const out = {
   version: SIM_VERSION, simHash: computeSimHash(), updatedAt: new Date().toISOString(),
-  note: "Showcase only. References and search designs are scored with the current simulator. Archived model designs come from pre-v4 experiments and are flown again for illustration; they are not v4 benchmark results.",
-  tracks: TRACKS, entries,
+  note: "Model rows are means over a study's sessions with written feedback; each shows its best plane. References and search designs are scored with the same simulator.",
+  rounds: board.sessionsPerCondition, tracks: TRACKS, entries,
 };
 fs.writeFileSync(root + "bench/showcase.json", JSON.stringify(out) + "\n");
 console.log("Wrote bench/showcase.json with", entries.length, "entries");
