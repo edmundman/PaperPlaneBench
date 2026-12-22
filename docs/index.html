@@ -6,7 +6,7 @@
 <title>PaperPlaneBench</title>
 <meta name="description" content="A benchmark where language models design paper planes, and a flexible-paper simulator throws them.">
 <meta property="og:title" content="PaperPlaneBench">
-<meta property="og:description" content="AI models fold paper planes. We throw them.">
+<meta property="og:description" content="How good are LLMs at making paper airplanes?">
 <meta property="og:image" content="https://edmundman.github.io/PaperPlaneBench/clips/wr_distance.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,82 +85,82 @@ iframe{height:640px}
 <body>
 <nav>
   <a href="#">PaperPlaneBench</a>
-  <a class="opt" href="#tasks">Tasks</a>
+  <a class="opt" href="#tasks">Challenges</a>
   <a class="opt" href="#launcher">Launcher</a>
   <a href="#leaderboard">Leaderboard</a>
-  <a class="opt" href="#planes">Planes</a>
+  <a class="opt" href="#planes">Designs</a>
   <a href="https://github.com/edmundman/PaperPlaneBench">GitHub</a>
 </nav>
 
 <header class="hero">
   <div>
-    <h1>AI models fold paper planes. We throw them.</h1>
-    <a class="btn" href="#tasks">See the tasks</a>
-    <a class="btn line" href="app.html?v=9">Fly them in 3D</a>
+    <h1>How good are LLMs at making paper airplanes?</h1>
+    <a class="btn" href="#tasks">See the challenges</a>
+    <a class="btn line" href="app.html?v=10">Open the 3D simulator</a>
   </div>
-  <video src="clips/hero.mp4?v=9" poster="clips/hero.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six paper planes racing down a marked field"></video>
+  <video src="clips/hero.mp4?v=10" poster="clips/hero.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six paper planes racing down a marked field"></video>
 </header>
 
 <main>
 <section class="band" id="tasks">
   <div class="head">
-    <h2>Seven ways to throw a plane</h2>
+    <h2>The challenges</h2>
     <button class="btn line" id="motion" type="button">Pause videos</button>
   </div>
   <div class="grid">
       <article class="wide">
-        <video src="clips/wr_distance.mp4?v=9" poster="clips/wr_distance.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six planes in a long-distance throw"></video>
-        <div class="cap"><h3>Go far</h3><p class="best">Best <b>57.4 m</b></p></div>
+        <video src="clips/wr_distance.mp4?v=10" poster="clips/wr_distance.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six planes in a long-distance throw"></video>
+        <div class="cap"><h3>Distance</h3><p class="best">Best <b>57.4 m</b></p></div>
       </article>
       <article>
-        <video src="clips/cruiser.mp4?v=9" poster="clips/cruiser.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes in an everyday throw; one flies backwards"></video>
-        <div class="cap"><h3>Fly straight</h3><p class="best">Best <b>16.2 m</b></p></div>
+        <video src="clips/cruiser.mp4?v=10" poster="clips/cruiser.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes in an everyday throw; one flies backwards"></video>
+        <div class="cap"><h3>Standard throw</h3><p class="best">Best <b>16.2 m</b></p></div>
       </article>
       <article>
-        <video src="clips/hang_time.mp4?v=9" poster="clips/hang_time.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes thrown steeply upward"></video>
-        <div class="cap"><h3>Stay up</h3><p class="best">Best <b>7.4 s</b></p></div>
+        <video src="clips/hang_time.mp4?v=10" poster="clips/hang_time.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes thrown steeply upward"></video>
+        <div class="cap"><h3>Flight time</h3><p class="best">Best <b>7.4 s</b></p></div>
       </article>
   </div>
-  <h3 class="sub">Then we make it awkward</h3>
+  <h3 class="sub">Harder conditions</h3>
   <div class="grid">
       <article>
-        <video src="clips/ceiling_cap.mp4?v=9" poster="clips/ceiling_cap.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes flying under a red ceiling"></video>
+        <video src="clips/ceiling_cap.mp4?v=10" poster="clips/ceiling_cap.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes flying under a red ceiling"></video>
         <div class="cap"><h3>Low ceiling</h3><p class="best">Best <b>19.5 m</b></p></div>
       </article>
       <article>
-        <video src="clips/crosswind.mp4?v=9" poster="clips/crosswind.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes blown sideways by wind"></video>
+        <video src="clips/crosswind.mp4?v=10" poster="clips/crosswind.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes blown sideways by wind"></video>
         <div class="cap"><h3>Crosswind</h3><p class="best">Best <b>15.9 m</b></p></div>
       </article>
       <article>
-        <video src="clips/tail_payload.mp4?v=9" poster="clips/tail_payload.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes carrying a paperclip"></video>
-        <div class="cap"><h3>Paperclip</h3><p class="best">Best <b>16.6 m</b></p></div>
+        <video src="clips/tail_payload.mp4?v=10" poster="clips/tail_payload.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes carrying a paperclip"></video>
+        <div class="cap"><h3>Tail weight</h3><p class="best">Best <b>16.6 m</b></p></div>
       </article>
       <article>
-        <video src="clips/humid_thin.mp4?v=9" poster="clips/humid_thin.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes made of thin damp paper"></video>
-        <div class="cap"><h3>Damp paper</h3><p class="best">Best <b>20.6 m</b></p></div>
+        <video src="clips/humid_thin.mp4?v=10" poster="clips/humid_thin.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes made of thin damp paper"></video>
+        <div class="cap"><h3>Humid, thin paper</h3><p class="best">Best <b>20.6 m</b></p></div>
       </article>
   </div>
 </section>
 
 <section class="band orange" id="launcher">
   <div class="head">
-    <h2>Now give it a machine</h2>
+    <h2>Launcher challenges</h2>
   </div>
   <div class="grid">
       <article>
-        <video src="clips/launcher_dart.mp4?v=9" poster="clips/launcher_dart.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing three darts at 20, 33 and 40 percent power"></video>
-        <div class="cap"><h3>Aim the launcher</h3><p class="best">Best <b>16.9 m</b></p></div>
+        <video src="clips/launcher_dart.mp4?v=10" poster="clips/launcher_dart.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing three darts at 20, 33 and 40 percent power"></video>
+        <div class="cap"><h3>Choose angle and power</h3><p class="best">Best <b>16.9 m</b></p></div>
       </article>
       <article>
-        <video src="clips/launcher_design.mp4?v=9" poster="clips/launcher_design.jpg?v=9" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing four different planes at their own settings"></video>
-        <div class="cap"><h3>Aim it and build the plane</h3><p class="best">Best <b>50.4 m</b></p></div>
+        <video src="clips/launcher_design.mp4?v=10" poster="clips/launcher_design.jpg?v=10" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing four different planes at their own settings"></video>
+        <div class="cap"><h3>Design the plane too</h3><p class="best">Best <b>50.4 m</b></p></div>
       </article>
   </div>
   <div class="tune">
     <div><svg id="heat" viewBox="0 0 640 448" role="img" aria-label="Map of dart distance for every launcher angle and power"></svg>
-    <p class="key">Angle up, power across. Darker flies further.</p></div>
+    <p class="key">Launch angle (vertical) and motor power (horizontal). Darker means further.</p></div>
     <div>
-      <h3>More power isn’t more distance</h3>
+      <h3>Distance by angle and power</h3>
       <output id="dist" for="ang pow"></output>
       <label for="ang">Angle <span id="angV"></span></label>
       <input id="ang" type="range" min="0" max="25" value="4">
@@ -173,27 +173,27 @@ iframe{height:640px}
 <section class="band" id="leaderboard">
   <div class="head">
     <h2>Leaderboard</h2>
-    <a class="btn line" href="app.html?v=9">Open full screen</a>
+    <a class="btn line" href="app.html?v=10">Open full screen</a>
   </div>
-  <iframe src="app.html?v=9" title="Leaderboard and 3D arena" loading="lazy"></iframe>
+  <iframe src="app.html?v=10" title="Leaderboard and 3D arena" loading="lazy"></iframe>
 </section>
 
 <section class="band sky" id="planes">
   <div class="head">
-    <h2>Fold one yourself</h2>
+    <h2>Printable designs</h2>
   </div>
   <div class="planes">
-    <a href="planes/suzanne.pdf?v=9"><img src="planes/suzanne-3d.svg?v=9" alt="" loading="lazy"><h3>Suzanne</h3><p>6 folds</p></a>
-    <a href="planes/apex100.pdf?v=9"><img src="planes/apex100-3d.svg?v=9" alt="" loading="lazy"><h3>Apex-100</h3><p>9 folds</p></a>
-    <a href="planes/horizon.pdf?v=9"><img src="planes/horizon-3d.svg?v=9" alt="" loading="lazy"><h3>Horizon</h3><p>10 folds</p></a>
-    <a href="planes/search_payload.pdf?v=9"><img src="planes/search_payload-3d.svg?v=9" alt="" loading="lazy"><h3>Search: payload</h3><p>7 folds</p></a>
-    <a href="planes/broad_glider.pdf?v=9"><img src="planes/broad_glider-3d.svg?v=9" alt="" loading="lazy"><h3>Broad Glider</h3><p>4 folds</p></a>
-    <a href="planes/cloud9.pdf?v=9"><img src="planes/cloud9-3d.svg?v=9" alt="" loading="lazy"><h3>Cloud-9</h3><p>9 folds</p></a>
+    <a href="planes/suzanne.pdf?v=10"><img src="planes/suzanne-3d.svg?v=10" alt="" loading="lazy"><h3>Suzanne</h3><p>6 folds</p></a>
+    <a href="planes/apex100.pdf?v=10"><img src="planes/apex100-3d.svg?v=10" alt="" loading="lazy"><h3>Apex-100</h3><p>9 folds</p></a>
+    <a href="planes/horizon.pdf?v=10"><img src="planes/horizon-3d.svg?v=10" alt="" loading="lazy"><h3>Horizon</h3><p>10 folds</p></a>
+    <a href="planes/search_payload.pdf?v=10"><img src="planes/search_payload-3d.svg?v=10" alt="" loading="lazy"><h3>Search: payload</h3><p>7 folds</p></a>
+    <a href="planes/broad_glider.pdf?v=10"><img src="planes/broad_glider-3d.svg?v=10" alt="" loading="lazy"><h3>Broad Glider</h3><p>4 folds</p></a>
+    <a href="planes/cloud9.pdf?v=10"><img src="planes/cloud9-3d.svg?v=10" alt="" loading="lazy"><h3>Cloud-9</h3><p>9 folds</p></a>
   </div>
 </section>
 
 <section class="band" id="run">
-  <div class="head"><h2>Test your model</h2></div>
+  <div class="head"><h2>Run the benchmark</h2></div>
   <div class="code">
     <div><pre id="cmd">git clone https://github.com/edmundman/PaperPlaneBench.git
 cd PaperPlaneBench
@@ -213,7 +213,7 @@ inspect eval \
 </main>
 
 <footer class="band">
-  <p>All flights are simulated. <a href="https://github.com/edmundman/PaperPlaneBench">See how it works</a></p>
+  <p>All flights are simulated. <a href="https://github.com/edmundman/PaperPlaneBench">Method and code</a></p>
 </footer>
 
 <script>

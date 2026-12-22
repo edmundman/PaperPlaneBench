@@ -123,7 +123,7 @@
   <div class="brand">PaperPlane<span>Bench</span></div>
   <nav>
     <button id="tabBoard" class="active">Leaderboard</button>
-    <button id="tabRace">3D race</button>
+    <button id="tabRace">3D simulator</button>
   </nav>
 </header>
 
@@ -137,7 +137,7 @@
       <div class="filters">
         <button class="chip on" data-filter="all">All</button>
         <button class="chip" data-filter="ai">AI models</button>
-        <button class="chip" data-filter="ref">Everything else</button>
+        <button class="chip" data-filter="ref">Baselines</button>
       </div>
     </div>
     <div class="tableCard">
@@ -148,13 +148,13 @@
             <th>Made by</th>
             <th>Plane</th>
             <th class="num" data-sort="composite">Score ▼</th>
-            <th class="num" data-sort="cruiser">Straight</th>
-            <th class="num" data-sort="wr_distance">Far</th>
-            <th class="num" data-sort="hang_time">Stay up</th>
+            <th class="num" data-sort="cruiser">Standard</th>
+            <th class="num" data-sort="wr_distance">Distance</th>
+            <th class="num" data-sort="hang_time">Time</th>
             <th class="num" data-sort="ceiling_cap">Ceiling</th>
             <th class="num" data-sort="crosswind">Wind</th>
-            <th class="num" data-sort="tail_payload">Paperclip</th>
-            <th class="num" data-sort="humid_thin">Damp</th>
+            <th class="num" data-sort="tail_payload">Weight</th>
+            <th class="num" data-sort="humid_thin">Humid</th>
           </tr>
         </thead>
         <tbody id="boardBody"></tbody>
@@ -181,8 +181,8 @@
     </div>
     <div class="trackGrid" id="insTracks"></div>
     <div class="row" style="gap:8px;margin-top:auto">
-      <button id="insRaceBtn" class="primary" style="flex:1">Fly it</button>
-      <button id="insSvgBtn" style="flex:1">Print it</button>
+      <button id="insRaceBtn" class="primary" style="flex:1">View in 3D</button>
+      <button id="insSvgBtn" style="flex:1">Download template</button>
     </div>
   </div>
 </div>
@@ -223,13 +223,13 @@
       <button id="reset" class="ghost">Reset</button>
     </div>
     <select id="track">
-      <option value="cruiser">Fly straight</option>
-      <option value="wr_distance">Go far</option>
-      <option value="hang_time">Stay up</option>
+      <option value="cruiser">Standard throw</option>
+      <option value="wr_distance">Distance</option>
+      <option value="hang_time">Flight time</option>
       <option value="ceiling_cap">Low ceiling</option>
       <option value="crosswind">Crosswind</option>
-      <option value="tail_payload">Paperclip</option>
-      <option value="humid_thin">Damp paper</option>
+      <option value="tail_payload">Tail weight</option>
+      <option value="humid_thin">Humid, thin paper</option>
     </select>
     <div id="runners"></div>
     <div class="sliders">
@@ -238,10 +238,10 @@
       <label><div class="row">Crosswind <output id="valWind">0 m/s</output></div><input id="wind" type="range" min="-1" max="1" step="0.25" value="0"></label>
     </div>
     <div class="pasteBox">
-      <div class="row"><h2>Fly your own</h2><button id="copyPrompt" class="ghost">Copy prompt</button></div>
+      <div class="row"><h2>Test a design</h2><button id="copyPrompt" class="ghost">Copy prompt</button></div>
       <input id="modelName" type="text" placeholder="Name">
       <textarea id="jsonInput" rows="3" placeholder="Paste plane JSON here..."></textarea>
-      <button id="judgeBtn" class="primary">Fly it</button>
+      <button id="judgeBtn" class="primary">Run</button>
       <div id="judgeOut"></div>
     </div>
   </aside>

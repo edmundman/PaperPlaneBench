@@ -15,7 +15,7 @@ if (window.self !== window.top) document.body.classList.add("embed"); // The sit
 // Plain names for visitors; the full labels stay in the data.
 const MAKERS = { "RL Baseline": "Trained by us", "Human Baseline": "Classic", "World-Record Ref": "Record plane", "Real-world record": "Record plane", "Search baseline": "Computer search" };
 const SEARCH_NAMES = { wr_distance: "distance", hang_time: "hang time", crosswind: "crosswind", tail_payload: "payload", humid_thin: "thin paper" };
-const TASKS = { cruiser: "Fly straight", wr_distance: "Go far", hang_time: "Stay up", ceiling_cap: "Low ceiling", crosswind: "Crosswind", tail_payload: "Paperclip", humid_thin: "Damp paper" };
+const TASKS = { cruiser: "Standard throw", wr_distance: "Distance", hang_time: "Flight time", ceiling_cap: "Low ceiling", crosswind: "Crosswind", tail_payload: "Tail weight", humid_thin: "Humid, thin paper" };
 const maker = (rec) => MAKERS[rec.model] ?? rec.model;
 const planeName = (name = "") => {
   if (!name.startsWith("Search best: ")) return name.replace(/ \(RL .*\)$/, "").replace(/ \(Collins.*\)$/, "");
@@ -159,7 +159,7 @@ function renderInspector(rec) {
   const hasGeom = Boolean(rec.entry && Array.isArray(rec.entry.actions) && rec.entry.actions.length);
   const e = rec.entry || { name: `FAILED: ${rec.code || "INVALID"}`, color: "#ef4444" };
   $("insModel").textContent = maker(rec);
-  $("insName").textContent = ok ? planeName(e.name) : `${e.name} (couldn’t be folded)`;
+  $("insName").textContent = ok ? planeName(e.name) : `${e.name} (invalid fold)`;
   $("insScore").textContent = `${(rec.compositeScore || 0).toFixed(1)}/100`;
 
   // Crease pattern SVG preview (even for failed fold-audit planes!)
@@ -238,7 +238,7 @@ function renderBoardTable() {
       const dotCol = r.ok && r.entry ? r.entry.color || "#6366f1" : "#ef4444";
       const planeCell = r.ok && r.entry
         ? planeName(r.entry.name)
-        : `${r.entry?.name ? r.entry.name + " " : ""}<span class="pill" style="background:#fef2f2;color:#dc2626">couldn’t be folded</span>`;
+        : `${r.entry?.name ? r.entry.name + " " : ""}<span class="pill" style="background:#fef2f2;color:#dc2626">invalid fold</span>`;
       return (
         `<tr data-idx="${i}" class="${sel} ${ref}">` +
         `<td class="num">${i + 1}</td>` +
