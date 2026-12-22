@@ -58,7 +58,7 @@ const keelOf = (entry) => {
 };
 
 // One shot. noise is null for a perfect rig, or a random source for shot-to-shot spread.
-export function shoot(entry, { angle, power }, noise = null, rig = RIG) {
+export function shoot(entry, { angle, power }, noise = null, rig = RIG, keepFlight = false) {
   const gauss = (s) => noise ? s * Math.sqrt(-2 * Math.log(1 - noise())) * Math.cos(2 * Math.PI * noise()) : 0;
   const sheet = paper(entry, PAPER), b = sheet.b;
   const { speed } = exitSpeed({ power: power * (1 + gauss(rig.sigma.power)), mass: b.mass, length: b.spans[0], ...keelOf(entry) }, rig);
@@ -72,7 +72,8 @@ export function shoot(entry, { angle, power }, noise = null, rig = RIG) {
   });
   const end = path.at(-1);
   const r = (x) => Math.round(x * 100) / 100;
-  return { exitSpeed: r(speed), distance: r(end.pos[0]), drift: r(end.pos[1]), time: r(end.t), peak: r(Math.max(...path.map((p) => -p.pos[2]))) };
+  return { exitSpeed: r(speed), distance: r(end.pos[0]), drift: r(end.pos[1]), time: r(end.t), peak: r(Math.max(...path.map((p) => -p.pos[2]))),
+    ...(keepFlight ? { sheet, path } : {}) };
 }
 
 export const classicDart = baselines.find((b) => b.name === "Classic Dart");

@@ -11,6 +11,7 @@
     "figures": "node bench/make-figures.mjs",
     "build": "node build.js",
     "record-video": "node bench/record-race.mjs",
+    "record-clips": "node bench/record-clips.mjs",
     "replay": "node bench/replay.mjs",
     "probes": "node paper/probes.mjs"
   },

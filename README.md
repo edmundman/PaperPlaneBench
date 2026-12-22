@@ -62,5 +62,5 @@ node bench/runner.js --search local --turns 5 --repeats "$N" --tracks all --out 
 - [Prompt and design schema](bench/prompt.md)
 - `npm run export-svg -- bench/submissions/sample-swept-needle.json` produces a printable A4 guide.
 - `node bench/make-showcase.mjs` rescores the reference planes, the calibration search designs, the real-world record designs in [`bench/records`](bench/records/README.md) and the archived model designs with the current simulator into `bench/showcase.json`. Archived designs are flown again for illustration only.
-- `npm run build` generates `dist/race.html` from the showcase (copy it to `docs/app.html` for the site). `node bench/make-pdfs.mjs` regenerates the gallery previews and fold guides, and `node bench/record-race.mjs --track <id> --out docs/<name>.mp4` re-records a race video.
+- `npm run build` generates `dist/race.html` from the showcase (copy it to `docs/app.html` for the site). `node bench/make-pdfs.mjs` regenerates the gallery previews and fold guides, and `node bench/record-race.mjs --track <id> --out docs/<name>.mp4` re-records a race video. `npm run record-clips` re-records the site's task clips in `docs/clips/` (add task names to redo only some).
 - `npm run figures` regenerates legacy figures from the archive only.

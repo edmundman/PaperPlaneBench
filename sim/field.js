@@ -358,7 +358,8 @@ export function field(host) {
     drag,
     last = 0,
     gain = 1,
-    scale = 4.2;
+    scale = 4.2,
+    shot = null;
   const align = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2);
   function load(runs) {
     dispose(aircraft);
@@ -368,7 +369,7 @@ export function field(host) {
       const plane = airplane(r.b, r.color, r.sheet);
       aircraft.add(plane);
       const lane =
-        (i - (runs.length - 1) / 2) *
+        r.lane ?? (i - (runs.length - 1) / 2) *
         Math.min(1.5, 17 / Math.max(1, runs.length - 1));
       const world = (p) => V(p.pos[0], -p.pos[2], p.pos[1] + lane);
       const shadow = mesh(
@@ -522,6 +523,7 @@ export function field(host) {
         ).multiplyScalar(distance),
       );
     camera.lookAt(target);
+    shot?.(camera, targets, t);
     renderer.render(scene, camera);
     const used = [];
     for (const i of [
@@ -578,6 +580,11 @@ export function field(host) {
   return {
     load,
     render,
+    scene,
+    // Replace the built-in cameras with fn(camera, planePositions, time), for recorded clips.
+    film(fn) {
+      shot = fn;
+    },
     view(m, i = focus) {
       mode = m;
       focus = i;
