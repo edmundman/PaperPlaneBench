@@ -1,7 +1,8 @@
 // Generate 2-Page Ready-to-Print A4 Fold Guide PDFs for PaperPlaneBench Gallery
 // Page 1: Exact 1:1 A4 (210x297 mm) numbered color-coded crease pattern
 // Page 2: Step-by-step folding sequence (directions, angles, ply counts, shaping & print guide)
-// Usage: node bench/make-pdfs.mjs
+// Also writes docs/planes/shapes.json, the folded 3D shapes the site spins.
+// Usage: node bench/make-pdfs.mjs [--shapes]   (--shapes writes only shapes.json)
 
 import fs from "node:fs";
 import path from "node:path";
@@ -72,6 +73,47 @@ function previewSvg(entry, yaw = 0.72, pitch = 0.52, w = 360, h = 220) {
 function esc(s) {
   return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
+
+// Part of convex polygon p inside convex polygon q (both counter-clockwise, 2D).
+function clip(p, q) {
+  for (let i = 0; i < q.length && p.length; i++) {
+    const a = q[i], b = q[(i + 1) % q.length], out = [];
+    const side = (r) => (b[0] - a[0]) * (r[1] - a[1]) - (b[1] - a[1]) * (r[0] - a[0]);
+    p.forEach((c, k) => {
+      const d = p[(k + 1) % p.length], sc = side(c), sd = side(d);
+      if (sc >= 0) out.push(c);
+      if (sc * sd < 0) out.push(c.map((v, j) => v + (sc / (sc - sd)) * (d[j] - v)));
+    });
+    p = out;
+  }
+  return p;
+}
+const area2 = (p) => p.reduce((s, a, i) => s + a[0] * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * a[1], 0) / 2;
+
+// Folded faces in units of 0.05 mm, wound so the printed side is the front. The simulator stacks
+// folded layers at the same height, listed bottom to top; each layer is set 0.2 mm below the one above.
+function foldedShape(entry) {
+  const faces = replay(entry.actions, Boolean(entry.landscape)).at(-1).map((f) => {
+    const p = area2(f.map((v) => v.slice(3))) < 0 ? [...f].reverse() : f;
+    let n = [0, 0, 0];
+    p.forEach((a, i) => {
+      const b = p[(i + 1) % p.length];
+      n = [n[0] + a[1] * b[2] - a[2] * b[1], n[1] + a[2] * b[0] - a[0] * b[2], n[2] + a[0] * b[1] - a[1] * b[0]];
+    });
+    const len = Math.hypot(...n) * (n[2] < 0 ? -1 : 1) || 1;
+    const up = n.map((v) => v / len), flat = p.map((v) => [v[0], v[1]]);
+    return { p, up, h: up.reduce((s, v, i) => s + v * p[0][i], 0), flat: area2(flat) < 0 ? flat.reverse() : flat, below: 0 };
+  });
+  for (let i = faces.length - 1; i >= 0; i--)
+    for (let j = i + 1; j < faces.length; j++) {
+      const a = faces[i], b = faces[j];
+      const coplanar = Math.abs(a.h - b.h) < 2e-4 && a.up.reduce((s, v, k) => s + v * b.up[k], 0) > 0.9999;
+      if (coplanar && area2(clip(a.flat, b.flat)) > 1e-8) a.below = Math.max(a.below, b.below + 1);
+    }
+  return { color: entry.color || "#6366f1", faces: faces.map(({ p, up, below }) => p.flatMap((v) => [0, 1, 2].map((k) => Math.round((v[k] - up[k] * below * 2e-4) * 20000)))) };
+}
+fs.writeFileSync(path.join(outDir, "shapes.json"), JSON.stringify(Object.fromEntries(GALLERY.filter((g) => g.rec).map((g) => [g.slug, foldedShape(g.rec.entry)]))) + "\n");
+if (process.argv.includes("--shapes")) process.exit(0);
 
 let chromium;
 try {

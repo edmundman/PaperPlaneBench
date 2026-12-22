@@ -65,7 +65,9 @@ iframe{display:block;width:100%;height:780px;border:1px solid var(--line);border
 .planes h3{font-size:20px}
 .planes a{background:#fff;border-radius:6px;padding:12px 20px 18px;text-decoration:none}
 .planes a:hover h3{text-decoration:underline}
-.planes img{width:100%;aspect-ratio:18/11}
+.planes img,.planes canvas{display:block;width:100%;aspect-ratio:4/3}
+.planes canvas{cursor:grab;touch-action:pan-y}
+.planes canvas:active{cursor:grabbing}
 .planes p{color:var(--soft);font-size:15px;margin-top:4px}
 .code{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .code div{display:flex;flex-direction:column;align-items:start;gap:12px}
@@ -102,9 +104,9 @@ iframe{height:640px}
   <div>
     <h1>How good are LLMs at making paper airplanes?</h1>
     <a class="btn" href="#tasks">See the challenges</a>
-    <a class="btn line" href="app.html?v=12">Open the 3D simulator</a>
+    <a class="btn line" href="app.html?v=13">Open the 3D simulator</a>
   </div>
-  <video src="clips/hero.mp4?v=12" poster="clips/hero.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six paper planes racing down a marked field"></video>
+  <video src="clips/hero.mp4?v=13" poster="clips/hero.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six paper planes racing down a marked field"></video>
 </header>
 
 <main>
@@ -115,34 +117,34 @@ iframe{height:640px}
   </div>
   <div class="grid">
       <article class="wide">
-        <video src="clips/wr_distance.mp4?v=12" poster="clips/wr_distance.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six planes in a long-distance throw"></video>
+        <video src="clips/wr_distance.mp4?v=13" poster="clips/wr_distance.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="Six planes in a long-distance throw"></video>
         <div class="cap"><h3>Distance</h3><p class="best"><span>Best AI <b>26.1 m</b></span><span>Best known <b class="known">57.4 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/cruiser.mp4?v=12" poster="clips/cruiser.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes in an everyday throw"></video>
+        <video src="clips/cruiser.mp4?v=13" poster="clips/cruiser.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes in an everyday throw"></video>
         <div class="cap"><h3>Standard throw</h3><p class="best"><span>Best AI <b>12.5 m</b></span><span>Best known <b class="known">16.2 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/hang_time.mp4?v=12" poster="clips/hang_time.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes thrown steeply upward"></video>
+        <video src="clips/hang_time.mp4?v=13" poster="clips/hang_time.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes thrown steeply upward"></video>
         <div class="cap"><h3>Flight time</h3><p class="best"><span>Best AI <b>3.1 s</b></span><span>Best known <b class="known">7.4 s</b></span></p></div>
       </article>
   </div>
   <h3 class="sub">Harder conditions</h3>
   <div class="grid">
       <article>
-        <video src="clips/ceiling_cap.mp4?v=12" poster="clips/ceiling_cap.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes flying under a red ceiling"></video>
+        <video src="clips/ceiling_cap.mp4?v=13" poster="clips/ceiling_cap.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes flying under a red ceiling"></video>
         <div class="cap"><h3>Low ceiling</h3><p class="best"><span>Best AI <b>13.5 m</b></span><span>Best known <b class="known">19.5 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/crosswind.mp4?v=12" poster="clips/crosswind.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes blown sideways by wind"></video>
+        <video src="clips/crosswind.mp4?v=13" poster="clips/crosswind.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes blown sideways by wind"></video>
         <div class="cap"><h3>Crosswind</h3><p class="best"><span>Best AI <b>13.2 m</b></span><span>Best known <b class="known">15.9 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/tail_payload.mp4?v=12" poster="clips/tail_payload.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes carrying a paperclip"></video>
+        <video src="clips/tail_payload.mp4?v=13" poster="clips/tail_payload.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes carrying a paperclip"></video>
         <div class="cap"><h3>Tail weight</h3><p class="best"><span>Best AI <b>14.5 m</b></span><span>Best known <b class="known">16.6 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/humid_thin.mp4?v=12" poster="clips/humid_thin.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes made of thin damp paper"></video>
+        <video src="clips/humid_thin.mp4?v=13" poster="clips/humid_thin.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes made of thin damp paper"></video>
         <div class="cap"><h3>Humid, thin paper</h3><p class="best"><span>Best AI <b>16.6 m</b></span><span>Best known <b class="known">20.6 m</b></span></p></div>
       </article>
   </div>
@@ -154,11 +156,11 @@ iframe{height:640px}
   </div>
   <div class="grid">
       <article>
-        <video src="clips/launcher_dart.mp4?v=12" poster="clips/launcher_dart.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing three darts at 20, 33 and 40 percent power"></video>
+        <video src="clips/launcher_dart.mp4?v=13" poster="clips/launcher_dart.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing three darts at 20, 33 and 40 percent power"></video>
         <div class="cap"><h3>Choose angle and power</h3><p class="best"><span>Best AI <b>16.8 m</b></span><span>Best known <b class="known">16.9 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/launcher_design.mp4?v=12" poster="clips/launcher_design.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing four different planes at their own settings"></video>
+        <video src="clips/launcher_design.mp4?v=13" poster="clips/launcher_design.jpg?v=13" width="1280" height="720" muted loop playsinline preload="none" aria-label="A launcher firing four different planes at their own settings"></video>
         <div class="cap"><h3>Design the plane too</h3><p class="best"><span>Best AI <b>28.6 m</b></span><span>Best known <b class="known">50.4 m</b></span></p></div>
       </article>
   </div>
@@ -179,40 +181,41 @@ iframe{height:640px}
 <section class="band" id="leaderboard">
   <div class="head">
     <h2>Leaderboard</h2>
-    <a class="btn line" href="app.html?v=12">Open full screen</a>
+    <a class="btn line" href="app.html?v=13">Open full screen</a>
   </div>
-  <iframe src="app.html?v=12" title="Leaderboard and 3D arena" loading="lazy"></iframe>
+  <iframe src="app.html?v=13" title="Leaderboard and 3D arena" loading="lazy"></iframe>
 </section>
 
 <section class="band sky" id="planes">
   <div class="head">
     <h2>Printable designs</h2>
+    <button class="btn line" id="spin" type="button" hidden>Pause spinning</button>
   </div>
   <h3 class="sub first">Best design from each model</h3>
   <div class="planes">
-    <a href="planes/model-claude-opus-5-6.pdf?v=12"><img src="planes/model-claude-opus-5-6-3d.svg?v=12" alt="" loading="lazy"><h3>Claude Opus 5.6</h3><p>48.7 / 100, 8&nbsp;folds</p></a>
-    <a href="planes/model-claude-sonnet-5-6.pdf?v=12"><img src="planes/model-claude-sonnet-5-6-3d.svg?v=12" alt="" loading="lazy"><h3>Claude Sonnet 5.6</h3><p>37.1 / 100, 8&nbsp;folds</p></a>
-    <a href="planes/model-gemini-4-carbon.pdf?v=12"><img src="planes/model-gemini-4-carbon-3d.svg?v=12" alt="" loading="lazy"><h3>Gemini 4 Carbon</h3><p>34.7 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-claude-fable-5-2.pdf?v=12"><img src="planes/model-claude-fable-5-2-3d.svg?v=12" alt="" loading="lazy"><h3>Claude Fable 5.2</h3><p>34.6 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-gpt-6.3-astra.pdf?v=12"><img src="planes/model-gpt-6.3-astra-3d.svg?v=12" alt="" loading="lazy"><h3>GPT-6.3 Astra</h3><p>33.9 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-gpt-6.2-sol.pdf?v=12"><img src="planes/model-gpt-6.2-sol-3d.svg?v=12" alt="" loading="lazy"><h3>GPT-6.2 Sol</h3><p>29.1 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-claude-opus-5-5.pdf?v=12"><img src="planes/model-claude-opus-5-5-3d.svg?v=12" alt="" loading="lazy"><h3>Claude Opus 5.5</h3><p>28.6 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-gemini-3.8-flash.pdf?v=12"><img src="planes/model-gemini-3.8-flash-3d.svg?v=12" alt="" loading="lazy"><h3>Gemini 3.8 Flash</h3><p>26.9 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-gemini-4-neon.pdf?v=12"><img src="planes/model-gemini-4-neon-3d.svg?v=12" alt="" loading="lazy"><h3>Gemini 4 Neon</h3><p>26.4 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-claude-sonnet-5-5.pdf?v=12"><img src="planes/model-claude-sonnet-5-5-3d.svg?v=12" alt="" loading="lazy"><h3>Claude Sonnet 5.5</h3><p>25.8 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-gemini-4-helium.pdf?v=12"><img src="planes/model-gemini-4-helium-3d.svg?v=12" alt="" loading="lazy"><h3>Gemini 4 Helium</h3><p>23.8 / 100, 7&nbsp;folds</p></a>
-    <a href="planes/model-gemini-4-hydrogen.pdf?v=12"><img src="planes/model-gemini-4-hydrogen-3d.svg?v=12" alt="" loading="lazy"><h3>Gemini 4 Hydrogen</h3><p>20.8 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-claude-opus-5-6.pdf?v=13"><img src="planes/model-claude-opus-5-6-3d.svg?v=13" alt="" loading="lazy"><h3>Claude Opus 5.6</h3><p>48.7 / 100, 8&nbsp;folds</p></a>
+    <a href="planes/model-claude-sonnet-5-6.pdf?v=13"><img src="planes/model-claude-sonnet-5-6-3d.svg?v=13" alt="" loading="lazy"><h3>Claude Sonnet 5.6</h3><p>37.1 / 100, 8&nbsp;folds</p></a>
+    <a href="planes/model-gemini-4-carbon.pdf?v=13"><img src="planes/model-gemini-4-carbon-3d.svg?v=13" alt="" loading="lazy"><h3>Gemini 4 Carbon</h3><p>34.7 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-claude-fable-5-2.pdf?v=13"><img src="planes/model-claude-fable-5-2-3d.svg?v=13" alt="" loading="lazy"><h3>Claude Fable 5.2</h3><p>34.6 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-gpt-6.3-astra.pdf?v=13"><img src="planes/model-gpt-6.3-astra-3d.svg?v=13" alt="" loading="lazy"><h3>GPT-6.3 Astra</h3><p>33.9 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-gpt-6.2-sol.pdf?v=13"><img src="planes/model-gpt-6.2-sol-3d.svg?v=13" alt="" loading="lazy"><h3>GPT-6.2 Sol</h3><p>29.1 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-claude-opus-5-5.pdf?v=13"><img src="planes/model-claude-opus-5-5-3d.svg?v=13" alt="" loading="lazy"><h3>Claude Opus 5.5</h3><p>28.6 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-gemini-3.8-flash.pdf?v=13"><img src="planes/model-gemini-3.8-flash-3d.svg?v=13" alt="" loading="lazy"><h3>Gemini 3.8 Flash</h3><p>26.9 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-gemini-4-neon.pdf?v=13"><img src="planes/model-gemini-4-neon-3d.svg?v=13" alt="" loading="lazy"><h3>Gemini 4 Neon</h3><p>26.4 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-claude-sonnet-5-5.pdf?v=13"><img src="planes/model-claude-sonnet-5-5-3d.svg?v=13" alt="" loading="lazy"><h3>Claude Sonnet 5.5</h3><p>25.8 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-gemini-4-helium.pdf?v=13"><img src="planes/model-gemini-4-helium-3d.svg?v=13" alt="" loading="lazy"><h3>Gemini 4 Helium</h3><p>23.8 / 100, 7&nbsp;folds</p></a>
+    <a href="planes/model-gemini-4-hydrogen.pdf?v=13"><img src="planes/model-gemini-4-hydrogen-3d.svg?v=13" alt="" loading="lazy"><h3>Gemini 4 Hydrogen</h3><p>20.8 / 100, 7&nbsp;folds</p></a>
   </div>
   <h3 class="sub">Other notable designs</h3>
   <div class="planes">
-    <a href="planes/suzanne.pdf?v=12"><img src="planes/suzanne-3d.svg?v=12" alt="" loading="lazy"><h3>Suzanne</h3><p>Distance record, 2012, 6&nbsp;folds</p></a>
-    <a href="planes/mach5.pdf?v=12"><img src="planes/mach5-3d.svg?v=12" alt="" loading="lazy"><h3>Mach 5</h3><p>Based on the 88.3 m record plane, 7&nbsp;folds</p></a>
-    <a href="planes/nakamura.pdf?v=12"><img src="planes/nakamura-3d.svg?v=12" alt="" loading="lazy"><h3>Nakamura Lock</h3><p>Traditional glider, approximate folds, 6&nbsp;folds</p></a>
-    <a href="planes/classic_dart.pdf?v=12"><img src="planes/classic_dart-3d.svg?v=12" alt="" loading="lazy"><h3>Classic Dart</h3><p>The standard paper dart, 5&nbsp;folds</p></a>
-    <a href="planes/search_distance.pdf?v=12"><img src="planes/search_distance-3d.svg?v=12" alt="" loading="lazy"><h3>Search: thin paper</h3><p>Farthest average in the simulator, 5&nbsp;folds</p></a>
-    <a href="planes/search_hang.pdf?v=12"><img src="planes/search_hang-3d.svg?v=12" alt="" loading="lazy"><h3>Search: hang time</h3><p>Longest flight time in the simulator, 6&nbsp;folds</p></a>
-    <a href="planes/horizon.pdf?v=12"><img src="planes/horizon-3d.svg?v=12" alt="" loading="lazy"><h3>Horizon</h3><p>Best under the low ceiling, 10&nbsp;folds</p></a>
-    <a href="planes/apex100.pdf?v=12"><img src="planes/apex100-3d.svg?v=12" alt="" loading="lazy"><h3>Apex-100</h3><p>Trained for distance, 9&nbsp;folds</p></a>
+    <a href="planes/suzanne.pdf?v=13"><img src="planes/suzanne-3d.svg?v=13" alt="" loading="lazy"><h3>Suzanne</h3><p>Distance record, 2012, 6&nbsp;folds</p></a>
+    <a href="planes/mach5.pdf?v=13"><img src="planes/mach5-3d.svg?v=13" alt="" loading="lazy"><h3>Mach 5</h3><p>Based on the 88.3 m record plane, 7&nbsp;folds</p></a>
+    <a href="planes/nakamura.pdf?v=13"><img src="planes/nakamura-3d.svg?v=13" alt="" loading="lazy"><h3>Nakamura Lock</h3><p>Traditional glider, approximate folds, 6&nbsp;folds</p></a>
+    <a href="planes/classic_dart.pdf?v=13"><img src="planes/classic_dart-3d.svg?v=13" alt="" loading="lazy"><h3>Classic Dart</h3><p>The standard paper dart, 5&nbsp;folds</p></a>
+    <a href="planes/search_distance.pdf?v=13"><img src="planes/search_distance-3d.svg?v=13" alt="" loading="lazy"><h3>Search: thin paper</h3><p>Farthest average in the simulator, 5&nbsp;folds</p></a>
+    <a href="planes/search_hang.pdf?v=13"><img src="planes/search_hang-3d.svg?v=13" alt="" loading="lazy"><h3>Search: hang time</h3><p>Longest flight time in the simulator, 6&nbsp;folds</p></a>
+    <a href="planes/horizon.pdf?v=13"><img src="planes/horizon-3d.svg?v=13" alt="" loading="lazy"><h3>Horizon</h3><p>Best under the low ceiling, 10&nbsp;folds</p></a>
+    <a href="planes/apex100.pdf?v=13"><img src="planes/apex100-3d.svg?v=13" alt="" loading="lazy"><h3>Apex-100</h3><p>Trained for distance, 9&nbsp;folds</p></a>
   </div>
 </section>
 
@@ -298,6 +301,156 @@ inspect eval \
   $("heat").onpointermove = $("heat").onpointerdown = aim;
   $("ang").oninput = $("pow").oninput = show;
   show();
+
+  // Spinning 3D planes. One WebGL canvas draws them all, so the page needs a single context.
+  // The still pictures stay in place if WebGL or the shapes are unavailable.
+  const spinPlanes = async () => {
+    const shapes = await (await fetch("planes/shapes.json?v=13")).json();
+    const stage = document.createElement("canvas");
+    const gl = stage.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true });
+    if (!gl) return;
+    const program = gl.createProgram();
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, `#version 300 es
+        in vec3 pos; in vec3 nor; in float edge; uniform mat3 rot; uniform float aspect, zoom;
+        out vec3 n; out float e;
+        void main() { vec3 p = rot * pos; n = rot * nor; e = edge;
+          gl_Position = vec4(p.x * zoom / aspect, p.y * zoom, -p.z * 1.2, 3.4 - p.z); }`],
+      [gl.FRAGMENT_SHADER, `#version 300 es
+        precision highp float; in vec3 n; in float e; uniform vec3 tint; uniform float px; out vec4 col;
+        void main() { vec3 m = normalize(n) * (gl_FrontFacing ? 1. : -1.);
+          float light = .66 + .34 * max(dot(m, normalize(vec3(-.35, .75, .6))), 0.);
+          vec3 paper = gl_FrontFacing ? vec3(1.) : mix(vec3(1.), tint, .42);
+          float line = 1. - smoothstep(px * .5, px * .5 + 1., e / fwidth(e));
+          col = vec4(mix(paper * light, tint * .6, line), 1.); }`],
+    ]) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      gl.attachShader(program, sh);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    gl.enable(gl.DEPTH_TEST);
+    const uni = Object.fromEntries(["rot", "aspect", "zoom", "tint", "px"].map((k) => [k, gl.getUniformLocation(program, k)]));
+
+    // Each face becomes a fan around its centre, carrying the distance to its edge for the crease lines.
+    const load = ({ faces, color }) => {
+      const all = faces.map((f) => Array.from({ length: f.length / 3 }, (_, i) => f.slice(i * 3, i * 3 + 3)));
+      const pts = all.flat(), mid = [0, 1, 2].map((k) => (Math.min(...pts.map((p) => p[k])) + Math.max(...pts.map((p) => p[k]))) / 2);
+      const size = Math.max(...pts.map((p) => Math.hypot(...p.map((v, k) => v - mid[k])))), data = [];
+      for (const face of all) {
+        const f = face.map((p) => p.map((v, k) => (v - mid[k]) / size)), c = [0, 1, 2].map((k) => f.reduce((s, p) => s + p[k], 0) / f.length);
+        const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a, b) => a.map((v, k) => v - b[k]);
+        const sum = f.reduce((s, p, i) => cross(sub(p, c), sub(f[(i + 1) % f.length], c)).map((v, k) => v + s[k]), [0, 0, 0]), n = sum.map((v) => v / (Math.hypot(...sum) || 1));
+        f.forEach((a, i) => {
+          const b = f[(i + 1) % f.length], d = Math.hypot(...cross(sub(a, c), sub(b, c))) / (Math.hypot(...sub(b, a)) || 1);
+          data.push(...c, ...n, d, ...a, ...n, 0, ...b, ...n, 0);
+        });
+      }
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      [["pos", 3, 0], ["nor", 3, 12], ["edge", 1, 24]].forEach(([k, n, o]) => {
+        const at = gl.getAttribLocation(program, k);
+        gl.enableVertexAttribArray(at);
+        gl.vertexAttribPointer(at, n, gl.FLOAT, false, 28, o);
+      });
+      return { vao, count: data.length / 7, tint: [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255) };
+    };
+
+    let still = matchMedia("(prefers-reduced-motion: reduce)").matches, last = 0, frame = 0;
+    const seen = new Set();
+    const draw = (v) => {
+      const w = v.canvas.width, h = v.canvas.height, [cy, sy, cp, sp] = [Math.cos(v.yaw), Math.sin(v.yaw), Math.cos(v.pitch), Math.sin(v.pitch)];
+      gl.viewport(0, stage.height - h, w, h);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix3fv(uni.rot, false, [cy, sy * sp, -sy * cp, -sy, cy * sp, -cy * cp, 0, cp, sp]);
+      gl.uniform1f(uni.aspect, w / h);
+      gl.uniform1f(uni.zoom, 4.3 - 1.2 * Math.abs(sp));
+      gl.uniform1f(uni.px, Math.min(devicePixelRatio, 2));
+      gl.uniform3fv(uni.tint, v.tint);
+      gl.bindVertexArray(v.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, v.count);
+      v.ctx.clearRect(0, 0, w, h);
+      v.ctx.drawImage(stage, 0, 0, w, h, 0, 0, w, h);
+    };
+    const tick = (now) => {
+      frame = 0;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      for (const v of seen) {
+        if (!still && !v.held) {
+          v.yaw += dt * 0.6;
+          // Tilt slowly to show the underside too, until someone sets their own angle.
+          if (!v.moved) v.pitch = 0.4 + 0.8 * Math.sin((v.phase += dt * 0.45));
+        }
+        draw(v);
+      }
+      if (seen.size && !still) wake();
+    };
+    const wake = () => (frame ||= requestAnimationFrame(tick));
+    const views = new Map();
+    const fit = () => {
+      for (const v of views.values()) {
+        const r = v.canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio, 2);
+        v.canvas.width = Math.round(r.width * k);
+        v.canvas.height = Math.round(r.height * k);
+        if (v.canvas.width > stage.width || v.canvas.height > stage.height || !v.sized) {
+          stage.width = Math.max(stage.width, v.canvas.width);
+          stage.height = Math.max(stage.height, v.canvas.height);
+          v.sized = true;
+        }
+      }
+      wake();
+    };
+    const near = new IntersectionObserver((entries) => {
+      for (const e of entries) seen[e.isIntersecting ? "add" : "delete"](views.get(e.target));
+      wake();
+    });
+    for (const card of document.querySelectorAll(".planes a")) {
+      const shape = shapes[card.pathname.split("/").pop().replace(".pdf", "")];
+      if (!shape) continue;
+      const canvas = document.createElement("canvas");
+      const v = { canvas, ctx: canvas.getContext("2d"), yaw: 2.3, pitch: 0.6, phase: 0.25, held: false, moved: 0, dragged: 0, ...load(shape) };
+      views.set(canvas, v);
+      card.draggable = false;
+      card.querySelector("img").replaceWith(canvas);
+      canvas.onpointerdown = (e) => {
+        if (e.button) return;
+        v.held = true;
+        v.dragged = 0;
+        v.at = [e.clientX, e.clientY];
+        canvas.setPointerCapture(e.pointerId);
+      };
+      canvas.onpointermove = (e) => {
+        if (!v.held) return;
+        const dx = e.clientX - v.at[0], dy = e.clientY - v.at[1];
+        v.at = [e.clientX, e.clientY];
+        v.dragged += Math.abs(dx) + Math.abs(dy);
+        if (v.dragged > 5) v.moved = 1;
+        v.yaw += dx * 0.012;
+        v.pitch = Math.max(-1.55, Math.min(1.55, v.pitch + dy * 0.012));
+        wake();
+      };
+      canvas.onpointerup = canvas.onpointercancel = () => (v.held = false);
+      // Turning a plane should not open its PDF.
+      card.addEventListener("click", (e) => {
+        if (v.dragged > 5 && e.detail) e.preventDefault();
+        v.dragged = 0;
+      });
+      near.observe(canvas);
+    }
+    fit();
+    addEventListener("resize", fit);
+    const label = () => ($("spin").textContent = still ? "Spin planes" : "Pause spinning");
+    $("spin").hidden = false;
+    $("spin").onclick = () => { still = !still; label(); wake(); };
+    label();
+  };
+  spinPlanes().catch(() => {});
 
   for (const b of document.querySelectorAll("[data-copy]")) {
     const label = b.textContent;
