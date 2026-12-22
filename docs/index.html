@@ -39,17 +39,18 @@ nav a:hover,.head a:hover{text-decoration:underline}
 .btn{display:inline-block;min-height:46px;padding:10px 20px;border:2px solid var(--ink);border-radius:6px;background:var(--ink);color:#fff;font:600 16px/22px Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .btn.line{background:#fff;color:var(--ink)}
 .btn:hover{background:var(--orange);border-color:var(--orange);color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .wide{grid-column:1/-1}
-article video{border-radius:6px;cursor:pointer}
-.cap{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-top:14px}
+article{background:#fff;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.orange article{border-color:#fff}
+article video{cursor:pointer}
+.cap{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:16px 20px 18px}
 .best{text-align:right;font-size:15px;color:var(--soft);flex:none;max-width:45%}
 .best b{color:var(--ink);font-size:32px;line-height:1;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
 .best{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:2px 18px;max-width:none;flex:0 1 auto}
 .best .known{font-size:20px;font-weight:600}
 .sub{margin:64px 0 24px;font-size:clamp(26px,2.6vw,34px)}
 .orange{background:var(--orange)}
-.orange .best{color:var(--ink)}
 .tune{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 40px;align-items:center;margin-top:40px;padding:clamp(18px,3vw,36px);background:#fff;border-radius:6px}
 .tune svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;shape-rendering:crispEdges}
 .key{font-size:15px;color:var(--soft);margin-top:8px}
@@ -77,6 +78,7 @@ nav a.opt{display:none}
 .hero div{position:static;max-width:none;padding:32px 16px 24px}
 .hero video{height:auto;min-height:0;aspect-ratio:4/3;object-position:35% 50%}
 .grid,.tune,.code{grid-template-columns:minmax(0,1fr)}
+.cap{padding:14px 16px 16px}
 .planes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .planes a{padding:8px 12px 14px}
 .planes h3{font-size:19px}
@@ -117,7 +119,7 @@ iframe{height:640px}
         <div class="cap"><h3>Distance</h3><p class="best"><span>Best AI <b>26.1 m</b></span><span>Best known <b class="known">57.4 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/cruiser.mp4?v=12" poster="clips/cruiser.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes in an everyday throw; one flies backwards"></video>
+        <video src="clips/cruiser.mp4?v=12" poster="clips/cruiser.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes in an everyday throw"></video>
         <div class="cap"><h3>Standard throw</h3><p class="best"><span>Best AI <b>12.5 m</b></span><span>Best known <b class="known">16.2 m</b></span></p></div>
       </article>
       <article>
@@ -132,11 +134,11 @@ iframe{height:640px}
         <div class="cap"><h3>Low ceiling</h3><p class="best"><span>Best AI <b>13.5 m</b></span><span>Best known <b class="known">19.5 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/crosswind.mp4?v=12" poster="clips/crosswind.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes blown sideways by wind"></video>
+        <video src="clips/crosswind.mp4?v=12" poster="clips/crosswind.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes blown sideways by wind"></video>
         <div class="cap"><h3>Crosswind</h3><p class="best"><span>Best AI <b>13.2 m</b></span><span>Best known <b class="known">15.9 m</b></span></p></div>
       </article>
       <article>
-        <video src="clips/tail_payload.mp4?v=12" poster="clips/tail_payload.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Four planes carrying a paperclip"></video>
+        <video src="clips/tail_payload.mp4?v=12" poster="clips/tail_payload.jpg?v=12" width="1280" height="720" muted loop playsinline preload="none" aria-label="Five planes carrying a paperclip"></video>
         <div class="cap"><h3>Tail weight</h3><p class="best"><span>Best AI <b>14.5 m</b></span><span>Best known <b class="known">16.6 m</b></span></p></div>
       </article>
       <article>
