@@ -19,4 +19,8 @@ Approximations:
 ## Not encoded
 
 - **Ken Blackburn's time-aloft glider (27.6 s, 1998):** the published diagram has 15 folds, including about eight rolled nose folds, and the benchmark allows 12. A shortened version would not be his design.
-- **The 2022 and 2023 distance record planes (South Korea; Boeing engineers):** no fold instructions have been published.
+- **The 2022 distance record planes (South Korea, 77.13 m; Boeing engineers' Mach 5, 88.3 m):** no published fold instructions were found.
+
+## Approximate versions in `sim/baselines.json`
+
+Suzanne, Mach 5, Sky King and Nakamura Lock are also reference planes in `sim/baselines.json`. Their fold positions have no recorded source, so treat them as approximations of the named planes. The showcase uses the `suzanne.json` here instead of the baseline Suzanne, so the plane appears once.
