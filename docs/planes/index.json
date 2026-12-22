@@ -1,0 +1,162 @@
+[
+ {
+  "group": "models",
+  "slug": "model-claude-opus-5-6",
+  "title": "Claude Opus 5.6",
+  "score": 48.7,
+  "name": "Compact Deep-Tuck Delta",
+  "folds": 8
+ },
+ {
+  "group": "models",
+  "slug": "model-gpt-6.3-astra",
+  "title": "GPT-6.3 Astra",
+  "score": 33.9,
+  "name": "Kestrel X9 — Endurance Dart",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-claude-fable-5-2",
+  "title": "Claude Fable 5.2",
+  "score": 34.6,
+  "name": "Broad Dart Negative-Trim",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-gpt-6.2-sol",
+  "title": "GPT-6.2 Sol",
+  "score": 29.1,
+  "name": "A4 Seven-Event Cruiser V",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-gemini-4-neon",
+  "title": "Gemini 4 Neon",
+  "score": 26.4,
+  "name": "Apex Cruiser v4",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-gemini-3.8-flash",
+  "title": "Gemini 3.8 Flash",
+  "score": 26.9,
+  "name": "Dart Apex Stiffened",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-gemini-4-helium",
+  "title": "Gemini 4 Helium",
+  "score": 23.8,
+  "name": "All-Weather Stiffened Dart v5",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-claude-opus-5-5",
+  "title": "Claude Opus 5.5",
+  "score": 28.6,
+  "name": "Stiffened Swept Dart-Glider IV",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-gemini-4-carbon",
+  "title": "Gemini 4 Carbon",
+  "score": 34.7,
+  "name": "Swept Double-Spar Dart",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-claude-sonnet-5-6",
+  "title": "Claude Sonnet 5.6",
+  "score": 37.1,
+  "name": "Forward-Weighted All-Round Cruiser",
+  "folds": 8
+ },
+ {
+  "group": "models",
+  "slug": "model-claude-sonnet-5-5",
+  "title": "Claude Sonnet 5.5",
+  "score": 25.8,
+  "name": "Stiff Swept Dart v2",
+  "folds": 7
+ },
+ {
+  "group": "models",
+  "slug": "model-gemini-4-hydrogen",
+  "title": "Gemini 4 Hydrogen",
+  "score": 20.8,
+  "name": "Balanced Dart Glider",
+  "folds": 7
+ },
+ {
+  "group": "examples",
+  "slug": "suzanne",
+  "title": "Suzanne",
+  "note": "Distance record, 2012",
+  "name": "Suzanne (Collins, 2012 distance record)",
+  "folds": 6
+ },
+ {
+  "group": "examples",
+  "slug": "mach5",
+  "title": "Mach 5",
+  "note": "Based on the 88.3 m record plane",
+  "name": "Mach 5 (88.3m ref)",
+  "folds": 7
+ },
+ {
+  "group": "examples",
+  "slug": "nakamura",
+  "title": "Nakamura Lock",
+  "note": "Traditional glider, approximate folds",
+  "name": "Nakamura Lock",
+  "folds": 6
+ },
+ {
+  "group": "examples",
+  "slug": "classic_dart",
+  "title": "Classic Dart",
+  "note": "The standard paper dart",
+  "name": "Classic Dart",
+  "folds": 5
+ },
+ {
+  "group": "examples",
+  "slug": "search_distance",
+  "title": "Search: thin paper",
+  "note": "Farthest average in the simulator",
+  "name": "Search best: Humid Thin Paper",
+  "folds": 5
+ },
+ {
+  "group": "examples",
+  "slug": "search_hang",
+  "title": "Search: hang time",
+  "note": "Longest flight time in the simulator",
+  "name": "Search best: Hang-Time Glider",
+  "folds": 6
+ },
+ {
+  "group": "examples",
+  "slug": "horizon",
+  "title": "Horizon",
+  "note": "Best under the low ceiling",
+  "name": "Horizon (RL Cruiser)",
+  "folds": 10
+ },
+ {
+  "group": "examples",
+  "slug": "apex100",
+  "title": "Apex-100",
+  "note": "Trained for distance",
+  "name": "Apex-100 (RL Distance)",
+  "folds": 9
+ }
+]

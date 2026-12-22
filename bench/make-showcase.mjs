@@ -93,7 +93,7 @@ for (const file of recordFiles) {
 // Current model results, already scored by the study (bench/make-leaderboard.mjs).
 const board = read("bench/leaderboard.json");
 if (board.simHash !== computeSimHash()) throw Error("bench/leaderboard.json is from another simulator version");
-const models = board.models.map((m, i) => ({ ...m, mode: board.headline, inRace: m.ok && i < MODELS_IN_RACE }));
+const models = board.models.map(({ printable, ...m }, i) => ({ ...m, mode: board.headline, inRace: m.ok && i < MODELS_IN_RACE }));
 await Promise.all(pending);
 await Promise.all(workers.map((w) => w.terminate()));
 entries.push(...models);

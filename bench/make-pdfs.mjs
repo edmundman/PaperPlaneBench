@@ -17,14 +17,30 @@ fs.mkdirSync(outDir, { recursive: true });
 const data = JSON.parse(fs.readFileSync(path.join(root, "bench/showcase.json"), "utf8"));
 const entries = data.entries || [];
 
-// Gallery planes and their showcase rows. The site's gallery cards link to these slugs.
+// Each model's strongest design, then a few examples from the showcase. The site links to these slugs.
+const board = JSON.parse(fs.readFileSync(path.join(root, "bench/leaderboard.json"), "utf8"));
+const COMPANY = { claude: "Claude", gpt: "GPT", gemini: "Gemini" };
+const title = (id) => {
+  const [family, ...rest] = id.split("-"), cap = (w) => w[0].toUpperCase() + w.slice(1);
+  if (family === "gpt") return `GPT-${rest[0]} ${rest.slice(1).map(cap).join(" ")}`.trim();
+  return family === "claude" ? `Claude ${cap(rest[0])} ${rest.slice(1).join(".")}` : `${COMPANY[family] ?? cap(family)} ${rest.map(cap).join(" ")}`;
+};
+const EXAMPLES = [
+  { slug: "suzanne", title: "Suzanne", note: "Distance record, 2012", match: (e) => e.provider === "record" },
+  { slug: "mach5", title: "Mach 5", note: "Based on the 88.3 m record plane", match: (e) => e.entry.name.startsWith("Mach 5") },
+  { slug: "nakamura", title: "Nakamura Lock", note: "Traditional glider, approximate folds", match: (e) => e.entry.name === "Nakamura Lock" },
+  { slug: "classic_dart", title: "Classic Dart", note: "The standard paper dart", match: (e) => e.entry.name === "Classic Dart" },
+  { slug: "search_distance", title: "Search: thin paper", note: "Farthest average in the simulator", match: (e) => e.searchTrack === "humid_thin" },
+  { slug: "search_hang", title: "Search: hang time", note: "Longest flight time in the simulator", match: (e) => e.searchTrack === "hang_time" },
+  { slug: "horizon", title: "Horizon", note: "Best under the low ceiling", match: (e) => e.entry.name.startsWith("Horizon") },
+  { slug: "apex100", title: "Apex-100", note: "Trained for distance", match: (e) => e.entry.name.startsWith("Apex-100") },
+];
 const GALLERY = [
-  { slug: "suzanne", match: (e) => e.provider === "record" && e.entry?.name?.startsWith("Suzanne") },
-  { slug: "apex100", match: (e) => e.entry?.name?.includes("Apex-100") },
-  { slug: "horizon", match: (e) => e.entry?.name?.includes("Horizon") },
-  { slug: "cloud9", match: (e) => e.entry?.name?.includes("Cloud-9") },
-  { slug: "search_payload", match: (e) => e.searchTrack === "tail_payload" },
-  { slug: "broad_glider", match: (e) => e.archived && e.entry?.name?.includes("Broad Glider") },
+  ...board.models.filter((m) => m.printable).map((m) => ({
+    group: "models", slug: "model-" + m.model, title: title(m.model), score: m.printable.score,
+    rec: { entry: m.printable.entry, tracks: m.printable.tracks, compositeScore: m.printable.score },
+  })),
+  ...EXAMPLES.map(({ match, ...x }) => ({ group: "examples", ...x, rec: entries.find((e) => e.ok && e.isReference && match(e)) })),
 ];
 
 // Shaded isometric view of the folded sheet, the same projection as the arena's inspector.
@@ -70,7 +86,7 @@ try {
   const page = await browser.newPage();
 
   for (const item of GALLERY) {
-    const rec = entries.find(item.match);
+    const { rec } = item;
     if (!rec?.entry) {
       console.warn("Missing gallery entry:", item.slug);
       continue;
@@ -103,7 +119,6 @@ try {
       .join("");
 
     const wr = rec.tracks?.wr_distance ? `${rec.tracks.wr_distance.meanDist} m` : "—";
-    if (rec.archived) console.warn(item.slug, "is an archived design: its guide shows re-flown scores on the current simulator");
     const cr = rec.tracks?.cruiser ? `${rec.tracks.cruiser.meanDist} m` : "—";
     const ht = rec.tracks?.hang_time ? `${rec.tracks.hang_time.meanDur} s` : "—";
 
@@ -147,8 +162,8 @@ try {
   <div class="guide">
     <div class="top">
       <div>
-        <h1>${esc(e.name)}</h1>
-        <p>Designed by <strong>${esc(rec.model)}</strong> (${esc(rec.mode)}) · PaperPlaneBench 1:1 A4 Folding Guide · ${esc(data.version)} simulator</p>
+        <h1>${esc(item.title)}</h1>
+        <p>${item.group === "models" ? `“${esc(e.name)}” · ` : `${esc(item.note)} · `}PaperPlaneBench folding guide</p>
       </div>
       <div class="badge">Score ${(rec.compositeScore || 0).toFixed(1)}/100</div>
     </div>
@@ -157,8 +172,10 @@ try {
       <div class="previewBox">${preview}</div>
       <div class="metaBox">
         <div class="row"><span>Orientation</span><b>${land ? "Landscape (297 × 210 mm)" : "Portrait (210 × 297 mm)"}</b></div>
-        <div class="row"><span>Total Folds / Max Ply</span><b>${steps.length} folds · ${e.maxLayers || "?"} ply</b></div>
-        <div class="row"><span>Cruiser / WR / Hang</span><b>${cr} · ${wr} · ${ht}</b></div>
+        <div class="row"><span>Folds / Thickest point</span><b>${steps.length} folds · ${e.maxLayers || "?"} layers</b></div>
+        <div class="row"><span>Standard throw</span><b>${cr}</b></div>
+        <div class="row"><span>Distance throw</span><b>${wr}</b></div>
+        <div class="row"><span>Flight time</span><b>${ht}</b></div>
         <div class="row"><span>Wing Shaping</span><b>Camber ${sh.camber ?? 0}° · Reflex ${(sh.reflex ?? 0) >= 0 ? "+" : ""}${sh.reflex ?? 0}°</b></div>
         <div class="row"><span>Spine Tape</span><b>${sh.sealed ? "30 mm tape along nose spine" : "None required"}</b></div>
       </div>
@@ -191,6 +208,8 @@ try {
     });
     console.log(`Generated ${item.slug}.pdf + ${item.slug}-A4.svg (${steps.length} steps)`);
   }
+  // The site's gallery is built from this list.
+  fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify(GALLERY.filter((g) => g.rec).map(({ rec, ...g }) => ({ ...g, name: rec.entry.name, folds: describeFoldSteps(rec.entry).length })), null, 1) + "\n");
 } finally {
   await browser.close();
 }

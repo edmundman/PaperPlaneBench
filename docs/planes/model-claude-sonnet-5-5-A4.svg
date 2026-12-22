@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="Arial,sans-serif" font-weight="bold">
+  <rect x="0.2" y="0.2" width="209.6" height="296.6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.3"/>
+  <g fill="none"><path stroke="#1368a9" stroke-width="0.38" stroke-dasharray="none" d="M105 0L210 100"/>
+  <path stroke="#d04523" stroke-width="0.38" stroke-dasharray="none" d="M105 0L0 100"/>
+  <path stroke="#087e68" stroke-width="0.38" stroke-dasharray="none" d="M105 0L157 297 M105 0L210 13.15"/>
+  <path stroke="#7936aa" stroke-width="0.38" stroke-dasharray="none" d="M105 0L53 297 M105 0L0 13.15 M105 0L210 53.5 M105 0L210 183.39"/>
+  <path stroke="#a1630a" stroke-width="0.38" stroke-dasharray="none" d="M105 0L105 297 M105 0L210 32.24 M105 0L210 290.66 M105 0L210 126.37 M105 0L210 78.92 M105 0L0 32.24 M105 0L0 290.66 M118.4 76.55L128.2 297 M210 9.53L182.11 9.65 M182.11 9.65L210 16.88 M187.14 297L118.4 76.55 M205.48 95.69L210 100.67 M210 99.42L205.48 95.69 M87.21 16.95L0 48.02 M0 228.46L87.21 16.95 M81.8 297L91.6 76.55 M27.89 9.65L0 9.53 M210 48.02L174.24 35.28 M143.61 67.44L210 228.46 M210 154.97L143.61 67.44 M174.24 35.28L210 59.75 M0 16.88L27.89 9.65 M91.6 76.55L22.86 297"/>
+  <path stroke="#373760" stroke-width="0.38" stroke-dasharray="none" d="M149.04 251.51L150.92 297 M163.37 297L149.04 251.51 M45.55 56.62L0 72.69 M0 168.08L45.55 56.62"/>
+  <path stroke="#1368a9" stroke-width="0.38" stroke-dasharray="none" d="M59.08 297L60.96 251.51 M60.96 251.51L46.63 297"/></g>
+  <g transform="translate(157.5,50.0)"><circle r="2.5" fill="#ffffff" stroke="#1368a9" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#1368a9">1</text></g>
+  <g transform="translate(52.5,50.0)"><circle r="2.5" fill="#ffffff" stroke="#d04523" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#d04523">2</text></g>
+  <g transform="translate(131.0,148.5)"><circle r="2.5" fill="#ffffff" stroke="#087e68" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#087e68">3</text></g>
+  <g transform="translate(79.0,148.5)"><circle r="2.5" fill="#ffffff" stroke="#7936aa" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#7936aa">4</text></g>
+  <g transform="translate(157.5,145.3)"><circle r="2.5" fill="#ffffff" stroke="#a1630a" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#a1630a">5</text></g>
+  <g transform="translate(22.8,112.4)"><circle r="2.5" fill="#ffffff" stroke="#373760" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#373760">6</text></g>
+  <g transform="translate(53.8,274.3)"><circle r="2.5" fill="#ffffff" stroke="#1368a9" stroke-width="0.35"/><text y="0.95" font-size="2.7" text-anchor="middle" fill="#1368a9">7</text></g><g stroke="#c026d3" fill="none" stroke-width="0.38"><circle cx="105.0" cy="163.3" r="2.8"/><path d="M100.6 163.3h8.8M105.0 158.9v8.8"/></g><text x="109.8" y="164.3" font-size="2.6" fill="#c026d3" stroke="#ffffff" stroke-width="0.9" paint-order="stroke">CG / GRIP</text><g fill="#1e293b" font-size="3.1">
+    <text x="7" y="8.5">↑ NOSE  /  Stiff Swept Dart v2</text>
+    <text x="203" y="8.5" text-anchor="end" font-size="2.6" stroke="#ffffff" stroke-width="1.1" paint-order="stroke">Bends: 5 / 3°  ·  6 / 60°  ·  7 / 60°</text>
+    <path d="M8 288h50m-50 -1.3v2.6m50 -2.6v2.6" stroke="#1e293b" stroke-width="0.35" fill="none"/>
+    <text x="61" y="289" font-size="2.7">50 mm scale check  /  A4 100%  ·  Shape: +1° cam, +2.5° ref, 30mm tape</text>
+    <text x="203" y="289" text-anchor="end" font-size="2.7">Solid = fold UP  ·  Dashed = fold DOWN</text>
+  </g>
+</svg>
